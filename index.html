@@ -337,19 +337,44 @@
   /* Offerten: Aufnahme mit Antwort-Knöpfen, Unterpunkte eingerückt */
   .of-kunde { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 14px; margin-bottom: 14px; }
   .of-kunde .of-geb { grid-column: 1 / -1; }
-  .of-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; align-items: start; }
-  .of-grid .of-breit { grid-column: 1 / -1; }
-  .of-abschnitt h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 16px; }
-  .of-abschnitt h3 .of-ok { margin-left: auto; font-style: normal; color: var(--ok, #2e8b6a); font-size: 14px; }
-  .of-feld { margin-top: 10px; }
+  /* Themen untereinander, jedes Feld eine Zeile: Frage links, Antworten rechts */
+  .of-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .of-abschnitt h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 16px; }
+  .of-abschnitt h3 .of-ok { font-style: normal; color: var(--ok, #2e8b6a); font-size: 14px; }
+  .of-abschnitt.of-aus { opacity: .6; padding-top: 12px; padding-bottom: 12px; }
+  .of-abschnitt.of-aus h3 { margin-bottom: 4px; }
+  .of-schalter { margin-left: auto; position: relative; display: inline-block; width: 38px; height: 22px; cursor: pointer; flex: 0 0 auto; }
+  .of-schalter input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .of-schalter span { position: absolute; inset: 0; background: #cfcdc6; border-radius: 999px; transition: background .2s; }
+  .of-schalter span::before { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .of-schalter input:checked + span { background: var(--ok, #2e8b6a); }
+  .of-schalter input:checked + span::before { transform: translateX(16px); }
+  .of-feld { margin-top: 10px; display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 6px 14px; align-items: start; }
+  .of-feld > :not(.of-l) { grid-column: 2; }
+  .of-feld > .of-kinder { grid-column: 1 / -1; }
+  .of-feld.of-hinweis, .of-feld.of-liste { display: block; }
+  .of-abschnitt > .of-feld + .of-feld { border-top: 1px solid #f0efe9; padding-top: 10px; }
   .of-feld:first-of-type { margin-top: 0; }
-  .of-l { font-size: 12.5px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+  .of-l { font-size: 13px; color: var(--muted); margin: 0; padding-top: 8px; font-weight: 600; }
+  .of-sub { font-weight: 700; font-size: 14px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  .of-anlage { border-left: 4px solid #2e8b6a; }
+  .of-anlage .of-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 10px; align-items: start; }
+  .of-feld.of-liste > * { grid-column: auto; }
+  .of-wr .of-feld { grid-template-columns: 120px minmax(0, 1fr); }
+  .of-anlage .of-liste > button { justify-self: start; }
+  .of-anlage .of-wr { margin-bottom: 0; }
+  .of-wr .of-feld.of-liste { display: block; }
+  .of-wr .of-wr { margin-bottom: 8px; }
+  .of-wr .of-wr { background: #fafaf7; border-style: dashed; padding: 8px 10px; }
+  .of-wr .of-liste > button { margin-top: 2px; }
+  .of-wr .of-feld + .of-feld { border-top: 1px solid #f0efe9; padding-top: 8px; margin-top: 8px; }
   .of-pills { display: flex; flex-wrap: wrap; gap: 6px; }
   .of-pill { background: var(--card, #fff); color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 6px 13px; font-size: 13.5px; font-weight: 500; min-height: 34px; }
   .of-pill:hover { border-color: var(--muted); background: var(--card, #fff); }
   .of-pill.on { background: var(--ink); color: #fff; border-color: var(--ink); }
   .of-pill.mehr.on::before { content: '✓ '; }
-  .of-kinder { margin: 8px 0 2px 6px; padding: 2px 0 4px 12px; border-left: 2px solid var(--line); }
+  .of-kinder { margin: 2px 0 2px 6px; padding: 2px 0 4px 12px; border-left: 2px solid var(--line); }
+  .of-kinder > .of-feld { margin-top: 6px; }
   .of-feld .sp-in { max-width: 260px; }
   .of-feld .sp-in input { width: 100%; }
   .of-select { width: 100%; max-width: 360px; }
@@ -366,7 +391,12 @@
   .kunde-fehlt a { color: inherit; font-weight: 600; }
   .k-fehlt { color: var(--danger, #c0392b); font-size: 12px; font-weight: 600; }
   .np-kunde { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fafaf7; }
-  @media (max-width: 700px) { .of-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) {
+    .of-feld, .of-wr .of-feld { grid-template-columns: 1fr; gap: 4px; }
+    .of-feld > :not(.of-l) { grid-column: 1; }
+    .of-l { padding-top: 0; }
+    .of-anlage .of-liste { grid-template-columns: 1fr; }
+  }
   /* Projektkarten im Dashboard: Checkliste gross, Controlling und Fortschritt klein darunter */
   .dp-karte { cursor: pointer; }
   .dp-anz { display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -2919,15 +2949,38 @@ const OF_STEUERUNG = [['solarmanager', 'Solarmanager'], ['solarlog', 'Solar-Log'
 const OF_STEUER_INFO = { solarmanager: 'EFH, einfache Steuerung und Überwachung CKW', solarlog: 'Gewerbe und Industrie', sgo: 'Komplexe Systeme und Einbindungen' };
 const ofWr = k => [{ k: k + '_marke', t: 'wahl', l: 'Marke', o: ofOpt(OF_MARKEN) }, { k: k + '_modell', t: 'wr', l: 'Modell', marke: k + '_marke' }];
 const OF_LSG = { k: 'lsg_art', t: 'wahl', l: 'Umfang', o: ofOpt(['Komplett', 'Vorbereitung bis zur Ladestation', 'Nur Sicherung', 'Ersetzen']) };
+// bestehende Anlage (Eigenverbrauchsoptimierung Pflicht, Aufnahme PVA optional bei Erweiterung)
+const OF_ALT_WR = [
+    { k: 'marke', t: 'wahl', l: 'Marke', o: ofOpt([...OF_MARKEN, 'Andere']) },
+    { k: 'modell', t: 'wrtext', l: 'Typ', marke: 'marke', ph: 'Aus der Liste wählen oder eintippen' },
+    { k: 'kwp', t: 'zahl', l: 'PV-Leistung total', e: 'kWp' },
+    // freiwillig: eine oder mehrere Dachflächen (z.B. Ost + West), je mit Neigung und Leistung
+    { k: 'flaechen', t: 'liste', l: 'Dachfläche', zeile: z => [z.ausr, z.neig ? z.neig + '°' : '', z.kwp ? z.kwp + ' kWp' : ''].filter(x => String(x || '').trim()).join(' · '), f: [
+      { k: 'ausr', t: 'wahl', l: 'Ausrichtung', o: ofOpt(['Süd', 'Südost', 'Südwest', 'Ost', 'West', 'Nord', 'Flachdach']) },
+      { k: 'neig', t: 'zahl', l: 'Neigung', e: '°' },
+      { k: 'kwp', t: 'zahl', l: 'Leistung', e: 'kWp' }] },
+    { k: 'jahr', t: 'zahl', l: 'Baujahr', e: '' },
+    { k: 'hybrid', t: 'wahl', l: 'Batteriefähig', o: [['ja', 'Ja (Hybrid)'], ['nein', 'Nein']] },
+    { k: 'ersetzen', t: 'wahl', l: 'Wechselrichter', o: [['nein', 'Bleibt'], ['ja', 'Wird ersetzt', [{ k: 'neu_marke', t: 'wahl', l: 'Neue Marke', o: ofOpt(OF_MARKEN) }, { k: 'neu_modell', t: 'wr', l: 'Neues Modell', marke: 'neu_marke' }]]] }];
+// bestehende Batterie: bleibt sie, verschwindet die Kachel «Batteriespeicher»
+const OF_ABAT = { k: 'abat', t: 'wahl', l: 'Batterie vorhanden', titel: 'Batterie', o: ofJn([
+      { k: 'abat_marke', t: 'wahl', l: 'Marke', o: ofOpt([...new Set([...OF_MARKEN, ...OF_BATTERIEN.map(b => b.b)]), 'Andere']) },
+      { k: 'abat_modell', t: 'battext', l: 'Typ', marke: 'abat_marke', ph: 'Aus der Liste wählen oder eintippen' },
+      { k: 'abat_kwh', t: 'zahl', l: 'Kapazität', e: 'kWh' },
+      { k: 'abat_jahr', t: 'zahl', l: 'Baujahr', e: '' },
+      { k: 'abat_zukunft', t: 'wahl', l: 'Batterie', o: [['bleibt', 'Bleibt'], ['erweitern', 'Wird erweitert'], ['ersetzen', 'Wird ersetzt']] }]) };
+const ofAbatBleibt = d => d.abat === 'ja' && (ofIstEvo(d) || d.vorh === 'ja') && !['erweitern', 'ersetzen'].includes(d.abat_zukunft);
+const OF_BAT_INFO = { k: 'bat_info', t: 'hinweis', l: '', pdf: false, v: d => d.abat !== 'ja' || (!ofIstEvo(d) && d.vorh !== 'ja') ? '' : `${d.abat_zukunft === 'erweitern' ? 'Erweiterung' : 'Ersatz'} der bestehenden Batterie${[d.abat_marke, d.abat_modell].filter(Boolean).length ? ' (' + [d.abat_marke, d.abat_modell, d.abat_kwh ? d.abat_kwh + ' kWh' : ''].filter(Boolean).join(' ') + ')' : ''}.` };
 const OF_ABSCHNITTE = {
   module: { i: '☀', t: 'Module', f: [
     { k: 'mod_wp', t: 'wahl', l: 'Leistung', o: [...Array.from({ length: 13 }, (_, i) => 450 + i * 5).map(w => [String(w), w + ' Wp']), ['andere', 'Andere', [{ k: 'mod_wp_x', t: 'zahl', l: 'Leistung', e: 'Wp' }]]] },
     { k: 'mod_optik', t: 'wahl', l: 'Optik', o: [['ss', 'Schwarz / Schwarz'], ['ws', 'Weiss / Schwarz']] },
     { k: 'mod_anz', t: 'zahl', l: 'Anzahl Module (ca.)', e: 'Stk.' }] },
   wr: { i: '⚡', t: 'Wechselrichter', f: ofWr('wr') },
-  bat: { i: '🔋', t: 'Batteriespeicher', f: [{ k: 'bat', t: 'wahl', l: 'Batterie', o: ofJn([OF_BAT_TIPP, OF_BAT_MODELL, OF_BAT_KAP, OF_BAT_ANZ, OF_BAT_TOTAL, OF_NS]) }] },
+  bat: { i: '🔋', t: 'Batteriespeicher', wenn: d => !ofAbatBleibt(d), f: [OF_BAT_INFO, { k: 'bat', t: 'wahl', l: 'Batterie', o: ofJn([OF_BAT_TIPP, OF_BAT_MODELL, OF_BAT_KAP, OF_BAT_ANZ, OF_BAT_TOTAL, OF_NS]) }] },
   // Eigenverbrauchsoptimierung: Hybrid-WR vorhanden → DC daran; sonst AC-gekoppelt oder DC mit neuem Hybrid-WR
-  batEvo: { i: '🔋', t: 'Batteriespeicher', f: [{ k: 'bat', t: 'wahl', l: 'Batterie', o: ofJn([
+  batEvo: { i: '🔋', t: 'Batteriespeicher', wenn: d => !ofAbatBleibt(d), f: [OF_BAT_INFO,
+    { k: 'bat', t: 'wahl', l: 'Batterie', o: ofJn([
     { k: 'bat_an', t: 'wahl', l: 'Batterie an', wenn: d => ofHybride(d).length > 1, o: d => ofHybride(d).map(w => [String(w.i), `WR ${w.i + 1}: ${w.marke} ${w.name}`.trim()]) },
     { k: 'bat_dc', t: 'hinweis', l: 'Kopplung', v: d => { const w = ofBatWr(d); return w ? `DC am bestehenden Hybrid-WR (WR ${w.i + 1}${w.name ? ': ' + w.name : ''})` : ''; } },
     { k: 'bat_kop', t: 'wahl', l: 'Kopplung', wenn: d => !ofHybride(d).length, o: [
@@ -2935,7 +2988,9 @@ const OF_ABSCHNITTE = {
       ['dc', 'DC mit neuem Hybrid-WR', [{ k: 'dc_wr_marke', t: 'wahl', l: 'Marke neuer WR', o: ofOpt(OF_MARKEN) }, { k: 'dc_wr_modell', t: 'wr', l: 'Modell (Hybrid)', marke: 'dc_wr_marke', hybrid: true }]]] },
     OF_BAT_TIPP, OF_BAT_MODELL, OF_BAT_KAP, OF_BAT_ANZ, OF_BAT_TOTAL, OF_NS]) }] },
   lsg: { i: '🚙', t: 'Ladestation', f: [{ k: 'lsg', t: 'wahl', l: 'Ladestation', o: ofJn([OF_LSG]) }] },
-  inet: { i: '🌐', t: 'Internet', f: [{ k: 'inet', t: 'wahl', l: 'Verbindung', o: ofOpt(['Modem vom Kunden', 'GSM-Router', 'Offline']) }] },
+  inet: { i: '🌐', t: 'Internet', f: [
+    { k: 'inet', t: 'wahl', l: 'Verbindung', o: [['Modem vom Kunden', 'Modem vom Kunden', [{ k: 'inet_weg', t: 'wahl', l: 'Anschluss', o: ofOpt(['Direkt ab Modem', 'Über Powerline']) }]], ...ofOpt(['GSM-Router', 'Offline'])] },
+    { k: 'inet_switch', t: 'wahl', l: 'Switch nötig', wenn: d => !!d.inet && d.inet !== 'Offline', o: ofJn() }] },
   dach: { i: '🏠', t: 'Dach', f: [
     { k: 'dach_form', t: 'wahl', l: 'Dachform', o: [
       ['schraeg', 'Schrägdach', [{ k: 'dach_ein', t: 'wahl', l: 'Eindeckung', o: [
@@ -2963,19 +3018,18 @@ const OF_ABSCHNITTE = {
       { k: 'art', t: 'wahl', l: 'Zähler für', o: [...ofOpt(['Haus', 'Allgemein', ...[1, 2, 3, 4, 5, 6].map(n => 'Mieter ' + n), 'WP']), ['andere', 'Andere', [{ k: 'art_x', t: 'text', l: 'Bezeichnung', ph: 'z.B. Ladestation, Gewerbe' }]]] },
       { k: 'nr', t: 'text', l: 'Zählernummer', ph: 'z.B. 12345678' }] },
     { k: 'hak', t: 'wahl', l: 'HAK-Grösse', o: [...[25, 40, 63, 80, 100, 125, 160].map(a => [String(a), a + ' A']), ['andere', 'Andere', [{ k: 'hak_x', t: 'zahl', l: 'HAK-Grösse', e: 'A' }]]] }] },
-  hv: { i: '🔌', t: 'HV', f: [{ k: 'hv', t: 'mehr', l: 'Hausverteilung', o: ofOpt(['Zusätzliche UV PVA', 'Zusätzlicher Zählerplatz für LSG', 'HKN über 30 kVA']) }] },
+  hv: { i: '🔌', t: 'HV', f: [{ k: 'hv_ok', t: 'wahl', l: 'Hausverteilung', o: [['reicht', 'Bestehende reicht'], ['anpassen', 'Anpassung nötig', [
+    { k: 'hv', t: 'mehr', l: 'Was', o: ofOpt(['Zusätzliche UV PVA', 'Zusätzlicher Zählerplatz für LSG', 'HKN über 30 kVA']) }]]] }] },
   meld: { i: '📋', t: 'Meldewesen', f: [{ k: 'meld', t: 'mehr', l: 'Meldungen', o: ofOpt(['PVA', 'Batterie', 'Ladestation']) }] },
   elektro: { i: '👷', t: 'Elektriker', f: [{ k: 'elektro', t: 'wahl', l: 'Elektriker', o: [['intern', 'Intern (CKW)'], ['extern', 'Extern / Bauseits', [{ k: 'elektro_firma', t: 'text', l: 'Firma', ph: 'Name der Firma (falls bekannt)' }]]] }] },
   notiz: { i: '📝', t: 'Bemerkungen', f: [{ k: 'notiz', t: 'lang', l: 'Bemerkungen', ph: 'Wünsche des Kunden, Besonderheiten vor Ort …' }] },
   // Eigenverbrauchsoptimierung
   // bestehende PV-Anlage ist Pflicht: ein oder mehrere Wechselrichter, je mit «batteriefähig» und «bleibt / wird ersetzt»
-  alt: { i: '🔎', t: 'Bestehende Anlage', f: [{ k: 'awr', t: 'liste', l: 'Wechselrichter', f: [
-    { k: 'marke', t: 'wahl', l: 'Marke', o: ofOpt([...OF_MARKEN, 'Andere']) },
-    { k: 'modell', t: 'wrtext', l: 'Typ', marke: 'marke', ph: 'z.B. Symo 8.2-3-M' },
-    { k: 'kwp', t: 'zahl', l: 'PV-Leistung', e: 'kWp' },
-    { k: 'jahr', t: 'zahl', l: 'Baujahr', e: '' },
-    { k: 'hybrid', t: 'wahl', l: 'Batteriefähig', o: [['ja', 'Ja (Hybrid)'], ['nein', 'Nein']] },
-    { k: 'ersetzen', t: 'wahl', l: 'Wechselrichter', o: [['nein', 'Bleibt'], ['ja', 'Wird ersetzt', [{ k: 'neu_marke', t: 'wahl', l: 'Neue Marke', o: ofOpt(OF_MARKEN) }, { k: 'neu_modell', t: 'wr', l: 'Neues Modell', marke: 'neu_marke' }]]] }] }] },
+  // eigene Karte wie der Kunde, nicht ausschaltbar; Ausrichtung / Neigung / Leistung für spätere Simulationen
+  // eigene Karte wie der Kunde, nicht ausschaltbar; Ausrichtung / Neigung / Leistung für spätere Simulationen
+  alt: { i: '🔎', t: 'Bestehende Anlage', pflicht: true, anlage: true, f: [{ k: 'awr', t: 'liste', l: 'Wechselrichter', f: OF_ALT_WR }, OF_ABAT] },
+  // Aufnahme PVA: bestehende Anlage nur bei Erweiterung (eigene WR-Liste, damit das Formular nicht als EVO gilt)
+  altPva: { i: '🔎', t: 'Bestehende Anlage', anlage: true, f: [{ k: 'vorh', t: 'wahl', l: 'Bestehende PV-Anlage', o: ofJn([{ k: 'pwr', t: 'liste', l: 'Wechselrichter', f: OF_ALT_WR }, OF_ABAT]) }] },
   steuerEvo: { i: '🧠', t: 'Steuerung / Ansteuerung', f: [{ k: 'steuer_ja', t: 'wahl', l: 'Steuerung', o: ofJn([
     { k: 'steuerung', t: 'wahl', l: 'System', o: OF_STEUERUNG },
     { k: 'ansteuer_evo', t: 'mehr', l: 'Ansteuerung', o: [
@@ -2986,23 +3040,31 @@ const OF_ABSCHNITTE = {
       ['lsg', 'Ladestation', [OF_LSG]],
       ['zaehler', 'Zusätzlicher Zähler']] }]) }] }
 };
-const OF_SCHEMA = { pva: ['module', 'wr', 'bat', 'lsg', 'inet', 'dach', 'schnee', 'geruest', 'steuer', 'verbrauch', 'netz', 'hv', 'meld', 'elektro', 'notiz'],
+const OF_SCHEMA = { pva: ['altPva', 'module', 'wr', 'bat', 'lsg', 'inet', 'dach', 'schnee', 'geruest', 'steuer', 'verbrauch', 'netz', 'hv', 'meld', 'elektro', 'notiz'],
   evo: ['alt', 'batEvo', 'steuerEvo', 'inet', 'verbrauch', 'netz', 'hv', 'meld', 'elektro', 'notiz'] };
 const OF_GEBAEUDE = { pva: ['EFH', 'MFH', 'Gewerbe / Industrie', 'Landwirtschaft'], evo: ['EFH', 'MFH', 'Industrie / Gewerbe'] };
 // ältere Aufnahmen auf das neue Formular umstellen
 function ofMigr(o) {
-  if (o._v >= 3) return o;
+  if (o._v >= 5) return o;
   const d = o.d || (o.d = {});
+  // v5: Ausrichtung je WR → Dachflächen (Ausrichtung, Neigung, Leistung)
+  ['awr', 'pwr'].forEach(L => (Array.isArray(d[L]) ? d[L] : []).forEach(w => { if (!w || Array.isArray(w.flaechen)) return;
+    const A = Array.isArray(w.ausr) ? w.ausr : w.ausr ? [w.ausr] : [];
+    if (A.length || w.neig) w.flaechen = (A.length ? A : ['']).map(a => ({ ausr: a, neig: w.neig || '' }));
+    delete w.ausr; delete w.neig; }));
+  if (o._v >= 4) { o._v = 5; return o; }
+  // v4: HV erst «bestehende reicht / Anpassung nötig»
+  if (Array.isArray(d.hv) && d.hv.length && !d.hv_ok) d.hv_ok = 'anpassen';
   // v3: eine Zählernummer → Zählerliste
   if (d.zaehler_nr && !Array.isArray(d.zlist)) { d.zlist = [{ art: 'Haus', nr: d.zaehler_nr }]; delete d.zaehler_nr; }
-  if (o._v >= 2) { o._v = 3; return o; }
+  if (o._v >= 2) { o._v = 5; return o; }
   if (d.elektro === 'bauseits') d.elektro = 'extern';
   if (!d.steuer_ja && (d.steuerung || (d.ansteuer || []).length || (d.ansteuer_evo || []).length)) d.steuer_ja = 'ja';
   if (o.art === 'evo' && !Array.isArray(d.awr)) d.awr = [{ marke: d.alt_marke || '', modell: d.alt_modell || '', kwp: d.alt_kwp || '', jahr: d.alt_jahr || '',
     ersetzen: d.wr_ersetzen || '', neu_marke: d.wr_marke || '', neu_modell: d.wr_modell || '' }];
   if (o.art === 'evo') ['alt_pv', 'alt_marke', 'alt_modell', 'alt_kwp', 'alt_jahr', 'wr_ersetzen', 'wr_marke', 'wr_modell'].forEach(k => delete d[k]);
   if (d.bat_marke && !d.bat_modell) { const b = OF_BATTERIEN.filter(x => x.b === d.bat_marke); if (b.length === 1) d.bat_modell = b[0].id; }
-  o._v = 3; return o;
+  o._v = 5; return o;
 }
 const offerten = () => { if (!Array.isArray(state.offerten)) state.offerten = []; state.offerten.forEach(ofMigr); return state.offerten; };
 // Felder eines Listeneintrags bekommen den Pfad davor («awr.1.»)
@@ -3043,7 +3105,12 @@ function ofAbschnittWerte(o, key) {
     if (wp && n) out.push({ l: 'Leistung total (ca.)', v: spZahl(wp * n / 1000, 1) + ' kWp', tiefe: 0 }); }
   return out;
 }
-const ofFortschritt = o => { const L = OF_SCHEMA[o.art].filter(k => k !== 'notiz'); return { n: L.filter(k => ofAbschnittWerte(o, k).length).length, t: L.length }; };
+// Themen, die gerade gelten: Bedingung erfüllt (z.B. Batteriespeicher) und nicht ausgeschaltet (o.aus)
+const ofSichtbar = o => OF_SCHEMA[o.art].filter(k => { const A = OF_ABSCHNITTE[k]; return !A.wenn || A.wenn(o.d || {}); });
+const ofAn = (o, k) => OF_ABSCHNITTE[k].pflicht || !(o.aus || []).includes(k);
+const ofAktiv = o => ofSichtbar(o).filter(k => ofAn(o, k));
+function ofAus(id, k) { const o = findO(id), L = o.aus || []; o.aus = L.includes(k) ? L.filter(x => x !== k) : [...L, k]; ofSpeichern(o); }
+const ofFortschritt = o => { const L = ofAktiv(o).filter(k => k !== 'notiz'); return { n: L.filter(k => ofAbschnittWerte(o, k).length).length, t: L.length || 1 }; };
 function ofSpeichern(o) { o.geaendert = todayIso(); save(); render(); }
 function ofWahl(id, k, w, mehr) {
   const o = findO(id), d = o.d || (o.d = {}), alt = ofGet(d, k);
@@ -3057,8 +3124,8 @@ function ofSet(id, k, v) {
   else {
     const d = o.d || (o.d = {}); ofPut(d, k, v);
     // bekannter Typ eingetragen: batteriefähig gleich vorschlagen
-    const m = /^awr\.(\d+)\.modell$/.exec(k), b = m && spBib().find(x => x.m.toLowerCase() === String(v).trim().toLowerCase());
-    if (b) d.awr[m[1]].hybrid = ofIstHybrid(b) ? 'ja' : 'nein';
+    const m = /^(awr|pwr)\.(\d+)\.modell$/.exec(k), b = m && spBib().find(x => x.m.toLowerCase() === String(v).trim().toLowerCase());
+    if (b) d[m[1]][m[2]].hybrid = ofIstHybrid(b) ? 'ja' : 'nein';
   }
   ofSpeichern(o);
 }
@@ -3071,11 +3138,12 @@ function ofListeWeg(id, k, i) {
 function ofFeld(o, f) {
   const d = o.d || {}, v = ofGet(d, f.k), id = o.id;
   if (f.wenn && !f.wenn(d)) return '';
+  if (f.titel) return `<div class="of-sub">${esc(f.titel)}</div>` + ofFeld(o, { ...f, titel: '' });
   const kopf = f.l ? `<div class="of-l">${esc(f.l)}</div>` : '';
   if (f.t === 'hinweis') { const t = f.v(d); return t ? `<div class="of-feld of-hinweis">${f.l ? `<b>${esc(f.l)}:</b> ` : ''}${esc(t)}</div>` : ''; }
   if (f.t === 'liste') {
     const L = Array.isArray(v) && v.length ? v : [{}];
-    return `<div class="of-feld">${L.map((_, i) => `<div class="of-wr"><div class="of-wr-kopf"><b>${esc(f.l)} ${i + 1}</b>${L.length > 1 ? `<button type="button" class="of-x" title="Entfernen" onclick="ofListeWeg('${id}','${f.k}',${i})">✕</button>` : ''}</div>
+    return `<div class="of-feld of-liste">${L.map((_, i) => `<div class="of-wr"><div class="of-wr-kopf"><b>${esc(f.l)} ${i + 1}</b>${L.length > 1 ? `<button type="button" class="of-x" title="Entfernen" onclick="ofListeWeg('${id}','${f.k}',${i})">✕</button>` : ''}</div>
       ${f.f.map(cf => ofFeld(o, ofPre(cf, `${f.k}.${i}.`))).join('')}</div>`).join('')}
       <button type="button" class="sec sm" onclick="ofListePlus('${id}','${f.k}')">+ ${esc(f.l)} hinzufügen</button></div>`;
   }
@@ -3096,10 +3164,12 @@ function ofFeld(o, f) {
     if (B.length) return `<div class="of-feld">${kopf}<select class="of-select" onchange="ofSet('${id}','${f.k}',this.value)"><option value="">– noch offen –</option>${B.map(x => `<option value="${esc(x.id)}" ${x.id === v ? 'selected' : ''}>${esc(x.m)} · ${spZahl(x.ac, x.ac % 1 ? 1 : 0)} kW</option>`).join('')}</select></div>`;
     f = { ...f, ph: f.hybrid ? 'Hybrid-WR, z.B. Sunny Tripower Smart Energy 10.0' : 'Typ eintragen' };   // nichts in der Bibliothek: Typ eintippen
   }
-  if (f.t === 'wrtext') {
+  // Typ eintippen oder aus der Liste (WR-Bibliothek bzw. Batterien) übernehmen
+  if (f.t === 'wrtext' || f.t === 'battext') {
     const dl = 'dl-' + f.k.replace(/\W/g, '-'), marke = ofGet(d, f.marke);
+    const L = f.t === 'battext' ? OF_BATTERIEN.filter(x => !marke || x.b === marke).map(x => x.m) : spBib().filter(x => !marke || x.b === marke).map(x => x.m);
     return `<div class="of-feld">${kopf}<input class="of-select" list="${dl}" value="${esc(v || '')}" placeholder="${esc(f.ph || '')}" onchange="ofSet('${id}','${f.k}',this.value)">
-      <datalist id="${dl}">${spBib().filter(x => !marke || x.b === marke).map(x => `<option value="${esc(x.m)}">`).join('')}</datalist></div>`;
+      <datalist id="${dl}">${L.map(m => `<option value="${esc(m)}">`).join('')}</datalist></div>`;
   }
   if (f.t === 'lang') return `<div class="of-feld">${kopf}<textarea rows="4" placeholder="${esc(f.ph || '')}" onchange="ofSet('${id}','${f.k}',this.value)">${esc(v || '')}</textarea></div>`;
   return `<div class="of-feld of-feld-in">${kopf}<span class="sp-in"><input value="${esc(v ?? '')}" ${f.t === 'zahl' ? 'inputmode="decimal"' : ''} placeholder="${esc(f.ph || '')}" onchange="ofSet('${id}','${f.k}',this.value)">${f.e ? `<i>${esc(f.e)}</i>` : ''}</span></div>`;
@@ -3142,8 +3212,10 @@ function viewOfferte(o) {
       ${f('datum', 'Datum der Aufnahme', '', 'date')}${f('nummer', 'Offert-Nr.', 'optional')}
       <div class="of-feld of-geb"><div class="of-l">${o.art === 'evo' ? 'Kunde ist' : 'Gebäude'}</div><div class="of-pills">${geb.map(g => `<button type="button" class="of-pill${o.gebaeude === g ? ' on' : ''}" onclick="ofSet('${id}','o.gebaeude',findO('${id}').gebaeude==='${g}'?'':'${g}')">${g}</button>`).join('')}</div></div>
     </div>
-    <div class="of-grid">${OF_SCHEMA[o.art].map(k => { const A = OF_ABSCHNITTE[k], fertig = k !== 'notiz' && ofAbschnittWerte(o, k).length;
-      return `<div class="card of-abschnitt${k === 'notiz' ? ' of-breit' : ''}"><h3><span>${A.i}</span>${esc(A.t)}${fertig ? '<i class="of-ok">✓</i>' : ''}</h3>${A.f.map(x => ofFeld(o, x)).join('')}</div>`; }).join('')}</div>
+    <div class="of-grid">${ofSichtbar(o).map(k => { const A = OF_ABSCHNITTE[k], an = ofAn(o, k), fertig = an && k !== 'notiz' && ofAbschnittWerte(o, k).length;
+      const schalter = A.pflicht ? '' : `<label class="of-schalter" title="${an ? 'Ausschalten – erscheint nicht im PDF' : 'Einschalten'}"><input type="checkbox" ${an ? 'checked' : ''} onchange="ofAus('${id}','${k}')"><span></span></label>`;
+      return `<div class="card of-abschnitt${A.anlage ? ' of-anlage' : ''}${an ? '' : ' of-aus'}"><h3><span>${A.i}</span>${esc(A.t)}${fertig ? '<i class="of-ok">✓</i>' : ''}${schalter}</h3>
+        ${an ? A.f.map(x => ofFeld(o, x)).join('') : '<div class="muted klein">Ausgeschaltet – zählt nicht und erscheint nicht im PDF.</div>'}</div>`; }).join('')}</div>
     <div class="row" style="justify-content:flex-end;margin-top:4px"><button onclick="ofPdf('${id}')">📄 Aufnahme als PDF</button></div>`;
 }
 function ofNeuDialog() {
@@ -3167,7 +3239,7 @@ function ofNeu() {
   if (!name) return toast('Bitte den Kunden eintragen.');
   const k = (S().kontakte || []).find(c => c.art === 'kunde' && kontaktName(c) === name);
   const o = { id: uid(), _offerte: true, art: ui.ofArt || 'pva', status: 'offen', name, adresse: val('of-adr') || (k && k.adresse) || '', telefon: k ? k.telefon || '' : '', email: k ? k.email || '' : '',
-    kundeId: k ? k.id : '', datum: todayIso(), nummer: '', gebaeude: '', d: (ui.ofArt || 'pva') === 'evo' ? { awr: [{}] } : {}, _v: 3, erstellt: todayIso() };
+    kundeId: k ? k.id : '', datum: todayIso(), nummer: '', gebaeude: '', d: (ui.ofArt || 'pva') === 'evo' ? { awr: [{}] } : {}, _v: 5, erstellt: todayIso() };
   offerten().push(o); save(); $('dlg').close(); location.hash = '#/offerte/' + o.id;
 }
 function ofLoeschen(id) {
@@ -3227,7 +3299,7 @@ function ofPdf(id) {
   y = doc.lastAutoTable.finalY + 3;
   doc.setDrawColor(215); doc.setLineWidth(0.3); doc.line(M, y, W - M, y); y += 4;
   // Themen in zwei Spalten: jedes Thema in die kürzere Spalte
-  const gap = 6, cw = (B - gap) / 2, LH = 3.7, keys = OF_SCHEMA[o.art];
+  const gap = 6, cw = (B - gap) / 2, LH = 3.7, keys = ofAktiv(o);
   const notiz = keys.includes('notiz') ? String((o.d || {}).notiz || '').trim() : '';
   const col = [y, y];
   const block = key => {
@@ -3261,11 +3333,13 @@ function ofPdf(id) {
   });
   // Bemerkungen über die ganze Breite
   y = Math.max(col[0], col[1]) + 1;
-  const nl = notiz ? doc.splitTextToSize(notiz, B - 4) : ['–'];
-  if (y + 10 + nl.length * LH > H - 14) { doc.addPage(); y = 16; }
-  doc.setFillColor(244, 243, 239); doc.roundedRect(M, y, B, 5.6, 1.2, 1.2, 'F'); doc.setFillColor(...AA_DUNKEL); doc.rect(M, y, 1.2, 5.6, 'F');
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(9.3); doc.setTextColor(...AA_TXT); doc.text('Bemerkungen', M + 3, y + 3.9);
-  y += 9; doc.setFont('helvetica', 'normal'); doc.setFontSize(8.6); doc.setTextColor(notiz ? 30 : 150); doc.text(nl, M + 2, y);
+  if (keys.includes('notiz')) {
+    const nl = notiz ? doc.splitTextToSize(notiz, B - 4) : ['–'];
+    if (y + 10 + nl.length * LH > H - 14) { doc.addPage(); y = 16; }
+    doc.setFillColor(244, 243, 239); doc.roundedRect(M, y, B, 5.6, 1.2, 1.2, 'F'); doc.setFillColor(...AA_DUNKEL); doc.rect(M, y, 1.2, 5.6, 'F');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(9.3); doc.setTextColor(...AA_TXT); doc.text('Bemerkungen', M + 3, y + 3.9);
+    y += 9; doc.setFont('helvetica', 'normal'); doc.setFontSize(8.6); doc.setTextColor(notiz ? 30 : 150); doc.text(nl, M + 2, y);
+  }
   const n = doc.getNumberOfPages();
   for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(140);
     doc.text(`${S().firma || ''} · ${OF_ARTEN[o.art]} · ${o.name || ''} · Stand ${fmt(o.geaendert || o.datum || todayIso())}`, M, H - 7); if (n > 1) doc.text(`Seite ${i} / ${n}`, W - M, H - 7, { align: 'right' }); }

@@ -1,5 +1,7 @@
 // Netz zuerst (damit Änderungen auf GitHub sofort ankommen), bei fehlender Verbindung aus dem Cache
-const CACHE = 'ckw-projekte-v52'; // v52: Sicherheitskonzept – nur der baustellenverantwortliche Monteur unterschreibt, Monteur-Auswahl (Einstellungen)
+const CACHE = 'ckw-projekte-v54'; // v54: Offerten – bestehende Anlage mit mehreren Dachflächen (Ausrichtung, Neigung, Leistung; freiwillig)
+// v53: Offerten – bestehende Anlage (WR, Ausrichtung, Batterie) als eigene Karte, Themen ein-/ausschaltbar, Felder als Zeilen untereinander, Internet Powerline/Switch, HV «bestehende reicht»
+// v52: Sicherheitskonzept – nur der baustellenverantwortliche Monteur unterschreibt, Monteur-Auswahl (Einstellungen)
 // v51: Sicherheitskonzept – nächstes Spital über OpenStreetMap suchen, «NA» heisst jetzt «Entfällt»
 // v50: eigenes CKW-Sicherheitskonzept für PV (Ja/Nein-Gefährdungen, Instruktion mit Unterschrift, Projektleiter + Monteur)
 // v49: Sicherheitskonzept (BauAV Art. 4) als Projekt-Dokument mit Unterschrift Monteur, Spitäler je Ort in den Einstellungen
