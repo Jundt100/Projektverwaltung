@@ -195,12 +195,27 @@
   .mat-wahl { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 14px; }
   .mat-wahl button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 12px 14px; white-space: normal; height: auto; }
   .mat-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 58vh; overflow-y: auto; }
-  .mat-tab { width: 100%; min-width: 1160px; border-collapse: collapse; font-size: 13px; }
+  .mat-mehr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 12px; margin-bottom: 8px; border-radius: 12px; background: #e8f1fb; border: 1px solid #c9dcf2; font-size: 13px; }
+  .mat-mehr.leer { background: none; border: 1px dashed var(--line); padding: 6px 12px; }
+  .mat-mehr label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; font-size: 12.5px; }
+  .mat-mehr select, .mat-mehr input { height: 30px; padding: 3px 7px; font-size: 13px; width: auto; }
+  .mat-tab .mat-cb { width: 17px; height: 17px; display: block; margin: 0 auto; }
+  .mat-tab tr.mat-sel td { background: #eef5fd; }
+  .mat-kat td { background: #2f3a2b; color: #fff; padding: 7px 8px; }
+  .mat-kat td b { font-size: 13.5px; margin-right: 10px; }
+  .mat-kat td span { font-size: 12px; opacity: .75; }
+  .mat-kat-schnee td { background: #2c4a63; }
+  .mat-kat-liefer td { background: #6a4a1e; }
+  .mat-kat-klein td { background: #4a4f57; }
+  .mat-kat .mat-cb { accent-color: #fff; }
+  .mat-tab tr.mat-neu td { animation: matNeu 1.6s ease-out; }
+  @keyframes matNeu { from { background: #fff3c4; } }
+  .mat-tab { width: 100%; min-width: 1330px; border-collapse: collapse; font-size: 13px; }
   .mat-tab th { position: sticky; top: 0; z-index: 1; background: #f4f3ee; text-align: left; font-size: 12px; padding: 7px 6px; border-bottom: 1px solid var(--line); }
   .mat-tab td { padding: 3px 4px; border-bottom: 1px solid #eef1f5; vertical-align: middle; }
   .mat-tab input:not([type=checkbox]), .mat-tab select { width: 100%; min-width: 0; padding: 5px 7px; font-size: 13px; height: 30px; }
   .mat-tab tr.mat-leer td input, .mat-tab tr.mat-leer td select { color: #8a8a82; }
-  .mat-tab tr.mat-leer td:nth-child(3) input { background: #fffdf3; }
+  .mat-tab tr.mat-leer td:nth-child(5) input { background: #fffdf3; }
   .mat-abschnitt td { background: #2f3a2b; padding: 5px 6px; }
   .mat-abschnitt input { background: transparent !important; border: none !important; color: #fff !important; font-weight: 700; font-size: 13.5px; }
   .mat-abschnitt .ck-btn { color: #fff; }
@@ -324,6 +339,11 @@
   .next-grid { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; }
   /* Projektliste: Nummer oben, Adresse als Titel, Name klein, Stand unten abgetrennt */
   .pk2 { display: flex; flex-direction: column; }
+  .sp-globus { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #e8f1fb; font-size: 19px; text-decoration: none; flex: 0 0 auto; transition: transform .15s, background .15s; }
+  .sp-globus:hover { background: #d3e5f8; transform: scale(1.08); }
+  .sp-globus.klein { width: 26px; height: 26px; font-size: 15px; }
+  .sp-globus.leer { background: #f1f0eb; filter: grayscale(1); opacity: .5; }
+  .sp-globus.leer:hover { opacity: .9; }
   .pk2-kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .pk2-nr { font-size: 13px; letter-spacing: .02em; }
   .pk2-adr { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin-top: 10px; line-height: 1.25; }
@@ -2836,7 +2856,7 @@ function viewProjekte() {
     return `
     <div class="pcard pk2${p.abschluss ? '' : ktGlow(p)}" style="--c:${p.farbe}" data-q="${esc((p.nummer + ' ' + p.name + ' ' + (p.ort || '') + ' ' + pKunde(p) + ' ' + PROJEKT_ARTEN[projektArt(p)]).toLowerCase())}" onclick="openProjekt('${p.id}')">
       <div class="pk2-kopf"><b class="pk2-nr">${esc(p.nummer)}</b>
-        <div class="row" style="gap:4px">${artBadge(p)}${badge(p)}</div></div>
+        <div class="row" style="gap:4px">${spGlobus(p, true)}${artBadge(p)}${badge(p)}</div></div>
       <div class="pk2-adr">${strasse ? esc(strasse) : esc(p.name)}</div>
       <div class="pk2-ort">${rest.length ? esc(rest.join(', ')) : strasse ? '' : '<span class="muted">Adresse fehlt</span>'}</div>
       ${strasse ? `<div class="pk2-name">${esc(p.name)}</div>` : ''}
@@ -3426,6 +3446,13 @@ function abschlussBanner(p) {
     DB <b class="${KT_TXT[kl]}">${ktChf(db)} (${ktPct(a.dbPct)})</b>${plan == null ? '' : ` · <span class="${KT_TXT[kl]}">${ktSgnChf(db - plan)} zu Verkauf</span>`}</span>
     <button class="sec sm" onclick="ktWiederOeffnen('${p.id}')">Wieder öffnen</button></div></div>`;
 }
+// SharePoint-Ordner des Projekts (Projekt-Einstellungen › Projektdaten): Weltkugel öffnet ihn in einem neuen Fenster
+const spLink = p => { const u = String(p.sharepoint || '').trim(); return /^https?:\/\//i.test(u) ? u : ''; };
+function spGlobus(p, klein) {
+  const u = spLink(p);
+  if (u) return `<a class="sp-globus${klein ? ' klein' : ''}" href="${esc(u)}" target="_blank" rel="noopener" title="SharePoint-Ordner öffnen" onclick="event.stopPropagation()">🌐</a>`;
+  return klein ? '' : `<a class="sp-globus leer" href="#" title="SharePoint-Link erfassen (Projekt-Einstellungen)" onclick="event.preventDefault();ui.tab='einstellungen';ui.einst='info';render();setTimeout(()=>$('i-sp')?.focus(),50)">🌐</a>`;
+}
 const PROJEKT_TABS = [['uebersicht', 'Übersicht'], ['termine', 'Terminplan'], ['checkliste', 'Checkliste'], ['controlling', 'Controlling'], ['dokumente', 'Dokumente'], ['stringplan', 'Stringplan']];
 function viewProjekt(p) {
   // frühere Reiter «Gewerke» und «Projektdaten» liegen jetzt in den Projekt-Einstellungen
@@ -3444,7 +3471,7 @@ function viewProjekt(p) {
     </div>
   </div>
   <div class="card pk-kopf${p.abschluss ? '' : ktGlow(p)}" style="border-left:5px solid ${p.farbe};--pf:${p.farbe}">
-    <div class="row"><span class="pnum">${esc(p.nummer)}</span>${artBadge(p)}${badge(p)}</div>
+    <div class="row"><span class="pnum">${esc(p.nummer)}</span>${artBadge(p)}${badge(p)}<span style="margin-left:auto">${spGlobus(p)}</span></div>
     <h2 style="margin:8px 0 4px">${esc(p.name)}</h2>
     <div class="pk-fakten muted">
       <span title="Kunde">👤 ${kunde ? esc(kontaktName(kunde)) : `<a href="#" onclick="event.preventDefault();ui.tab='einstellungen';ui.einst='info';render()">Kunde erfassen</a>`}</span>
@@ -4715,7 +4742,7 @@ async function pvTest() {
 // Start mit einer Vorlage je Montagesystem (Einstellungen › Dokumente › Materiallisten). Pro Artikel: Menge, Wo (Lager / Lieferant),
 // Status, Datum bestellt/reserviert und Lieferung. Angehakte Artikel («→ Protokolle») erscheinen beim gewählten Bauteil in den Produkten
 // und damit in Zwischenabnahme, Abnahmeprotokoll und IBN-/Service-Rapport.
-const MAT_WO = ['Lager', 'Krannich', 'Solar Markt', 'Häuselmann', 'Contec'];
+const MAT_WO = ['Lager', 'Krannich', 'Solarmarkt', 'Häuselmann', 'Contec'];
 const MAT_STATUS = ['offen', 'reserviert', 'bestellt', 'geliefert'];
 const matVorlagen = () => S().materialVorlagen;
 function matParse(text) {
@@ -4726,7 +4753,38 @@ function matParse(text) {
     return m ? { typ: 'artikel', nr: m[1].trim(), text: m[2].trim() } : { typ: 'artikel', nr: '', text: l };
   });
 }
-const matZeile = (x = {}) => ({ id: uid(), typ: x.typ || 'artikel', nr: x.nr || '', text: x.text || '', menge: '', wo: '', status: '', bestellt: '', lieferung: '', prot: false, bauteil: '' });
+const matZeile = (x = {}) => ({ id: uid(), typ: x.typ || 'artikel', nr: x.nr || '', text: x.text || '', kat: x.kat || '', menge: '', wo: '', status: '', bestellt: '', lieferung: '', prot: false, bauteil: '' });
+// Kategorien der Materialliste; jeder Artikel gehört zu einer (automatisch erraten, pro Zeile änderbar)
+const MAT_KAT = [['k2', 'K2 System', '🔩'], ['klein', 'Kleinmaterial', '🧰'], ['schnee', 'Schneefang', '❄'], ['liefer', 'Material vom Lieferanten', '🚚']];
+const MAT_KAT_NAME = Object.fromEntries(MAT_KAT.map(([k, l]) => [k, l]));
+function matKatRaten(text) {
+  const t = ' ' + String(text || '').toLowerCase() + ' ';
+  if (/schnee/.test(t)) return 'schnee';
+  if (/pv-modul|modul |wechselrichter| gak |batter|speicher|luna|dongle|schnittstelle|hateway|gateway|smart ?meter|zähler|wallbox|ladestation|optimierer|backup|energy ?manager|solar ?manager/.test(t)) return 'liefer';
+  if (/\bk2\b/.test(t)) return 'k2';
+  return 'klein';
+}
+// Abschnitt «# K2 System», «# Schneefang» … in der Vorlage gibt die Kategorie vor; ein Schneefang-Hinweis gilt bis zum nächsten Abschnitt
+const matKatAusText = t => /schnee/i.test(t) ? 'schnee' : /k2/i.test(t) ? 'k2' : /klein/i.test(t) ? 'klein' : /liefer/i.test(t) ? 'liefer' : '';
+function matKatZuordnen(p) {
+  let ctx = '';
+  (p.material?.zeilen || []).forEach(z => {
+    if (z.typ === 'abschnitt') ctx = matKatAusText(z.text);
+    else if (z.typ === 'hinweis') { if (/schnee/i.test(z.text)) ctx = 'schnee'; }
+    else if (!MAT_KAT_NAME[z.kat]) z.kat = ctx || matKatRaten(z.text);
+  });
+}
+// Zeilen nach Kategorie; ein Hinweis steht vor dem Artikel, der ihm folgt (nurMenge: nur Artikel mit Menge, für PDF / Excel)
+function matGruppen(p, nurMenge) {
+  const G = Object.fromEntries(MAT_KAT.map(([k]) => [k, []])); let hin = null;
+  (p.material?.zeilen || []).forEach(z => {
+    if (z.typ === 'abschnitt') hin = null;
+    else if (z.typ === 'hinweis') hin = z;
+    else if (!nurMenge || String(z.menge).trim()) { const k = G[z.kat] ? z.kat : 'klein'; if (hin) { G[k].push(hin); hin = null; } G[k].push(z); }
+  });
+  if (hin && !nurMenge) G.klein.push(hin);
+  return MAT_KAT.map(([k, l, i]) => ({ k, l, i, zeilen: G[k] }));
+}
 // alle bekannten Artikel (Vorlagen und Materiallisten der Projekte) für die Suche beim Hinzufügen
 function matKatalog() {
   const m = new Map();
@@ -4770,16 +4828,39 @@ function materialSpiegeln(p) {
   produkteSpiegeln(p);
 }
 let matPid = null;
+// angehakte Zeilen (nur während der Dialog offen ist): Wo, Status und Daten für alle auf einmal setzen
+let matSel = new Set();
 function materialDialog(pid) {
-  const d = $('dlg');
-  matPid = pid;
+  const d = $('dlg'), p = findP(pid);
+  matPid = pid; matSel = new Set();
+  // frühere Schreibweise «Solar Markt»
+  (p.material?.zeilen || []).forEach(z => { if (z.wo === 'Solar Markt') z.wo = 'Solarmarkt'; });
+  if (p.material) matKatZuordnen(p);
   d.style.width = 'min(1240px, calc(100vw - 24px))';
-  d.innerHTML = `<div id="mat">${matInhalt(findP(pid))}</div>`;
+  d.innerHTML = `<div id="mat">${matInhalt(p)}</div>`;
   d.onkeydown = null;
   if (!d.open) d.showModal();
-  d.addEventListener('close', () => { d.style.width = ''; d.innerHTML = ''; matPid = null; render(); }, { once: true });
+  d.addEventListener('close', () => { d.style.width = ''; d.innerHTML = ''; matPid = null; matSel = new Set(); render(); }, { once: true });
 }
-const matNeuZeichnen = () => { const box = $('mat'); if (box) box.innerHTML = matInhalt(findP(matPid)); };
+// neu zeichnen, ohne dass Liste oder Dialog nach oben springen
+const matNeuZeichnen = () => {
+  const box = $('mat'); if (!box) return;
+  const sc = box.querySelector('.mat-scroll'), d = $('dlg'), top = sc ? sc.scrollTop : 0, left = sc ? sc.scrollLeft : 0, dTop = d.scrollTop;
+  box.innerHTML = matInhalt(findP(matPid));
+  const neu = box.querySelector('.mat-scroll'); if (neu) { neu.scrollTop = top; neu.scrollLeft = left; }
+  d.scrollTop = dTop;
+};
+function matMehrBar(p) {
+  const n = matArtikel(p).filter(x => matSel.has(x.id)).length;
+  if (!n) return `<div class="mat-mehr leer muted klein">☐ Zeilen links anhaken, um Wo, Status, Bestell- oder Lieferdatum für mehrere Artikel auf einmal zu setzen.</div>`;
+  const opt = (L, leer) => `<option value="">${leer}</option>` + L.map(x => `<option>${esc(x)}</option>`).join('');
+  return `<div class="mat-mehr"><b>${n} ausgewählt</b>
+    <label>Wo? <select onchange="if(this.value)matMehr('wo',this.value)">${opt(MAT_WO, '– wählen –')}</select></label>
+    <label>Status <select onchange="if(this.value)matMehr('status',this.value)">${opt(MAT_STATUS, '– wählen –')}</select></label>
+    <label>Bestellt <input type="date" onchange="if(this.value)matMehr('bestellt',this.value)"></label>
+    <label>Lieferung <input type="date" onchange="if(this.value)matMehr('lieferung',this.value)"></label>
+    <button class="sec sm" onclick="matSel.clear();matNeuZeichnen()">Auswahl aufheben</button></div>`;
+}
 function matInhalt(p) {
   const kopf = (unter) => `<div class="bz-kopf"><div><div class="muted">${esc(p.nummer)} · ${esc(p.name)}</div><h2>Materialliste</h2>${unter}</div><span class="pnum">${esc(p.nummer)}</span></div>`;
   if (!p.material) return `${kopf('<p class="muted" style="margin:0">Mit welcher Vorlage starten? Artikel kannst du danach entfernen, ergänzen und Mengen eintragen.</p>')}
@@ -4788,22 +4869,28 @@ function matInhalt(p) {
       <button class="sec" onclick="matStart('')"><b>Leere Liste</b><span class="muted klein">Artikel selbst zusammenstellen</span></button></div>
     <div class="muted klein" style="margin-top:10px">Vorlagen anpassen: Einstellungen › Dokumente › Materiallisten.</div>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="sec" onclick="$('dlg').close()">Schliessen</button></div>`;
-  const st = matStand(p), prot = matArtikel(p).filter(x => x.prot).length;
+  const st = matStand(p), prot = matArtikel(p).filter(x => x.prot).length, A = matArtikel(p);
+  const alle = A.length && A.every(x => matSel.has(x.id));
   const chips = st.total ? [['offen', st.offen], ['reserviert', st.reserviert], ['bestellt', st.bestellt], ['geliefert', st.geliefert]]
     .map(([k, n]) => `<span class="mat-chip mat-st-${k}">${n} ${k}</span>`).join('') : '';
-  return `${kopf(`<div class="muted">${p.material.vorlage ? 'Vorlage: ' + esc(p.material.vorlage) + ' · ' : ''}${st.total} von ${matArtikel(p).length} Artikeln mit Menge${prot ? ` · ${prot} in den Protokollen` : ''}</div>`)}
+  return `${kopf(`<div class="muted">${p.material.vorlage ? 'Vorlage: ' + esc(p.material.vorlage) + ' · ' : ''}${st.total} von ${A.length} Artikeln mit Menge${prot ? ` · ${prot} in den Protokollen` : ''}</div>`)}
     <div class="row" style="margin:4px 0 10px">${chips}
       ${st.offen ? `<button class="sec sm" style="margin-left:auto" onclick="matAlleBestellt()" title="Alle offenen Artikel mit Menge auf «bestellt» (heute) setzen">Alle offenen als bestellt markieren</button>` : ''}</div>
-    <div class="mat-scroll"><table class="mat-tab"><thead><tr><th style="width:84px">Art.-Nr.</th><th>Bezeichnung</th><th style="width:72px">Stk. / m</th><th style="width:122px">Wo?</th>
+    ${matMehrBar(p)}
+    <div class="mat-scroll"><table class="mat-tab"><thead><tr><th style="width:34px"><input type="checkbox" class="mat-cb" title="Alle Artikel auswählen" ${alle ? 'checked' : ''} onchange="matWaehlen('alle',this.checked)"></th>
+      <th style="width:84px">Art.-Nr.</th><th>Bezeichnung</th><th style="width:132px">Kategorie</th><th style="width:72px">Stk. / m</th><th style="width:122px">Wo?</th>
       <th style="width:112px">Status</th><th style="width:132px">Bestellt / reserviert</th><th style="width:132px">Lieferung</th>
       <th style="width:190px" title="Angehakte Artikel erscheinen in Zwischenabnahme, Abnahmeprotokoll und ${rapportName(p)}">→ Protokolle</th><th style="width:30px"></th></tr></thead>
-      <tbody>${p.material.zeilen.map(z => matZeileHtml(p, z)).join('')}</tbody></table></div>
+      <tbody>${matGruppen(p).map(g => { const A = g.zeilen.filter(z => z.typ === 'artikel'), an = A.length && A.every(z => matSel.has(z.id)), mitM = A.filter(z => String(z.menge).trim()).length;
+        return `<tr class="mat-kat mat-kat-${g.k}"><td>${A.length ? `<input type="checkbox" class="mat-cb" title="Alle Artikel dieser Kategorie auswählen" ${an ? 'checked' : ''} onchange="matWaehlen('kat:${g.k}',this.checked)">` : ''}</td>
+          <td colspan="10"><b>${g.i} ${esc(g.l)}</b><span>${A.length ? `${A.length} Artikel${mitM ? ` · ${mitM} mit Menge` : ''}` : 'noch keine Artikel'}</span></td></tr>`
+          + g.zeilen.map(z => matZeileHtml(p, z)).join(''); }).join('')}</tbody></table></div>
     <div class="row" style="margin-top:10px">
       <input list="mat-kat" id="mat-suche" style="flex:1;min-width:220px" placeholder="+ Artikel hinzufügen: Art.-Nr. oder Bezeichnung suchen (oder eigenen Text) und Enter"
         onkeydown="if(event.key==='Enter'){event.preventDefault();matHinzu(this)}" onchange="if(this.value.includes(' | '))matHinzu(this)">
       <datalist id="mat-kat">${matKatalog().map(k => `<option value="${esc(k.nr ? k.nr + ' | ' + k.text : k.text)}">`).join('')}</datalist>
+      <select id="mat-neu-kat" style="width:auto" title="Kategorie für neue Artikel"><option value="">Kategorie: automatisch</option>${MAT_KAT.map(([k, l]) => `<option value="${k}" ${ui.matKat === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <button class="sec sm" onclick="matHinzu($('mat-suche'))">Hinzufügen</button>
-      <button class="sec sm" onclick="matAbschnitt()">+ Abschnitt</button>
     </div>
     <div class="muted klein" style="margin-top:6px">Im PDF und Excel erscheinen nur Artikel mit Menge. «→ Protokolle» anhaken, was in Zwischenabnahme, Abnahme und ${rapportName(p)} stehen soll (z.B. Module, Wechselrichter).</div>
     <div class="row" style="margin-top:16px;justify-content:space-between">
@@ -4811,15 +4898,24 @@ function matInhalt(p) {
       <div class="row"><button class="sec" onclick="$('dlg').close()">Schliessen</button><button class="sec" onclick="materialExcel('${p.id}')">Excel</button><button onclick="materialPdf('${p.id}')">Als PDF speichern</button></div>
     </div>`;
 }
+function matWaehlen(id, an) {
+  const p = findP(matPid);
+  const L = id === 'alle' ? matArtikel(p) : id.startsWith('kat:') ? matArtikel(p).filter(z => (MAT_KAT_NAME[z.kat] ? z.kat : 'klein') === id.slice(4)) : [{ id }];
+  L.forEach(x => an ? matSel.add(x.id) : matSel.delete(x.id));
+  matNeuZeichnen();
+}
 function matZeileHtml(p, z) {
   const del = `<td><button class="ck-btn" title="Zeile entfernen" onclick="matSet('${z.id}','del')">✕</button></td>`;
-  if (z.typ === 'abschnitt') return `<tr class="mat-abschnitt"><td colspan="8"><input value="${esc(z.text)}" oninput="matSet('${z.id}','text',this.value)"></td>${del}</tr>`;
-  if (z.typ === 'hinweis') return `<tr class="mat-hinweis"><td colspan="8">ⓘ ${esc(z.text)}</td>${del}</tr>`;
+  if (z.typ === 'abschnitt') return '';
+  if (z.typ === 'hinweis') return `<tr class="mat-hinweis"><td></td><td colspan="9">ⓘ ${esc(z.text)}</td>${del}</tr>`;
   const st = z.status || 'offen', B = [...new Set([...produkte(p).map(x => x.text.trim()).filter(Boolean), z.bauteil].filter(Boolean))];
-  const opt = (L, v, leer) => (leer ? `<option value="">${leer}</option>` : '') + L.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
-  return `<tr class="${String(z.menge).trim() ? '' : 'mat-leer'}">
+  const opt = (L, v, leer) => (leer ? `<option value="">${leer}</option>` : '') + [...L, ...(v && !L.includes(v) ? [v] : [])].map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  const sel = matSel.has(z.id);
+  return `<tr data-id="${z.id}" class="${String(z.menge).trim() ? '' : 'mat-leer'}${sel ? ' mat-sel' : ''}">
+    <td><input type="checkbox" class="mat-cb" ${sel ? 'checked' : ''} title="Für Mehrfach-Änderung auswählen" onchange="matWaehlen('${z.id}',this.checked)"></td>
     <td><input value="${esc(z.nr)}" placeholder="–" oninput="matSet('${z.id}','nr',this.value)"></td>
     <td><input value="${esc(z.text)}" placeholder="Bezeichnung" oninput="matSet('${z.id}','text',this.value)"></td>
+    <td><select title="In andere Kategorie verschieben" onchange="matSet('${z.id}','kat',this.value)">${MAT_KAT.map(([k, l]) => `<option value="${k}" ${(MAT_KAT_NAME[z.kat] ? z.kat : 'klein') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
     <td><input value="${esc(z.menge)}" inputmode="decimal" oninput="matSet('${z.id}','menge',this.value);this.closest('tr').classList.toggle('mat-leer',!this.value.trim())"></td>
     <td><select onchange="matSet('${z.id}','wo',this.value)">${opt(MAT_WO, z.wo, '–')}</select></td>
     <td><select class="mat-st-${st}" onchange="matSet('${z.id}','status',this.value)">${opt(MAT_STATUS, st)}</select></td>
@@ -4831,42 +4927,46 @@ function matZeileHtml(p, z) {
 }
 function matStart(vid) {
   const p = findP(matPid), v = matVorlagen().find(x => x.id === vid);
-  p.material = { vorlage: v ? v.name : '', erstellt: todayIso(), zeilen: v ? matParse(v.text).map(matZeile) : [matZeile({ typ: 'abschnitt', text: 'Material' })] };
-  save(); matNeuZeichnen();
+  p.material = { vorlage: v ? v.name : '', erstellt: todayIso(), zeilen: v ? matParse(v.text).map(matZeile) : [] };
+  matKatZuordnen(p); save(); matNeuZeichnen();
+}
+// einen Wert setzen, samt automatischen Daten: reserviert/bestellt → heute bestellt, geliefert → heute Lieferung; Lager → reserviert
+function matWert(p, z, k, v) {
+  z[k] = v;
+  if (k === 'status' && v !== 'offen' && !z.bestellt) z.bestellt = todayIso();
+  if (k === 'status' && v === 'geliefert' && !z.lieferung) z.lieferung = todayIso();
+  if (k === 'wo' && v === 'Lager' && (z.status || 'offen') === 'offen') { z.status = 'reserviert'; if (!z.bestellt) z.bestellt = todayIso(); }
+  if (k === 'prot' && v && !z.bauteil) z.bauteil = matBauteilVorschlag(p, z.text);
 }
 function matSet(id, k, v) {
   const p = findP(matPid), Z = p.material.zeilen, i = Z.findIndex(x => x.id === id), z = Z[i];
   if (!z) return;
   let neu = true;
-  if (k === 'del') Z.splice(i, 1);
-  else {
-    z[k] = v;
-    neu = ['wo', 'status', 'prot', 'bauteil'].includes(k);
-    // Datum automatisch: reserviert/bestellt → heute bestellt, geliefert → heute Lieferung; Lager → reserviert
-    if (k === 'status' && v !== 'offen' && !z.bestellt) z.bestellt = todayIso();
-    if (k === 'status' && v === 'geliefert' && !z.lieferung) z.lieferung = todayIso();
-    if (k === 'wo' && v === 'Lager' && (z.status || 'offen') === 'offen') { z.status = 'reserviert'; if (!z.bestellt) z.bestellt = todayIso(); }
-    if (k === 'prot' && v && !z.bauteil) z.bauteil = matBauteilVorschlag(p, z.text);
-  }
+  if (k === 'del') { Z.splice(i, 1); matSel.delete(id); }
+  else { matWert(p, z, k, v); neu = ['wo', 'status', 'prot', 'bauteil', 'kat'].includes(k); }
   if (k === 'del' || k === 'prot' || k === 'bauteil' || z.prot) materialSpiegeln(p);
   save();
   if (neu) matNeuZeichnen();
+}
+function matMehr(k, v) {
+  const p = findP(matPid), L = matArtikel(p).filter(x => matSel.has(x.id));
+  L.forEach(z => matWert(p, z, k, v));
+  if (L.some(z => z.prot)) materialSpiegeln(p);
+  save(); matNeuZeichnen();
+  toast(`${L.length} Artikel: ${{ wo: 'Wo', status: 'Status', bestellt: 'Bestellt', lieferung: 'Lieferung' }[k]} = ${/^\d{4}-/.test(v) ? fmt(v) : v}`);
 }
 function matHinzu(el) {
   const t = el.value.trim();
   if (!t) return;
   const p = findP(matPid), m = t.match(/^([^|]*)\|(.*)$/), kat = matKatalog();
   const x = m ? { nr: m[1].trim(), text: m[2].trim() } : kat.find(k => k.nr === t || k.text.toLowerCase() === t.toLowerCase()) || { nr: '', text: t };
-  p.material.zeilen.push(matZeile(x));
+  ui.matKat = $('mat-neu-kat')?.value || '';
+  const z = matZeile({ ...x, kat: ui.matKat || matKatRaten(x.text) });
+  p.material.zeilen.push(z);
   save(); matNeuZeichnen();
   const s = $('mat-suche'); if (s) s.focus();
-  const L = $('mat').querySelectorAll('.mat-tab tbody tr'); L[L.length - 1]?.scrollIntoView({ block: 'nearest' });
-}
-function matAbschnitt() {
-  const t = prompt('Name des Abschnitts', 'Zusätzliches Material');
-  if (!t) return;
-  findP(matPid).material.zeilen.push(matZeile({ typ: 'abschnitt', text: t.trim() }));
-  save(); matNeuZeichnen();
+  // neue Zeile in ihrer Kategorie zeigen und kurz markieren
+  const tr = $('mat').querySelector(`.mat-tab tr[data-id="${z.id}"]`); if (tr) { tr.scrollIntoView({ block: 'nearest' }); tr.classList.add('mat-neu'); }
 }
 function matAlleBestellt() {
   const p = findP(matPid);
@@ -4879,15 +4979,10 @@ function matNeuBeginnen() {
   p.material = null; materialSpiegeln(p); delete p.material;
   save(); matNeuZeichnen();
 }
-// Export: nur Artikel mit Menge; Abschnitte und Hinweise nur, wenn danach ein solcher Artikel folgt
+// Export: nur Artikel mit Menge, nach Kategorie; Kategorien ohne solche Artikel fallen weg
 function matExportZeilen(p) {
-  const R = []; let ab = null, hin = null;
-  (p.material?.zeilen || []).forEach(z => {
-    if (z.typ === 'abschnitt') { ab = z; hin = null; }
-    else if (z.typ === 'hinweis') hin = z;
-    else if (String(z.menge).trim()) { if (ab) R.push(ab); if (hin) R.push(hin); ab = hin = null; R.push(z); }
-  });
-  return R;
+  if (p.material) matKatZuordnen(p);
+  return matGruppen(p, true).filter(g => g.zeilen.some(z => z.typ === 'artikel')).flatMap(g => [{ typ: 'abschnitt', text: g.l }, ...g.zeilen]);
 }
 function materialPdf(pid) {
   if (!window.jspdf) return toast('PDF-Bibliothek nicht geladen (Internetverbindung?).');
@@ -4933,7 +5028,9 @@ function viewMatVorlagen() {
   return `<div class="card">
     <div class="ck-head"><h3 style="margin:0">Materiallisten-Vorlagen</h3><span class="muted klein">eine Vorlage je Montagesystem</span></div>
     <p class="muted" style="margin-top:4px">Wird beim Erstellen einer Materialliste gewählt. Eine Zeile pro Artikel: <b>Art.-Nr. | Bezeichnung</b> (Art.-Nr. darf fehlen) ·
-      <b># Abschnitt</b> · <b>! Hinweis</b>. Änderungen gelten für neue Materiallisten.</p>
+      <b># Abschnitt</b> · <b>! Hinweis</b>. Änderungen gelten für neue Materiallisten.<br>
+      Kategorien: Artikel werden automatisch <b>K2 System</b>, <b>Kleinmaterial</b>, <b>Schneefang</b> oder <b>Material vom Lieferanten</b> zugeordnet.
+      Ein Abschnitt mit diesem Namen (z.B. <b># Schneefang</b>) legt die Kategorie für die Artikel darunter fest.</p>
     <div class="seg seg-breit" style="margin-bottom:12px">${V.map(x => `<button class="${x === v ? 'on' : ''}" onclick="ui.matV='${x.id}';render()">${esc(x.name)}</button>`).join('')}</div>
     ${v ? `<div><label>Name</label><input value="${esc(v.name)}" onchange="matVSet('${v.id}','name',this.value)"></div>
       <div style="margin-top:10px"><label>Artikel (${matParse(v.text).filter(x => x.typ === 'artikel').length})</label>
@@ -7553,6 +7650,8 @@ function viewInfo(p) {
         : kontaktPicker('kundeSetzen', { filter: 'kunde', platzhalter: 'Kunde aus Kontakten wählen oder neu anlegen …' })}</div>
       <div><label>Farbe im Kalender</label><input type="color" id="i-farbe" value="${p.farbe}"></div>
       <div><label>Art</label><select id="i-art">${Object.entries(PROJEKT_ARTEN).map(([k, l]) => `<option value="${k}" ${projektArt(p) === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div style="grid-column:1/-1"><label>🌐 SharePoint-Ordner (Link)</label><div class="row" style="flex-wrap:nowrap"><input id="i-sp" type="url" value="${esc(p.sharepoint || '')}" placeholder="https://….sharepoint.com/… – Link zum Projektordner einfügen" style="flex:1">${spGlobus(p, true)}</div>
+        <div class="muted klein" style="margin-top:4px">Im SharePoint beim Ordner «Link kopieren» und hier einfügen. Die Weltkugel im Projektkopf und in der Projektliste öffnet dann direkt den Ordner.</div></div>
     </div>
     ${(() => { const pl = plVon(p); return `<div class="pl-box">
       <div class="ck-head" style="margin-bottom:6px"><b>🦺 Projektleiter</b>
@@ -7579,7 +7678,9 @@ function speichereInfo(pid) {
   if (state.projects.some(x => x.nummer === nummer && x.id !== pid)) return toast('Diese Projektnummer existiert bereits.');
   const art = $('i-art').value, neueArt = art !== projektArt(p);
   if (neueArt && !confirm(`Art auf «${PROJEKT_ARTEN[art]}» ändern? Die Checkliste wird durch diese Vorlage ersetzt; abgehakte Punkte mit gleichem Text bleiben erhalten.`)) return;
-  Object.assign(p, { art, nummer, name, ort: val('i-ort'), farbe: $('i-farbe').value, bemerkung: val('i-bem') });
+  let sp = val('i-sp');
+  if (sp && !/^https?:\/\//i.test(sp)) { if (/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(sp)) sp = 'https://' + sp; else return toast('Der SharePoint-Link muss mit https:// beginnen.'); }
+  Object.assign(p, { art, nummer, name, ort: val('i-ort'), farbe: $('i-farbe').value, bemerkung: val('i-bem'), sharepoint: sp });
   // Projektleiter nur speichern, wenn er vom Standard abweicht; sonst gilt immer der aus den Einstellungen
   const pln = val('i-pl'), vorher = plVon(p);
   if (!pln || pln === S().name) delete p.projektleiter;
