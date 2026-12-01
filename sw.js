@@ -1,5 +1,8 @@
 // Netz zuerst (damit Änderungen auf GitHub sofort ankommen), bei fehlender Verbindung aus dem Cache
-const CACHE = 'ckw-projekte-v56'; // v56: Materialliste nach Kategorien (K2 System, Kleinmaterial, Schneefang, Material vom Lieferanten), auch im PDF / Excel
+const CACHE = 'ckw-projekte-v59'; // v59: WR-Auswahl (Produkte, Stringplan) als Suchfeld – alle Wörter, Reihenfolge egal; Batterien aus der Liste bei den Produkten
+// v58: Materialliste – Standard-Kleinmaterial (Trassen, Deckel, Verbinder, Flex-/Alurohre, Klickbriden) in allen Vorlagen
+// v57: Materialliste – nachträglich hinzugefügte Artikel «+ ergänzt» mit Datum, Filter «Nur ergänzte», Vermerk im PDF / Excel
+// v56: Materialliste nach Kategorien (K2 System, Kleinmaterial, Schneefang, Material vom Lieferanten), auch im PDF / Excel
 // v55: SharePoint-Link je Projekt (Weltkugel), Materialliste: mehrere Artikel auf einmal (Wo, Status, Daten), springt nicht mehr nach oben, «Solarmarkt»
 // v54: Offerten – bestehende Anlage mit mehreren Dachflächen (Ausrichtung, Neigung, Leistung; freiwillig)
 // v53: Offerten – bestehende Anlage (WR, Ausrichtung, Batterie) als eigene Karte, Themen ein-/ausschaltbar, Felder als Zeilen untereinander, Internet Powerline/Switch, HV «bestehende reicht»

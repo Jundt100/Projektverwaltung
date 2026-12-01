@@ -201,6 +201,11 @@
   .mat-mehr select, .mat-mehr input { height: 30px; padding: 3px 7px; font-size: 13px; width: auto; }
   .mat-tab .mat-cb { width: 17px; height: 17px; display: block; margin: 0 auto; }
   .mat-tab tr.mat-sel td { background: #eef5fd; }
+  .mat-bez { display: flex; align-items: center; gap: 6px; }
+  .mat-bez input { flex: 1; }
+  .mat-erg { flex: 0 0 auto; font-size: 11px; font-weight: 700; color: #8a5a00; background: #fff1cc; border: 1px solid #f0d58a; border-radius: 99px; padding: 2px 7px; white-space: nowrap; }
+  .mat-nur { margin-left: 6px; }
+  .mat-nur.on { background: #fff1cc; border-color: #f0d58a; color: #8a5a00; }
   .mat-kat td { background: #2f3a2b; color: #fff; padding: 7px 8px; }
   .mat-kat td b { font-size: 13.5px; margin-right: 10px; }
   .mat-kat td span { font-size: 12px; opacity: .75; }
@@ -627,6 +632,19 @@
   .prod-wr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 28px 4px 0; padding: 6px 8px; background: #f4f6f8; border-radius: 8px; font-size: 12.5px; }
   .prod-wr > span:first-child { font-weight: 600; }
   .prod-wr select { flex: 1; min-width: 180px; max-width: 420px; padding: 4px 6px; font-size: 13px; }
+  .prod-wr .sw { flex: 1; min-width: 220px; max-width: 460px; }
+  .prod-wr .sw-in { padding: 5px 8px; font-size: 13px; height: 32px; }
+  /* Suchauswahl (WR, Batterien) */
+  .sw { position: relative; }
+  .sw-in { width: 100%; }
+  .sw-liste { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 60; min-width: 280px; max-height: 320px; overflow: auto; padding: 4px;
+    background: var(--card, #fff); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,.14); color: var(--text); }
+  .sw-gruppe { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); padding: 7px 8px 2px; }
+  .sw-opt { display: flex; justify-content: space-between; gap: 12px; padding: 6px 8px; border-radius: 7px; cursor: pointer; font-size: 13.5px; }
+  .sw-opt i { font-style: normal; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .sw-opt:hover, .sw-opt.on { background: #e8f1fb; }
+  .sw-leer { color: var(--muted); }
+  .sw-nichts { padding: 6px 8px; color: var(--muted); font-size: 12.5px; }
   .ab-zusatz { flex: none; font-size: 12px; color: var(--muted, #777); white-space: nowrap; }
   @media (max-width: 700px) { .prod-zeile .ab-pkt { flex-wrap: wrap; } .prod-zeile .ab-text, .prod-zeile .ab-detail { flex: 1 1 100%; }
     .prod-zeile { padding-bottom: 8px; border-bottom: 1px solid #e6e4df; } .prod-wr { margin-right: 0; } }
@@ -1656,6 +1674,22 @@ Sungrow SG125CX-P2
 140198 | Deckel gelocht OBO DRL DD BVZ 600x3000 mm
 # Zusätzliches Material` }
 ];
+// Standard-Kleinmaterial (Trassen, Rohre, Briden) in jeder Vorlage; nur Artikel mit Menge kommen ins PDF
+const MAT_KLEIN_STD = `# Kleinmaterial
+${['50x60', '100x60', '200x60', '300x60'].map(m => `Trasse ${m} mm`).join('\n')}
+${['50x60', '100x60', '200x60', '300x60'].map(m => `Trassedeckel ${m} mm`).join('\n')}
+Trasseverbinder
+Trasse Gelenkverbinder
+Trassesteine
+Flexrohr M32
+Flexrohr M40
+Alurohr M32
+Alurohr M40
+Alurohr-Verbinder M32
+Alurohr-Verbinder M40
+Klickbriden M32
+Klickbriden M40`;
+MATERIAL_VORLAGEN.forEach(v => { v.text += '\n' + MAT_KLEIN_STD; });
 const rapVorlage = art => S().rapportVorlagen[art];
 
 // Anfrage ans Meldewesen (TAG / IA und IBN)
@@ -1882,6 +1916,8 @@ function migrate(d) {
   if (!d.settings.sicherheit) d.settings.sicherheit = vorlageKopie(SK_VORLAGE);
   // uid() ist hier noch nicht definiert (migrate läuft schon beim Laden)
   if (!Array.isArray(d.settings.materialVorlagen)) d.settings.materialVorlagen = MATERIAL_VORLAGEN.map((v, i) => ({ id: 'mv' + i + Math.random().toString(36).slice(2, 7), ...v }));
+  // einmalig: Standard-Kleinmaterial (Trassen, Rohre, Briden) in die gespeicherten Vorlagen übernehmen
+  if (!d.settings.matKleinStd) { d.settings.materialVorlagen.forEach(v => { if (!String(v.text || '').includes('Trassedeckel 50x60')) v.text = String(v.text || '').trimEnd() + '\n' + MAT_KLEIN_STD; }); d.settings.matKleinStd = 1; }
   d.settings.checklisteService = d.settings.checklisteService.replace(/^IBN-Rapport erstellt/m, 'Service-Rapport erstellt');
   if (!Array.isArray(d.settings.mailvorlagen)) d.settings.mailvorlagen = MAIL_VORLAGEN.map(m => ({ ...m }));
   // Version 3: ältere Checklisten bekommen Mail-/Dokument-Verknüpfungen und "vor Baustart"-Markierungen der Standardvorlage,
@@ -3582,6 +3618,14 @@ function prodWr(pid, i, id) {
   $('prod-liste').innerHTML = produktZeilen(p);
   if (ok) toast(`${x.detail} im Stringplan eingetragen (${Math.round(prodZahl(x.anzahl))} Stk.).`);
 }
+// Batterie aus der Liste: Hersteller/Typ und Kapazität (eines Turms) übernehmen
+function prodBat(pid, i, id) {
+  const p = findP(pid), x = produkte(p)[i], [bid, k] = String(id || '').split('|'), b = OF_BATTERIEN.find(y => y.id === bid);
+  x.batId = b ? id : '';
+  if (b) { x.detail = `${b.b} ${b.m}`; if (k) x.wert = +k; }
+  produkteSpiegeln(p); save();
+  $('prod-liste').innerHTML = produktZeilen(p);
+}
 function viewProdukte(p) {
   return `<div class="card">
     <div class="ck-head"><h3 style="margin:0">Produkte der Anlage</h3>
@@ -3600,8 +3644,10 @@ function produktZeilen(p) {
         : `<input class="ab-detail" value="${esc(x.detail)}" placeholder="${esc(x.hint || 'Hersteller, Typ')}" oninput="prodSet('${p.id}',${i},'detail',this.value)">`}
       ${felder}
       <button class="ck-btn" title="Produkt entfernen" onclick="prodSet('${p.id}',${i},'del')">✕</button></div>
-      ${typ === 'wr' ? `<label class="prod-wr"><span>Modell aus der Liste</span><select onchange="prodWr('${p.id}',${i},this.value)">${spModellOptionen(x.wrId || '').replace('– Eigene Werte –', '– nicht gewählt –')}</select>
-        <span class="muted klein">${spBibFind(x.wrId) ? '→ im Stringplan eingetragen' : 'wird in den Stringplan übernommen'}</span></label>` : ''}</div>`; }).join('')
+      ${typ === 'wr' ? `<div class="prod-wr"><span>Modell aus der Liste</span>${suchWahl(`prodwr-${p.id}-${i}`, { items: swWrItems, wahl: id => prodWr(p.id, i, id), wert: swWrName(x.wrId), ph: 'Tippen, z.B. «fronius 15 plus» oder «sh10»', leer: '– nicht gewählt –' })}
+        <span class="muted klein">${spBibFind(x.wrId) ? '→ im Stringplan eingetragen' : 'wird in den Stringplan übernommen'}</span></div>` : ''}
+      ${typ === 'bat' && !x.mat ? `<div class="prod-wr"><span>Batterie aus der Liste</span>${suchWahl(`prodbat-${p.id}-${i}`, { items: swBatItems, wahl: id => prodBat(p.id, i, id), wert: swBatName(x.batId), ph: 'Tippen, z.B. «byd hvs 10» oder «reserva»', leer: '– nicht gewählt –' })}
+        <span class="muted klein">Grösse eines Turms – bei mehreren Türmen die Kapazität total eintragen</span></div>` : ''}</div>`; }).join('')
     + `<button class="sec sm" onclick="prodSet('${p.id}',0,'add')">+ Produkt</button>`;
 }
 function prodSet(pid, i, op, v) {
@@ -4298,6 +4344,44 @@ function spWrEigen(pid, i) {
   spAendern(pid, st => { st.wrs[i].model = 'my:' + id; });
   toast(`«${m.trim()}» in «Meine Wechselrichter» gespeichert.`);
 }
+// ---------- Suchauswahl: tippen filtert, alle Wörter müssen vorkommen (Reihenfolge egal), z.B. «fronius 15 plus» oder «plus 15»
+const SW = {};   // Schlüssel → { items: () => [{ id, g: Gruppe, t: Name, z: Zusatz }], wahl: id => …, leer }
+const swNorm = s => String(s || '').toLowerCase().replace(/[-_/,()·|]+/g, ' ');
+function suchWahl(key, { items, wahl, wert, ph, leer }) {
+  SW[key] = { items, wahl, leer };
+  return `<div class="sw" data-sw="${esc(key)}"><input class="sw-in" value="${esc(wert || '')}" placeholder="${esc(ph || 'Tippen zum Suchen …')}" autocomplete="off" spellcheck="false"
+    onfocus="this.select();swFilter(this)" oninput="swFilter(this)" onkeydown="swTaste(event,this)" onblur="setTimeout(()=>swZu(this),150)"><div class="sw-liste" hidden></div></div>`;
+}
+function swFilter(inp) {
+  const box = inp.parentElement, cfg = SW[box.dataset.sw]; if (!cfg) return;
+  const q = inp.value === inp.defaultValue ? '' : inp.value, W = swNorm(q).split(/\s+/).filter(Boolean);
+  const T = cfg.items().filter(x => { const s = swNorm(`${x.g} ${x.t} ${x.z || ''}`); return W.every(w => s.includes(w)); }), max = 80;
+  let h = cfg.leer ? `<div class="sw-opt sw-leer" data-id="">${esc(cfg.leer)}</div>` : '', g0 = null;
+  T.slice(0, max).forEach(x => { if (x.g !== g0) { h += `<div class="sw-gruppe">${esc(x.g)}</div>`; g0 = x.g; }
+    h += `<div class="sw-opt" data-id="${esc(x.id)}"><span>${esc(x.t)}</span>${x.z ? `<i>${esc(x.z)}</i>` : ''}</div>`; });
+  if (!T.length) h += `<div class="sw-nichts">Nichts gefunden für «${esc(q)}»</div>`;
+  else if (T.length > max) h += `<div class="sw-nichts">… ${T.length - max} weitere – genauer tippen</div>`;
+  const L = box.querySelector('.sw-liste'); L.innerHTML = h; L.hidden = false;
+  L.querySelectorAll('.sw-opt').forEach(o => o.onmousedown = e => { e.preventDefault(); swWaehle(inp, o.dataset.id); });
+  if (q) L.querySelector('.sw-opt:not(.sw-leer)')?.classList.add('on');
+}
+function swTaste(e, inp) {
+  const L = inp.parentElement.querySelector('.sw-liste'), O = [...L.querySelectorAll('.sw-opt')], i = O.findIndex(o => o.classList.contains('on'));
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (L.hidden) return swFilter(inp);
+    const j = Math.max(0, Math.min(O.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1))); O.forEach(o => o.classList.remove('on')); if (O[j]) { O[j].classList.add('on'); O[j].scrollIntoView({ block: 'nearest' }); } }
+  else if (e.key === 'Enter') { e.preventDefault(); const o = O[i] || O.find(o => !o.classList.contains('sw-leer')); if (o) swWaehle(inp, o.dataset.id); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); inp.value = inp.defaultValue; L.hidden = true; inp.blur(); }
+}
+function swWaehle(inp, id) { const cfg = SW[inp.parentElement.dataset.sw]; inp.parentElement.querySelector('.sw-liste').hidden = true; inp.blur(); if (cfg) cfg.wahl(id); }
+function swZu(inp) { if (!inp.isConnected) return; const L = inp.parentElement.querySelector('.sw-liste'); L.hidden = true; inp.value = inp.defaultValue; }
+// Wechselrichter-Bibliothek (eigene zuerst) und Batterien als Suchlisten
+const swWrItems = () => { const B = spBib(), marken = [...new Set(B.map(x => x.b))];
+  return marken.flatMap(b => B.filter(x => x.b === b).sort((x, y) => b === 'Meine Wechselrichter' ? 0 : x.m.localeCompare(y.m, 'de', { numeric: true }))
+    .map(x => ({ id: x.id, g: b, t: x.m, z: `${spZahl(x.ac, x.ac % 1 ? 1 : 0)} kW` }))); };
+const swWrName = id => { const m = spBibFind(id); return m ? `${m.b === 'Meine Wechselrichter' ? '' : m.b + ' '}${m.m} · ${spZahl(m.ac, m.ac % 1 ? 1 : 0)} kW` : ''; };
+// Batterien: je Turmgrösse ein Eintrag (id «batterie|kWh»)
+const swBatItems = () => OF_BATTERIEN.flatMap(b => (b.kwh.length ? b.kwh : [0]).map(k => ({ id: `${b.id}|${k || ''}`, g: b.b, t: b.m, z: k ? `${spZahl(k, k % 1 ? 1 : 0)} kWh` : '' })));
+const swBatName = id => { const [bid, k] = String(id || '').split('|'), b = OF_BATTERIEN.find(x => x.id === bid); return b ? `${b.b} ${b.m}${k ? ' · ' + spZahl(+k, +k % 1 ? 1 : 0) + ' kWh' : ''}` : ''; };
 function spModellOptionen(sel) {
   const B = spBib(), marken = [...new Set(B.map(x => x.b))];
   return `<option value="">– Eigene Werte –</option>` + marken.map(b => `<optgroup label="${esc(b)}">${B.filter(x => x.b === b).sort((x, y) => b === 'Meine Wechselrichter' ? 0 : x.m.localeCompare(y.m, 'de', { numeric: true })).map(x =>
@@ -4348,7 +4432,7 @@ function viewStringplan(p) {
   const wrs = `<div class="card sp-karte sp-wr-karte"><h3>3 · Wechselrichter</h3>
     ${st.wrs.map((w, i) => { const m = spBibFind(w.model); return `<div class="sp-wr">
       <div class="sp-reihe">${feld('Name', w.name, `spAendern('${pid}',s=>s.wrs[${i}].name=this.value.trim()||'WR ${i + 1}')`, '', 'inputmode="text"')}
-        <label class="sp-f sp-breit"><span>Modell</span><select onchange="spWrModell('${pid}',${i},this.value)">${spModellOptionen(w.model)}</select></label>
+        <div class="sp-f sp-breit"><span>Modell</span>${suchWahl(`spwr-${pid}-${i}`, { items: swWrItems, wahl: id => spWrModell(pid, i, id), wert: swWrName(w.model), ph: 'Tippen, z.B. «fronius 15 plus» oder «sh10»', leer: '– Eigene Werte –' })}</div>
         ${st.wrs.length > 1 ? `<button class="ck-btn sp-x" title="Wechselrichter entfernen" onclick="spAendern('${pid}',s=>spWrWeg(s,${i}))">✕</button>` : ''}</div>
       <div class="sp-reihe sp-klein">
         ${feld('AC-Leistung', w.ac || '', `spAendern('${pid}',s=>{s.wrs[${i}].ac=spNum(this.value);s.wrs[${i}].model=''})`, 'kW')}
@@ -4760,7 +4844,7 @@ const MAT_KAT_NAME = Object.fromEntries(MAT_KAT.map(([k, l]) => [k, l]));
 function matKatRaten(text) {
   const t = ' ' + String(text || '').toLowerCase() + ' ';
   if (/schnee/.test(t)) return 'schnee';
-  if (/pv-modul|modul |wechselrichter| gak |batter|speicher|luna|dongle|schnittstelle|hateway|gateway|smart ?meter|zähler|wallbox|ladestation|optimierer|backup|energy ?manager|solar ?manager/.test(t)) return 'liefer';
+  if (/pv-modul|modul |wechselrichter| gak |batter|speicher|luna|dongle|schnittstelle|hateway|gateway|smart ?meter|zähler|wallbox|ladestation|optimierer|backup|energy ?manager|solar ?manager|sungrow|huawei|fronius| sma |goodwe|solaredge|kostal|sunwoda/.test(t)) return 'liefer';
   if (/\bk2\b/.test(t)) return 'k2';
   return 'klein';
 }
@@ -4832,7 +4916,7 @@ let matPid = null;
 let matSel = new Set();
 function materialDialog(pid) {
   const d = $('dlg'), p = findP(pid);
-  matPid = pid; matSel = new Set();
+  matPid = pid; matSel = new Set(); ui.matNur = false;
   // frühere Schreibweise «Solar Markt»
   (p.material?.zeilen || []).forEach(z => { if (z.wo === 'Solar Markt') z.wo = 'Solarmarkt'; });
   if (p.material) matKatZuordnen(p);
@@ -4869,10 +4953,12 @@ function matInhalt(p) {
       <button class="sec" onclick="matStart('')"><b>Leere Liste</b><span class="muted klein">Artikel selbst zusammenstellen</span></button></div>
     <div class="muted klein" style="margin-top:10px">Vorlagen anpassen: Einstellungen › Dokumente › Materiallisten.</div>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="sec" onclick="$('dlg').close()">Schliessen</button></div>`;
-  const st = matStand(p), prot = matArtikel(p).filter(x => x.prot).length, A = matArtikel(p);
-  const alle = A.length && A.every(x => matSel.has(x.id));
-  const chips = st.total ? [['offen', st.offen], ['reserviert', st.reserviert], ['bestellt', st.bestellt], ['geliefert', st.geliefert]]
-    .map(([k, n]) => `<span class="mat-chip mat-st-${k}">${n} ${k}</span>`).join('') : '';
+  const st = matStand(p), prot = matArtikel(p).filter(x => x.prot).length, A = matArtikel(p), nErg = A.filter(x => x.ergaenzt).length;
+  if (!nErg) ui.matNur = false;
+  const V = matSichtbar(p), alle = V.length && V.every(x => matSel.has(x.id));
+  const chips = (st.total ? [['offen', st.offen], ['reserviert', st.reserviert], ['bestellt', st.bestellt], ['geliefert', st.geliefert]]
+    .map(([k, n]) => `<span class="mat-chip mat-st-${k}">${n} ${k}</span>`).join('') : '')
+    + (nErg ? `<button class="sec sm mat-nur${ui.matNur ? ' on' : ''}" onclick="ui.matNur=!ui.matNur;matNeuZeichnen()" title="Nur Artikel zeigen, die nach der Vorlage dazugekommen sind">${ui.matNur ? '✓ ' : ''}Nur ergänzte (${nErg})</button>` : '');
   return `${kopf(`<div class="muted">${p.material.vorlage ? 'Vorlage: ' + esc(p.material.vorlage) + ' · ' : ''}${st.total} von ${A.length} Artikeln mit Menge${prot ? ` · ${prot} in den Protokollen` : ''}</div>`)}
     <div class="row" style="margin:4px 0 10px">${chips}
       ${st.offen ? `<button class="sec sm" style="margin-left:auto" onclick="matAlleBestellt()" title="Alle offenen Artikel mit Menge auf «bestellt» (heute) setzen">Alle offenen als bestellt markieren</button>` : ''}</div>
@@ -4881,7 +4967,7 @@ function matInhalt(p) {
       <th style="width:84px">Art.-Nr.</th><th>Bezeichnung</th><th style="width:132px">Kategorie</th><th style="width:72px">Stk. / m</th><th style="width:122px">Wo?</th>
       <th style="width:112px">Status</th><th style="width:132px">Bestellt / reserviert</th><th style="width:132px">Lieferung</th>
       <th style="width:190px" title="Angehakte Artikel erscheinen in Zwischenabnahme, Abnahmeprotokoll und ${rapportName(p)}">→ Protokolle</th><th style="width:30px"></th></tr></thead>
-      <tbody>${matGruppen(p).map(g => { const A = g.zeilen.filter(z => z.typ === 'artikel'), an = A.length && A.every(z => matSel.has(z.id)), mitM = A.filter(z => String(z.menge).trim()).length;
+      <tbody>${matGruppen(p).map(g => ui.matNur ? { ...g, zeilen: g.zeilen.filter(z => z.ergaenzt) } : g).filter(g => !ui.matNur || g.zeilen.length).map(g => { const A = g.zeilen.filter(z => z.typ === 'artikel'), an = A.length && A.every(z => matSel.has(z.id)), mitM = A.filter(z => String(z.menge).trim()).length;
         return `<tr class="mat-kat mat-kat-${g.k}"><td>${A.length ? `<input type="checkbox" class="mat-cb" title="Alle Artikel dieser Kategorie auswählen" ${an ? 'checked' : ''} onchange="matWaehlen('kat:${g.k}',this.checked)">` : ''}</td>
           <td colspan="10"><b>${g.i} ${esc(g.l)}</b><span>${A.length ? `${A.length} Artikel${mitM ? ` · ${mitM} mit Menge` : ''}` : 'noch keine Artikel'}</span></td></tr>`
           + g.zeilen.map(z => matZeileHtml(p, z)).join(''); }).join('')}</tbody></table></div>
@@ -4891,6 +4977,7 @@ function matInhalt(p) {
       <datalist id="mat-kat">${matKatalog().map(k => `<option value="${esc(k.nr ? k.nr + ' | ' + k.text : k.text)}">`).join('')}</datalist>
       <select id="mat-neu-kat" style="width:auto" title="Kategorie für neue Artikel"><option value="">Kategorie: automatisch</option>${MAT_KAT.map(([k, l]) => `<option value="${k}" ${ui.matKat === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <button class="sec sm" onclick="matHinzu($('mat-suche'))">Hinzufügen</button>
+      ${p.material.zeilen.some(z => /^Trassedeckel 50x60/.test(z.text)) ? '' : `<button class="sec sm" onclick="matKleinStd()" title="Trassen, Trassedeckel, Verbinder, Trassesteine, Flex- und Alurohre, Klickbriden in die Kategorie Kleinmaterial">+ Trassen &amp; Rohre</button>`}
     </div>
     <div class="muted klein" style="margin-top:6px">Im PDF und Excel erscheinen nur Artikel mit Menge. «→ Protokolle» anhaken, was in Zwischenabnahme, Abnahme und ${rapportName(p)} stehen soll (z.B. Module, Wechselrichter).</div>
     <div class="row" style="margin-top:16px;justify-content:space-between">
@@ -4898,9 +4985,11 @@ function matInhalt(p) {
       <div class="row"><button class="sec" onclick="$('dlg').close()">Schliessen</button><button class="sec" onclick="materialExcel('${p.id}')">Excel</button><button onclick="materialPdf('${p.id}')">Als PDF speichern</button></div>
     </div>`;
 }
+// sichtbare Artikel (bei «Nur ergänzte» nur diese) – «alle» und Kategorie-Kästchen wählen nur, was zu sehen ist
+const matSichtbar = p => matArtikel(p).filter(z => !ui.matNur || z.ergaenzt);
 function matWaehlen(id, an) {
   const p = findP(matPid);
-  const L = id === 'alle' ? matArtikel(p) : id.startsWith('kat:') ? matArtikel(p).filter(z => (MAT_KAT_NAME[z.kat] ? z.kat : 'klein') === id.slice(4)) : [{ id }];
+  const L = id === 'alle' ? matSichtbar(p) : id.startsWith('kat:') ? matSichtbar(p).filter(z => (MAT_KAT_NAME[z.kat] ? z.kat : 'klein') === id.slice(4)) : [{ id }];
   L.forEach(x => an ? matSel.add(x.id) : matSel.delete(x.id));
   matNeuZeichnen();
 }
@@ -4914,7 +5003,7 @@ function matZeileHtml(p, z) {
   return `<tr data-id="${z.id}" class="${String(z.menge).trim() ? '' : 'mat-leer'}${sel ? ' mat-sel' : ''}">
     <td><input type="checkbox" class="mat-cb" ${sel ? 'checked' : ''} title="Für Mehrfach-Änderung auswählen" onchange="matWaehlen('${z.id}',this.checked)"></td>
     <td><input value="${esc(z.nr)}" placeholder="–" oninput="matSet('${z.id}','nr',this.value)"></td>
-    <td><input value="${esc(z.text)}" placeholder="Bezeichnung" oninput="matSet('${z.id}','text',this.value)"></td>
+    <td><div class="mat-bez"><input value="${esc(z.text)}" placeholder="Bezeichnung" oninput="matSet('${z.id}','text',this.value)">${z.ergaenzt ? `<span class="mat-erg" title="Nach der Vorlage dazugekommen am ${fmt(z.ergaenzt)}">+ ergänzt ${fmt(z.ergaenzt).replace(/\.\d{4}$/, '.')}</span>` : ''}</div></td>
     <td><select title="In andere Kategorie verschieben" onchange="matSet('${z.id}','kat',this.value)">${MAT_KAT.map(([k, l]) => `<option value="${k}" ${(MAT_KAT_NAME[z.kat] ? z.kat : 'klein') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
     <td><input value="${esc(z.menge)}" inputmode="decimal" oninput="matSet('${z.id}','menge',this.value);this.closest('tr').classList.toggle('mat-leer',!this.value.trim())"></td>
     <td><select onchange="matSet('${z.id}','wo',this.value)">${opt(MAT_WO, z.wo, '–')}</select></td>
@@ -4961,12 +5050,20 @@ function matHinzu(el) {
   const p = findP(matPid), m = t.match(/^([^|]*)\|(.*)$/), kat = matKatalog();
   const x = m ? { nr: m[1].trim(), text: m[2].trim() } : kat.find(k => k.nr === t || k.text.toLowerCase() === t.toLowerCase()) || { nr: '', text: t };
   ui.matKat = $('mat-neu-kat')?.value || '';
-  const z = matZeile({ ...x, kat: ui.matKat || matKatRaten(x.text) });
+  // nach einer Vorlage dazugekommen → «+ ergänzt» (bei einer leeren Liste ist alles selbst zusammengestellt)
+  const z = { ...matZeile({ ...x, kat: ui.matKat || matKatRaten(x.text) }), ergaenzt: p.material.vorlage ? todayIso() : '' };
   p.material.zeilen.push(z);
   save(); matNeuZeichnen();
   const s = $('mat-suche'); if (s) s.focus();
   // neue Zeile in ihrer Kategorie zeigen und kurz markieren
   const tr = $('mat').querySelector(`.mat-tab tr[data-id="${z.id}"]`); if (tr) { tr.scrollIntoView({ block: 'nearest' }); tr.classList.add('mat-neu'); }
+}
+// Standard-Kleinmaterial in eine bestehende Liste (fehlende Artikel), Kategorie Kleinmaterial
+function matKleinStd() {
+  const p = findP(matPid), da = new Set(p.material.zeilen.map(z => z.text.trim().toLowerCase()));
+  const neu = matParse(MAT_KLEIN_STD).filter(x => x.typ === 'artikel' && !da.has(x.text.toLowerCase())).map(x => matZeile({ ...x, kat: 'klein' }));
+  p.material.zeilen.push(...neu);
+  save(); matNeuZeichnen(); toast(`${neu.length} Artikel bei Kleinmaterial eingefügt.`);
 }
 function matAlleBestellt() {
   const p = findP(matPid);
@@ -5000,7 +5097,7 @@ function materialPdf(pid) {
     head: [['Art.-Nr.', 'Bezeichnung', 'Stk. / m', 'Wo?', 'Status', 'Bestellt', 'Lieferung']],
     body: R.length ? R.map(z => z.typ === 'abschnitt' ? [{ content: z.text, colSpan: 7, styles: { fillColor: AA_DUNKEL, textColor: 255, fontStyle: 'bold', fontSize: 9.5 } }]
       : z.typ === 'hinweis' ? [{ content: z.text, colSpan: 7, styles: { fontStyle: 'italic', textColor: 110 } }]
-      : [z.nr, z.text, z.menge, z.wo, z.status || 'offen', z.bestellt ? fmt(z.bestellt) : '', z.lieferung ? fmt(z.lieferung) : ''])
+      : [z.nr, z.ergaenzt ? `${z.text}  (ergänzt)` : z.text, z.menge, z.wo, z.status || 'offen', z.bestellt ? fmt(z.bestellt) : '', z.lieferung ? fmt(z.lieferung) : ''])
       : [[{ content: 'Noch keine Mengen eingetragen.', colSpan: 7 }]],
     columnStyles: { 0: { cellWidth: 17 }, 2: { cellWidth: 15, halign: 'right' }, 3: { cellWidth: 22 }, 4: { cellWidth: 18 }, 5: { cellWidth: 18 }, 6: { cellWidth: 18 } }
   });
@@ -5013,7 +5110,7 @@ async function materialExcel(pid) {
   const p = findP(pid), R = matExportZeilen(p);
   const aoa = [[`Materialliste ${p.nummer} – ${p.name}`], [[p.ort, p.material?.vorlage].filter(Boolean).join(' · ')], [`Stand ${fmt(todayIso())}`], [],
     ['Art. Nr.', 'Bezeichnung', 'Stk. / m', 'WO ?', 'Status', 'Wann bestellt / reserviert', 'Lieferung']];
-  R.forEach(z => aoa.push(z.typ === 'artikel' ? [z.nr, z.text, /^\d+([.,]\d+)?$/.test(String(z.menge).trim()) ? Number(String(z.menge).replace(',', '.')) : z.menge, z.wo, z.status || 'offen',
+  R.forEach(z => aoa.push(z.typ === 'artikel' ? [z.nr, z.ergaenzt ? `${z.text} (ergänzt)` : z.text, /^\d+([.,]\d+)?$/.test(String(z.menge).trim()) ? Number(String(z.menge).replace(',', '.')) : z.menge, z.wo, z.status || 'offen',
     z.bestellt ? fmt(z.bestellt) : '', z.lieferung ? fmt(z.lieferung) : ''] : [z.typ === 'hinweis' ? '  ' + z.text : z.text.toUpperCase()]));
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   ws['!cols'] = [{ wch: 10 }, { wch: 48 }, { wch: 9 }, { wch: 13 }, { wch: 11 }, { wch: 22 }, { wch: 12 }];
