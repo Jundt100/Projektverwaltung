@@ -1088,6 +1088,22 @@
   .k-akt:hover { background: #e7e6e0; }
   .k-zeilen { border-top: 1px solid #eef1f5; }
   .k-zeile { display: flex; gap: 12px; padding: 9px 2px; border-bottom: 1px solid #eef1f5; font-size: 14.5px; word-break: break-word; }
+  /* mehrere Nummern und Personen an derselben Adresse */
+  .k-block { margin-top: 14px; }
+  .k-nr-zeile { display: grid; grid-template-columns: 130px minmax(0, 1fr) 52px; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .k-nr-haupt { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; }
+  .k-pers-zeile { display: grid; grid-template-columns: 1.3fr 1fr 1.3fr 32px; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .k-mehr-nr { font-size: 11px; font-weight: 700; color: var(--muted); background: #eceae3; border-radius: 99px; padding: 1px 6px; }
+  .k-leute { margin-top: 12px; }
+  .k-leute-titel { font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 4px 0 2px; }
+  .k-person { display: flex; gap: 10px; align-items: center; padding: 8px 2px; border-bottom: 1px solid #eef1f5; font-size: 14px; }
+  @media (max-width: 700px) {
+    .k-pers-zeile { grid-template-columns: 1fr 1fr 32px; margin-bottom: 14px; }
+    .k-pers-zeile .k-p-name { grid-column: 1 / 3; }
+    .k-pers-zeile .k-p-tel { grid-column: 1; } .k-pers-zeile .k-p-mail { grid-column: 2; }
+    .k-pers-zeile .ck-btn { grid-column: 3; grid-row: 1; }
+    .k-nr-zeile { grid-template-columns: 110px minmax(0, 1fr) 44px; }
+  }
   .k-ic { width: 20px; text-align: center; flex: none; color: var(--muted); }
   .k-projekte { display: flex; flex-wrap: wrap; gap: 6px; }
   .k-hat-notiz { font-size: 12px; opacity: .7; }
@@ -2113,7 +2129,7 @@ function gewerk(p, id) {
   let g = p.gewerke.find(g => g.id === id) || { name: '–', farbe: '#999', firma: '' };
   // mit einem CRM-Kontakt verknüpft: Kontaktdaten kommen immer aktuell aus dem CRM
   const c = g.crm && kontaktById(g.crm);
-  if (c) g = { ...g, kontakt: c.name, telefon: c.telefon, email: c.email, ...(g.eigen ? {} : { firma: c.firma, adresse: c.adresse }) };
+  if (c) g = { ...g, kontakt: c.name, telefon: kontaktTel(c), email: kontaktMail(c), ...(g.eigen ? {} : { firma: c.firma, adresse: c.adresse }) };
   return g.eigen ? { ...g, firma: S().firma, adresse: [S().strasse, S().ort].filter(Boolean).join(', '), kontakt: g.kontakt || plVon(p).name } : g;
 }
 const kontaktById = id => (id && (S().kontakte || []).find(c => c.id === id)) || null;
@@ -3294,7 +3310,7 @@ function ofNeu() {
   const name = val('of-name');
   if (!name) return toast('Bitte den Kunden eintragen.');
   const k = (S().kontakte || []).find(c => c.art === 'kunde' && kontaktName(c) === name);
-  const o = { id: uid(), _offerte: true, art: ui.ofArt || 'pva', status: 'offen', name, adresse: val('of-adr') || (k && k.adresse) || '', telefon: k ? k.telefon || '' : '', email: k ? k.email || '' : '',
+  const o = { id: uid(), _offerte: true, art: ui.ofArt || 'pva', status: 'offen', name, adresse: val('of-adr') || (k && k.adresse) || '', telefon: k ? kontaktTel(k) : '', email: k ? kontaktMail(k) : '',
     kundeId: k ? k.id : '', datum: todayIso(), nummer: '', gebaeude: '', d: (ui.ofArt || 'pva') === 'evo' ? { awr: [{}] } : {}, _v: 5, erstellt: todayIso() };
   offerten().push(o); save(); $('dlg').close(); location.hash = '#/offerte/' + o.id;
 }
@@ -3324,7 +3340,7 @@ function ofZuProjekt(id) {
   npKundeHinweis();
 }
 const KUNDE_PFLICHT = [['adresse', 'Adresse'], ['telefon', 'Telefon'], ['email', 'E-Mail']];
-const kundeFehlt = k => k ? KUNDE_PFLICHT.filter(([f]) => !String(k[f] || '').trim()).map(x => x[1]) : [];
+const kundeFehlt = k => k ? KUNDE_PFLICHT.filter(([f]) => !String((f === 'telefon' ? kontaktTel(k) : f === 'email' ? kontaktMail(k) : k[f]) || '').trim()).map(x => x[1]) : [];
 function npKundeHinweis() {
   const f = KUNDE_PFLICHT.filter(([k]) => !val('np-k-' + k)).map(x => x[1]), h = $('np-k-hinweis');
   if (h) h.innerHTML = f.length ? `⚠ Fehlt noch: ${f.join(', ')} – das Projekt kannst du trotzdem anlegen, der Kunde bleibt rot markiert.` : '';
@@ -5404,7 +5420,7 @@ function leuteImProjekt(p) {
         : effektiveVorlage(g) ? `<button class="sec sm" title="Mail an ${esc(g.name)}" onclick="gewerkMail('${p.id}','${g.id}')">✉</button>` : '' });
   });
   p.personen.map(kontaktById).filter(c => c && !gezeigt.has(c.id)).forEach(c => leute.push({ name: kontaktName(c), rolle: c.gewerk || (c.art === 'kunde' ? 'Kunde' : ARTEN[c.art]),
-    firma: c.name ? kontaktFirma(c) : '', tel: c.telefon, mail: c.email, adresse: c.adresse || '', farbe: avatarFarbe(c), gruppe: c.art === 'kunde' ? 'weitere' : leuteGruppe(c.gewerk || '', c.art),
+    firma: c.name ? kontaktFirma(c) : '', tel: kontaktTel(c), mail: kontaktMail(c), adresse: c.adresse || '', farbe: avatarFarbe(c), gruppe: c.art === 'kunde' ? 'weitere' : leuteGruppe(c.gewerk || '', c.art),
     aktion: `<button class="ck-btn" title="Kontakt bearbeiten" onclick="kontaktDialog('${c.id}')">✎</button><button class="ck-btn" title="aus dem Projekt entfernen" onclick="personEntfernen('${p.id}','${c.id}')">✕</button>` }));
   return leute;
 }
@@ -5419,7 +5435,7 @@ function kontaktePdf(pid) {
     [x.rolle, x.firma, x.adresse].filter(Boolean).join('\n'), x.tel || '', x.mail || ''];
   const body = [];
   const titel = (t, n) => body.push([{ content: `${t}  (${n})`, colSpan: 4, styles: { fillColor: [236, 239, 243], textColor: AA_TXT, fontStyle: 'bold', fontSize: 9.5 } }]);
-  if (kunde) { titel('Kunde', 1); body.push(zeile({ name: kontaktName(kunde), rolle: 'Kunde', firma: kunde.name ? kontaktFirma(kunde) : '', adresse: kunde.adresse, tel: kunde.telefon, mail: kunde.email })); }
+  if (kunde) { titel('Kunde', 1); body.push(zeile({ name: kontaktName(kunde), rolle: 'Kunde', firma: kunde.name ? kontaktFirma(kunde) : '', adresse: kunde.adresse, tel: kontaktTel(kunde), mail: kontaktMail(kunde) })); }
   LEUTE_GRUPPEN.forEach(([k, t]) => { const L = leuteZusammen(leute.filter(x => x.gruppe === k)); if (L.length) { titel(t, L.length); L.forEach(x => body.push(zeile(x))); } });
   doc.autoTable({ startY: y, margin: { left: M, right: M, bottom: 16 }, theme: 'grid',
     styles: { fontSize: 9, cellPadding: 1.8, lineColor: [215, 215, 215], lineWidth: 0.2, textColor: 30, valign: 'top' },
@@ -5499,7 +5515,7 @@ function viewUebersicht(p) {
       <div class="ck-head"><h3 style="margin:0">Leute im Projekt <span class="muted" style="font-weight:400">${LEUTE_GRUPPEN.reduce((n, [k]) => n + leuteZusammen(leute.filter(x => x.gruppe === k)).length, 0) + (kunde ? 1 : 0)}</span></h3>
         <button class="sec sm" onclick="kontaktePdf('${p.id}')" title="Kunde und alle Beteiligten mit Telefon und E-Mail">📄 PDF</button></div>
       <div class="ueb-kunde">${kunde
-        ? personKarte({ name: kontaktName(kunde), rolle: 'Kunde', firma: kunde.name ? kunde.firma : '', tel: kunde.telefon, mail: kunde.email, farbe: avatarFarbe(kunde),
+        ? personKarte({ name: kontaktName(kunde), rolle: 'Kunde', firma: kunde.name ? kunde.firma : '', tel: kontaktTel(kunde), mail: kontaktMail(kunde), farbe: avatarFarbe(kunde),
             aktion: `<button class="ck-btn" title="Kunde bearbeiten" onclick="kontaktDialog('${kunde.id}')">✎</button><button class="ck-btn" title="anderen Kunden wählen" onclick="findP('${p.id}').kundeId='';save();render()">✕</button>` })
           + kundeFehltHtml(kunde)
         : `<label>Kunde</label>${kontaktPicker('kundeSetzen', { filter: 'kunde', platzhalter: 'Kunde aus Kontakten wählen oder neu anlegen …' })}`}</div>
@@ -5824,7 +5840,7 @@ function kopiereAlt(text, ok) {
 const kommaZeilen = s => (s || '').split(',').map(x => x.trim()).filter(Boolean);
 function kundeText(p) {
   const k = kontaktById(p.kundeId);
-  return k ? [k.name, k.firma, ...kommaZeilen(k.adresse), k.email, k.telefon].filter(Boolean).join('\n') : '';
+  return k ? [k.name, k.firma, ...kommaZeilen(k.adresse), kontaktMail(k), kontaktTel(k)].filter(Boolean).join('\n') : '';
 }
 const objektText = p => (p.ort ? kommaZeilen(p.ort) : [p.name]).join('\n');
 // Elektriker mit Termin im Terminplan, sonst einer mit eingetragenem Kontakt (nie der Projektleiter als Platzhalter)
@@ -7847,7 +7863,15 @@ const kontaktName = c => c.name || c.firma || '–';
 const kontaktFirma = c => c.art === 'intern' ? S().firma : (c.firma || '');
 const nachName = (a, b) => kontaktName(a).localeCompare(kontaktName(b), 'de');
 const kontaktProjekte = cid => state.projects.filter(p => p.kundeId === cid || p.personen.includes(cid) || p.gewerke.some(g => g.crm === cid));
-const kontaktText = c => [c.name, c.firma, c.gewerk, c.telefon, c.email, c.adresse, c.notiz].join(' ').toLowerCase();
+// mehrere Nummern (c.telefon = erste, c.telArt = deren Art, c.nummern = weitere) und Personen an derselben Adresse (c.leute)
+const K_NR_ARTEN = ['Mobile', 'Festnetz', 'Geschäft', 'Privat'];
+const kontaktNummern = c => [{ t: c.telArt || '', nr: c.telefon || '' }, ...(c.nummern || [])].filter(x => String(x.nr || '').trim());
+const kontaktLeute = c => (c.leute || []).filter(x => x.name || x.telefon || x.email);
+// Hauptnummer / -mail: die des Kontakts, sonst die erste einer Person
+const kontaktTel = c => c ? (kontaktNummern(c)[0]?.nr || kontaktLeute(c).find(x => x.telefon)?.telefon || '') : '';
+const kontaktMail = c => c ? (c.email || kontaktLeute(c).find(x => x.email)?.email || '') : '';
+const kontaktText = c => [c.name, c.firma, c.gewerk, c.email, c.adresse, c.notiz, ...kontaktNummern(c).map(x => x.nr),
+  ...kontaktLeute(c).flatMap(x => [x.name, x.telefon, x.email])].join(' ').toLowerCase();
 // Kunde mit fehlenden Angaben: roter Hinweis mit Link zum Ergänzen
 const kundeFehltHtml = k => { const f = kundeFehlt(k); return f.length ? `<div class="kunde-fehlt">⚠ Beim Kunden fehlt: ${f.join(', ')} · <a href="#" onclick="event.preventDefault();kontaktDialog('${k.id}')">ergänzen</a></div>` : ''; };
 const FEHLT = '<span class="k-fehlt">fehlt</span>';
@@ -7885,9 +7909,12 @@ function viewKontakte() {
         return `<tr class="click" onclick="kontaktAnsicht('${c.id}')">
           <td class="k-m"><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="avatar klein" style="background:${avatarFarbe(c)}">${initialen(kontaktName(c))}</span>
             <div style="min-width:0"><b>${markiere(kontaktName(c), woerter)}</b>${c.notiz ? ' <span class="k-hat-notiz" title="hat Bemerkungen">📝</span>' : ''}
-              ${c.name && kontaktFirma(c) ? `<div class="muted klein k-nur-handy">${markiere(kontaktFirma(c), woerter)}</div>` : ''}</div></div></td>
+              ${c.name && kontaktFirma(c) ? `<div class="muted klein k-nur-handy">${markiere(kontaktFirma(c), woerter)}</div>` : ''}
+              ${kontaktLeute(c).length ? `<div class="muted klein">👥 ${markiere(kontaktLeute(c).map(x => x.name || '–').join(', '), woerter)}</div>` : ''}</div></div></td>
           <td>${markiere(kontaktFirma(c), woerter)}</td><td class="muted">${markiere(c.gewerk || '', woerter)}</td>
-          <td class="k-m" style="white-space:nowrap">${c.telefon || art !== 'kunde' ? telLink(c.telefon) : FEHLT}</td><td>${c.email || art !== 'kunde' ? mailLink(c.email) : FEHLT}</td>
+          <td class="k-m" style="white-space:nowrap">${(() => { const t = kontaktTel(c), n = kontaktNummern(c).length + kontaktLeute(c).filter(x => x.telefon).length;
+            return (t || art !== 'kunde' ? telLink(t) : FEHLT) + (n > 1 ? ` <span class="k-mehr-nr" title="${n} Nummern – Kontakt öffnen">+${n - 1}</span>` : ''); })()}</td>
+          <td>${kontaktMail(c) || art !== 'kunde' ? mailLink(kontaktMail(c)) : FEHLT}</td>
           <td class="muted">${c.adresse || art !== 'kunde' ? markiere(c.adresse, woerter) : FEHLT}</td></tr>`;
       }).join('')}
     </table></div></div>`;
@@ -7900,21 +7927,26 @@ const avatarFarbe = c => ({ kunde: '#8e44ad', intern: '#00558c', sub: '#e67e22',
 function kontaktAnsicht(cid) {
   const c = kontaktById(cid), d = $('dlg');
   if (!c) return;
-  const firma = kontaktFirma(c), tel =c.telefon ? c.telefon.replace(/\s/g, '') : '';
+  const firma = kontaktFirma(c), tel = kontaktTel(c).replace(/\s/g, ''), mail = kontaktMail(c);
   const zeile = (ic, inhalt) => inhalt ? `<div class="k-zeile"><span class="k-ic">${ic}</span><div>${inhalt}</div></div>` : '';
+  const telA = (nr, art) => `<a href="tel:${esc(String(nr).replace(/\s/g, ''))}">${esc(nr)}</a>${art ? ` <span class="muted klein">${esc(art)}</span>` : ''}`;
   d.style.width = 'min(560px, calc(100vw - 24px))';
   d.innerHTML = `<div class="k-ansicht-kopf">
       <span class="avatar" style="background:${avatarFarbe(c)};width:52px;height:52px;font-size:18px">${initialen(kontaktName(c))}</span>
       <div style="flex:1;min-width:0"><h2 style="margin:0">${esc(kontaktName(c))}</h2>
         <div class="muted">${esc([c.name ? firma : '', c.gewerk, (KONTAKT_ARTEN.find(a => a[0] === c.art) || [])[1]?.replace('Kunden', 'Kunde')].filter(Boolean).join(' · '))}</div></div>
       <button class="ck-btn" title="Schliessen" onclick="$('dlg').close()">✕</button></div>
-    ${tel || c.email ? `<div class="k-aktionen">${tel ? `<a class="k-akt" href="tel:${esc(tel)}">☎ Anrufen</a>` : ''}${c.email ? `<a class="k-akt" href="mailto:${esc(c.email)}">✉ E-Mail</a>` : ''}
+    ${tel || mail ? `<div class="k-aktionen">${tel ? `<a class="k-akt" href="tel:${esc(tel)}">☎ Anrufen</a>` : ''}${mail ? `<a class="k-akt" href="mailto:${esc(mail)}">✉ E-Mail</a>` : ''}
       ${c.adresse ? `<a class="k-akt" href="https://maps.google.com/?q=${encodeURIComponent(c.adresse)}" target="_blank" rel="noopener">📍 Karte</a>` : ''}</div>` : ''}
     <div class="k-zeilen">
-      ${zeile('☎', c.telefon ? `<a href="tel:${esc(tel)}">${esc(c.telefon)}</a>` : '')}
+      ${kontaktNummern(c).map(x => zeile('☎', telA(x.nr, x.t))).join('')}
       ${zeile('✉', c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : '')}
       ${zeile('📍', esc(c.adresse || ''))}
     </div>
+    ${kontaktLeute(c).length ? `<div class="k-leute"><div class="k-leute-titel">Personen an dieser Adresse</div>
+      ${kontaktLeute(c).map(x => `<div class="k-person"><span class="avatar klein" style="background:${avatarFarbe(c)}">${initialen(x.name)}</span>
+        <div style="min-width:0"><b>${esc(x.name || '–')}</b>
+          <div class="klein">${[x.telefon && telA(x.telefon), x.email && `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`].filter(Boolean).join(' · ') || '<span class="muted">keine Nummer</span>'}</div></div></div>`).join('')}</div>` : ''}
     <div style="margin-top:14px"><label>Bemerkungen <span class="muted klein" id="k-notiz-stand"></span></label>
       <textarea id="k-ans-notiz" rows="4" placeholder="z.B. am besten morgens erreichbar, will Offerte per Post, Schlüssel bei …" oninput="kontaktNotiz('${cid}',this.value)">${esc(c.notiz || '')}</textarea></div>
     <div class="row" style="margin-top:18px;justify-content:space-between">
@@ -7946,10 +7978,15 @@ function kontaktDialog(cid, opt = {}) {
       <div><label>Name (Person)</label><input id="k-name" value="${esc(c?.name || opt.name || '')}" placeholder="z.B. Herr Müller"></div>
       <div><label>Firma</label><input id="k-firma" value="${esc(c?.firma || '')}" placeholder="z.B. Müller AG"></div>
       <div><label id="k-gewerk-l">Gewerk / Rolle</label><input id="k-gewerk" value="${esc(c?.gewerk || opt.gewerk || '')}" placeholder="z.B. Gerüstbauer"></div>
-      <div><label>Telefon</label><input id="k-tel" type="tel" value="${esc(c?.telefon || '')}" placeholder="+41 …"></div>
       <div><label>E-Mail</label><input id="k-mail" type="email" value="${esc(c?.email || '')}" placeholder="name@firma.ch"></div>
       <div><label>Ort / Adresse</label><input id="k-adr" value="${esc(c?.adresse || '')}" placeholder="Strasse, PLZ Ort"></div>
     </div>
+    <div class="k-block"><label>Telefon</label>
+      <div id="k-nummern">${(c ? [{ t: c.telArt || 'Mobile', nr: c.telefon || '' }, ...(c.nummern || [])] : [{ t: 'Mobile', nr: '' }]).map((x, i) => kNrZeile(x, i === 0)).join('')}</div>
+      <button type="button" class="sec sm" onclick="kZeilePlus('k-nummern',kNrZeile({t:'Festnetz',nr:''}))">+ weitere Nummer</button></div>
+    <div class="k-block"><label>Personen an dieser Adresse <span class="muted klein" style="font-weight:400">· z.B. Frau und Herr Walter – Adresse und Hauptnummer gelten für alle</span></label>
+      <div id="k-leute">${(c?.leute || []).map(kPersZeile).join('')}</div>
+      <button type="button" class="sec sm" onclick="kZeilePlus('k-leute',kPersZeile({}))">+ Person</button></div>
     <div style="margin-top:12px"><label>Bemerkungen</label><textarea id="k-notiz" rows="3">${esc(c?.notiz || '')}</textarea></div>
     <div class="row" style="margin-top:16px;justify-content:space-between">
       <div>${c ? `<button class="danger sm" onclick="kontaktLoeschen('${c.id}')">Löschen</button>` : ''}</div>
@@ -7961,6 +7998,14 @@ function kontaktDialog(cid, opt = {}) {
   kArt(art);
   setTimeout(() => $('k-name')?.focus(), 30);
 }
+// Zeilen im Formular: Nummer (Art + Nummer) und Person (Name, Telefon, E-Mail); die erste Nummer ist die Hauptnummer (id k-tel)
+const kNrZeile = (x, erste) => `<div class="k-nr-zeile"><select class="k-nr-art">${K_NR_ARTEN.map(a => `<option ${a === (x.t || 'Mobile') ? 'selected' : ''}>${a}</option>`).join('')}</select>
+  <input class="k-nr" ${erste ? 'id="k-tel"' : ''} type="tel" value="${esc(x.nr || '')}" placeholder="+41 …">
+  ${erste ? '<span class="k-nr-haupt" title="Wird in Projekten, Dokumenten und Mails verwendet">Haupt</span>' : `<button type="button" class="ck-btn" title="Nummer entfernen" onclick="this.parentElement.remove()">✕</button>`}</div>`;
+const kPersZeile = x => `<div class="k-pers-zeile"><input class="k-p-name" value="${esc(x.name || '')}" placeholder="Name, z.B. Frau Anna Walter">
+  <input class="k-p-tel" type="tel" value="${esc(x.telefon || '')}" placeholder="Telefon"><input class="k-p-mail" type="email" value="${esc(x.email || '')}" placeholder="E-Mail">
+  <button type="button" class="ck-btn" title="Person entfernen" onclick="this.parentElement.remove()">✕</button></div>`;
+function kZeilePlus(box, html) { const b = $(box); b.insertAdjacentHTML('beforeend', html); b.lastElementChild.querySelector('input')?.focus(); }
 function kArt(art) {
   ui.kDlg.art = art;
   document.querySelectorAll('#k-art button').forEach(b => b.classList.toggle('on', b.dataset.art === art));
@@ -7971,13 +8016,21 @@ function kArt(art) {
 // beim Kunden: leere Pflichtangaben (Adresse, Telefon, E-Mail) rot umranden
 function kFehltMarkieren() {
   const kunde = ui.kDlg && ui.kDlg.art === 'kunde';
+  // Telefon / E-Mail einer Person an derselben Adresse zählt auch
+  const person = cls => [...document.querySelectorAll('#k-leute ' + cls)].some(x => x.value.trim());
   ['k-adr', 'k-tel', 'k-mail'].forEach(id => { const i = $(id); if (!i) return;
-    i.classList.toggle('fehlt', kunde && !i.value.trim());
+    i.classList.toggle('fehlt', kunde && !i.value.trim() && !(id === 'k-tel' && person('.k-p-tel')) && !(id === 'k-mail' && person('.k-p-mail')));
     i.oninput = kFehltMarkieren; });
+  const L = $('k-leute'); if (L) L.oninput = kFehltMarkieren;
 }
 function kontaktSpeichern() {
   const { cid, art, danach } = ui.kDlg;
-  const daten = { art, name: val('k-name'), firma: val('k-firma'), gewerk: val('k-gewerk'), telefon: val('k-tel'), email: val('k-mail'), adresse: val('k-adr'), notiz: $('k-notiz').value.trim() };
+  // Nummern: die erste ausgefüllte wird Hauptnummer; Personen ohne Angaben fallen weg
+  const nr = [...document.querySelectorAll('#k-nummern .k-nr-zeile')].map(z => ({ t: z.querySelector('.k-nr-art').value, nr: z.querySelector('.k-nr').value.trim() })).filter(x => x.nr);
+  const leute = [...document.querySelectorAll('#k-leute .k-pers-zeile')].map(z => ({ name: z.querySelector('.k-p-name').value.trim(), telefon: z.querySelector('.k-p-tel').value.trim(), email: z.querySelector('.k-p-mail').value.trim() }))
+    .filter(x => x.name || x.telefon || x.email);
+  const daten = { art, name: val('k-name'), firma: val('k-firma'), gewerk: val('k-gewerk'), telefon: nr[0]?.nr || '', telArt: nr[0]?.t || '', nummern: nr.slice(1), leute,
+    email: val('k-mail'), adresse: val('k-adr'), notiz: $('k-notiz').value.trim() };
   if (!daten.name && !daten.firma) { toast('Bitte Name oder Firma eintragen.'); return $('k-name').focus(); }
   let c = cid && kontaktById(cid);
   if (c) Object.assign(c, daten); else { c = { id: uid(), ...daten }; S().kontakte.push(c); }
@@ -7990,7 +8043,7 @@ function kontaktSpeichern() {
 function kontaktLoeschen(cid) {
   const c = kontaktById(cid), pr = kontaktProjekte(cid);
   if (!confirm(`Kontakt «${kontaktName(c)}» löschen?${pr.length ? ` Er ist mit ${pr.length} Projekt(en) verknüpft; die Angaben bleiben dort erhalten.` : ''}`)) return;
-  const kopie = g => { if (g.crm !== cid) return; Object.assign(g, { kontakt: c.name, telefon: c.telefon, email: c.email, ...(g.eigen ? {} : { firma: c.firma, adresse: c.adresse }) }); delete g.crm; };
+  const kopie = g => { if (g.crm !== cid) return; Object.assign(g, { kontakt: c.name, telefon: kontaktTel(c), email: kontaktMail(c), ...(g.eigen ? {} : { firma: c.firma, adresse: c.adresse }) }); delete g.crm; };
   S().standardGewerke.forEach(kopie);
   state.projects.forEach(p => { p.gewerke.forEach(kopie); p.personen = p.personen.filter(x => x !== cid); if (p.kundeId === cid) p.kundeId = ''; });
   S().kontakte = S().kontakte.filter(x => x.id !== cid);

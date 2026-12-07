@@ -1,5 +1,6 @@
 // Netz zuerst (damit Änderungen auf GitHub sofort ankommen), bei fehlender Verbindung aus dem Cache
-const CACHE = 'ckw-projekte-v59'; // v59: WR-Auswahl (Produkte, Stringplan) als Suchfeld – alle Wörter, Reihenfolge egal; Batterien aus der Liste bei den Produkten
+const CACHE = 'ckw-projekte-v60'; // v60: Kontakte mit mehreren Nummern (Mobile, Festnetz …) und Personen an derselben Adresse
+// v59: WR-Auswahl (Produkte, Stringplan) als Suchfeld – alle Wörter, Reihenfolge egal; Batterien aus der Liste bei den Produkten
 // v58: Materialliste – Standard-Kleinmaterial (Trassen, Deckel, Verbinder, Flex-/Alurohre, Klickbriden) in allen Vorlagen
 // v57: Materialliste – nachträglich hinzugefügte Artikel «+ ergänzt» mit Datum, Filter «Nur ergänzte», Vermerk im PDF / Excel
 // v56: Materialliste nach Kategorien (K2 System, Kleinmaterial, Schneefang, Material vom Lieferanten), auch im PDF / Excel
