@@ -203,6 +203,9 @@
   .mat-tab tr.mat-sel td { background: #eef5fd; }
   .mat-bez { display: flex; align-items: center; gap: 6px; }
   .mat-bez input { flex: 1; }
+  .mat-bez .sw { flex: 1; min-width: 0; }
+  .mat-bez:has(.mat-art) { flex-wrap: wrap; gap: 2px 6px; }
+  .mat-art { flex: 1 0 100%; font-weight: 600; font-size: 12px; padding-left: 2px; }
   .mat-erg { flex: 0 0 auto; font-size: 11px; font-weight: 700; color: #8a5a00; background: #fff1cc; border: 1px solid #f0d58a; border-radius: 99px; padding: 2px 7px; white-space: nowrap; }
   .mat-nur { margin-left: 6px; }
   .mat-nur.on { background: #fff1cc; border-color: #f0d58a; color: #8a5a00; }
@@ -1093,6 +1096,12 @@
   .k-nr-zeile { display: grid; grid-template-columns: 130px minmax(0, 1fr) 52px; gap: 8px; align-items: center; margin-bottom: 6px; }
   .k-nr-haupt { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; }
   .k-pers-zeile { display: grid; grid-template-columns: 1.3fr 1fr 1.3fr 32px; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .k-person-k { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+  .pw-zeile { justify-content: space-between; }
+  .pw-zeile .check:first-child { flex: 1; min-width: 0; cursor: pointer; }
+  .pw-info { display: block; overflow-wrap: anywhere; }
+  .pw-haupt { flex: none; font-size: 12.5px; white-space: nowrap; }
+  .p-leut { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-top: 4px; font-size: 13.5px; }
   .k-mehr-nr { font-size: 11px; font-weight: 700; color: var(--muted); background: #eceae3; border-radius: 99px; padding: 1px 6px; }
   .k-leute { margin-top: 12px; }
   .k-leute-titel { font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 4px 0 2px; }
@@ -1706,6 +1715,77 @@ Alurohr-Verbinder M40
 Klickbriden M32
 Klickbriden M40`;
 MATERIAL_VORLAGEN.forEach(v => { v.text += '\n' + MAT_KLEIN_STD; });
+// Vorlagen je K2-System (Art.-Nr. = K2-Nummern aus dem K2-Katalog). «PV-Modul», «Wechselrichter» und «Batteriespeicher» allein auf einer Zeile
+// werden in der Materialliste zu Auswahlfeldern. Danach Kabel und Standard-Kleinmaterial
+const MAT_ANLAGE = `# Material vom Lieferanten
+PV-Modul
+Wechselrichter
+Batteriespeicher
+# Kleinmaterial
+137390 | Kabel H1Z2Z2-K sw 1x6 mm2
+137391 | Kabel H1Z2Z2-K rt 1x6 mm2
+137393 | Kabel H07V-K gnge 1x16 mm2
+137394 | Stecker + Stäubli MC4 PV-KBT4-EVO2/6I-UR
+137395 | Stecker - Stäubli MC4 PV-KST4-EVO2/6I-UR
+136197 | Kabelbinder-Clip Novotegra 1-3 mm
+140289 | Kabelbinder Ty-Met Ball-Lock YLS4.6-200A
+136560 | Potentialausgleichsschiene OBO gr
+`;
+const MAT_BIBER = `2004282 | SingleHook FLA Metallblech rot
+2004112 | Wood screw 8x100
+2004416 | SingleHook FLA H35/144 75x4
+2002744 | Flanschmuttern selbstsichernd mit Sperrverzahnung M8
+1002387 | M8x20 T-Bolt 20/12`;
+const MAT_GREEN = `# K2 System
+1001572 | PE Plate 600x800
+1000212 | Self-tapping metal screw 6.0x25
+2005169 | GreenRoof 2.0 Support 376
+2005170 | GreenRoof 2.0 Support 576
+2001729 | Zylinderkopfschraube mit Sperrverzahnung M8x20
+1001643 | MK2
+2004414 | SingleRail 50; 4.80 m
+2003605 | SingleRail 36/50 RailConnector Set
+2004279 | K2 BasicRail 22; 5.95 m
+1006039 | Dome FlatConnector Set
+2005183 | Lochband 17x0,8 - 10m
+2004621 | XS Clamp EC Black Set 30
+2004629 | AddOn XS
+2004911 | SingleRail 50 EndCap
+2002907 | BlackCover SingleRail 50`;
+const MAT_DDOME = `# K2 System
+2004125 | Dome 6.10 Peak
+1001643 | MK2
+2001729 | Zylinderkopfschraube mit Sperrverzahnung M8x20
+2003243 | Dome 6.10 SD
+2003126 | Dome Mat S 380
+2004279 | K2 BasicRail 22; 5.95 m
+1006039 | Dome FlatConnector Set
+2005041 | Alpha PV-Clip
+2002609 | DomeClamp Black MC Set 30-50
+2004564 | DomeClamp EC Black Set 30-50
+2002300 | Dome SpeedPorter`;
+const MATERIAL_VORLAGEN_K2 = [
+  { name: 'Ziegeldach', text: `# K2 System
+2004112 | Wood screw 8x100
+2003215 | SingleHook 3S
+1004767 | SingleRail 36 End Cap
+2003523 | BlackCover SingleRail 36
+2004260 | SingleRail 36; 5.95 m
+2003145 | SingleRail Climber Set 36/50
+2004619 | XS Clamp MC Black Set 30
+2004621 | XS Clamp EC Black Set 30` },
+  { name: 'Biberschwanz', text: `# K2 System
+${MAT_BIBER}
+1004767 | SingleRail 36 End Cap
+2003523 | BlackCover SingleRail 36
+2004260 | SingleRail 36; 5.95 m
+2003145 | SingleRail Climber Set 36/50
+2004619 | XS Clamp MC Black Set 30
+2004621 | XS Clamp EC Black Set 30` },
+  { name: 'GreenRoof 2.0', text: MAT_GREEN },
+  { name: 'D-Dome Classic', text: MAT_DDOME }
+].map(v => ({ name: v.name, text: v.text + '\n' + MAT_ANLAGE + MAT_KLEIN_STD.replace(/^# Kleinmaterial\n/, '') }));
+MATERIAL_VORLAGEN.unshift(...MATERIAL_VORLAGEN_K2);
 const rapVorlage = art => S().rapportVorlagen[art];
 
 // Anfrage ans Meldewesen (TAG / IA und IBN)
@@ -1934,6 +2014,28 @@ function migrate(d) {
   if (!Array.isArray(d.settings.materialVorlagen)) d.settings.materialVorlagen = MATERIAL_VORLAGEN.map((v, i) => ({ id: 'mv' + i + Math.random().toString(36).slice(2, 7), ...v }));
   // einmalig: Standard-Kleinmaterial (Trassen, Rohre, Briden) in die gespeicherten Vorlagen übernehmen
   if (!d.settings.matKleinStd) { d.settings.materialVorlagen.forEach(v => { if (!String(v.text || '').includes('Trassedeckel 50x60')) v.text = String(v.text || '').trimEnd() + '\n' + MAT_KLEIN_STD; }); d.settings.matKleinStd = 1; }
+  // einmalig: Vorlagen Ziegeldach, Biberschwanz, GreenRoof Vento 2.0 und D-Dome Classic ergänzen
+  if (!d.settings.matK2Vorl) {
+    const V = d.settings.materialVorlagen, neu = MATERIAL_VORLAGEN_K2.filter(v => !V.some(x => x.name === v.name));
+    V.unshift(...neu.map((v, i) => ({ id: 'mk' + i + Math.random().toString(36).slice(2, 7), ...v })));
+    d.settings.matK2Vorl = 4;
+  }
+  // Biberschwanz aus der ersten Fassung auf die richtige Stückliste bringen (nur der Haken-Block, eigene Änderungen bleiben)
+  if (d.settings.matK2Vorl < 2) {
+    d.settings.materialVorlagen.forEach(v => { v.text = String(v.text || '').replace(/2004112 \| Wood screw 8x100\n2004416 \| SingleHook FlatTile \(Biberschwanz\)\n2004440 [^\n]*\n2004282 [^\n]*/, MAT_BIBER); });
+    d.settings.matK2Vorl = 2;
+  }
+  // GreenRoof aus der ersten Fassung: K2-Block durch die richtige Stückliste ersetzen, der Rest der Vorlage bleibt
+  if (d.settings.matK2Vorl < 3) {
+    d.settings.materialVorlagen.forEach(v => { if (v.name !== 'GreenRoof Vento 2.0') return; v.name = 'GreenRoof 2.0';
+      v.text = String(v.text || '').replace(/^# K2 System\n[\s\S]*?2005171[\s\S]*?(?=\n# |$)/, () => MAT_GREEN); });
+    d.settings.matK2Vorl = 3;
+  }
+  // D-Dome Classic ebenso
+  if (d.settings.matK2Vorl < 4) {
+    d.settings.materialVorlagen.forEach(v => { if (v.name === 'D-Dome Classic') v.text = String(v.text || '').replace(/^# K2 System\n[\s\S]*?2005283[\s\S]*?(?=\n# |$)/, () => MAT_DDOME); });
+    d.settings.matK2Vorl = 4;
+  }
   d.settings.checklisteService = d.settings.checklisteService.replace(/^IBN-Rapport erstellt/m, 'Service-Rapport erstellt');
   if (!Array.isArray(d.settings.mailvorlagen)) d.settings.mailvorlagen = MAIL_VORLAGEN.map(m => ({ ...m }));
   // Version 3: ältere Checklisten bekommen Mail-/Dokument-Verknüpfungen und "vor Baustart"-Markierungen der Standardvorlage,
@@ -1986,6 +2088,7 @@ function migrate(d) {
     d.settings.rapVersion = 1;
   }
   crmAufbauen(d);
+  [...d.settings.kontakte].forEach(c => kontaktOrdnen(c, d.settings.kontakte));
   // Standard-Gewerke gelten immer für alle Projekte (fehlende werden ergänzt)
   stdAbgleich(d);
   // Version 6: Punkte, die nach Projektstart in die Vorlage kamen, in bestehenden Projekten ergänzen
@@ -2036,6 +2139,25 @@ function crmAufbauen(d) {
   d.settings.standardGewerke.forEach(s => { if (!s.crm) s.crm = anlegen(s); });
   d.projects.forEach(p => p.gewerke.forEach(g => { if (!g.crm) g.crm = anlegen(g); }));
   d.settings.crmVersion = 1;
+}
+// weitere Personen eines Kontakts einordnen: bei einer Firma wird jede ein eigener Kontakt, ohne Firma bleibt es ein Haushalt (c.name = Ansprechperson)
+function kontaktOrdnen(c, K) {
+  const L = (c.leute || []).filter(x => x.name || x.telefon || x.email);
+  if (!L.length) return;
+  L.forEach((x, i) => { if (!x.id) x.id = 'l' + i; });
+  if (c.art === 'intern' || String(c.firma || '').trim()) {
+    L.forEach(x => { const id = c.id + '-' + x.id; if (K.some(k => k.id === id)) return;
+      K.push({ id, art: c.art, name: x.name || '', firma: c.firma || '', gewerk: c.gewerk || '', telefon: x.telefon || '', telArt: x.telArt || 'Mobile', nummern: x.nummern || [], leute: [], email: x.email || '', adresse: c.adresse || '', notiz: '' }); });
+    c.leute = []; c.haushalt = '';
+    return;
+  }
+  c.leute = L;
+  // «Familie Walter» als Name eingetragen: das ist der Haushalt, die erste Person wird Ansprechperson
+  const e = L[0];
+  if ((c.name && !/^(familie|fam\.?)\s/i.test(c.name)) || !e.name || (c.email && e.email && c.email !== e.email)) return;
+  const alt = [{ t: c.telArt || '', nr: c.telefon || '' }, ...(c.nummern || [])].filter(x => x.nr);
+  const alle = [...(e.telefon ? [{ t: e.telArt || 'Mobile', nr: e.telefon }] : []), ...(e.nummern || []), ...alt].filter((x, i, A) => A.findIndex(y => y.nr.replace(/\s/g, '') === x.nr.replace(/\s/g, '')) === i);
+  Object.assign(c, { haushalt: c.haushalt || c.name || '', pid: e.id, name: e.name, telefon: alle[0]?.nr || '', telArt: alle[0]?.t || '', nummern: alle.slice(1), email: c.email || e.email || '', leute: L.slice(1) });
 }
 function gwSchluessel(g) { return (g.name + '|' + (g.art || (g.eigen ? 'intern' : 'extern'))).toLowerCase(); }
 // verknüpft Projekt-Gewerke mit ihrem Standard-Gewerk (g.std = sid) und ergänzt fehlende in jedem Projekt
@@ -2129,7 +2251,7 @@ function gewerk(p, id) {
   let g = p.gewerke.find(g => g.id === id) || { name: '–', farbe: '#999', firma: '' };
   // mit einem CRM-Kontakt verknüpft: Kontaktdaten kommen immer aktuell aus dem CRM
   const c = g.crm && kontaktById(g.crm);
-  if (c) g = { ...g, kontakt: c.name, telefon: kontaktTel(c), email: kontaktMail(c), ...(g.eigen ? {} : { firma: c.firma, adresse: c.adresse }) };
+  if (c) { const z = projKontakt(p, c); g = { ...g, kontakt: z.person, telefon: z.tel, email: z.mail, ...(g.eigen ? {} : { firma: c.firma, adresse: c.adresse }) }; }
   return g.eigen ? { ...g, firma: S().firma, adresse: [S().strasse, S().ort].filter(Boolean).join(', '), kontakt: g.kontakt || plVon(p).name } : g;
 }
 const kontaktById = id => (id && (S().kontakte || []).find(c => c.id === id)) || null;
@@ -2855,7 +2977,7 @@ function viewJahr() {
 const P_SORT = { nr: 'Nummer aufsteigend', nrAb: 'Nummer absteigend', termin: 'Baustart (nächster zuerst)', kunde: 'Kunde A–Z', ort: 'Ort A–Z', abschluss: 'Abschluss (neuester zuerst)' };
 const P_TERMIN = { '': 'Alle Termine', jetzt: 'Läuft jetzt', bald: 'Start in 30 Tagen', geplant: 'Geplant (Zukunft)', vorbei: 'Bauzeit vorbei', ohne: 'Ohne Termine' };
 const P_STATUS = { '': 'Alle Status', freigabe: 'Freigabe fehlt', controlling: 'Controlling fällig', checkliste: 'Checkliste offen', fertig: 'Checkliste fertig' };
-const pKunde = p => { const k = kontaktById(p.kundeId); return k ? kontaktName(k) : ''; };
+const pKunde = p => { const k = kontaktById(p.kundeId); return k ? projKontakt(p, k).name : ''; };
 const pOrt = p => { const t = (p.ort || '').split(',').map(x => x.trim()).filter(Boolean); return (t[t.length - 1] || '').replace(/^\d{4,5}\s*/, ''); };
 function pFilterSet(k, v) { ui.pF = { ...(ui.pF || {}), [k]: v }; render(); }
 function viewProjekte() {
@@ -3309,7 +3431,7 @@ function ofNeuDialog() {
 function ofNeu() {
   const name = val('of-name');
   if (!name) return toast('Bitte den Kunden eintragen.');
-  const k = (S().kontakte || []).find(c => c.art === 'kunde' && kontaktName(c) === name);
+  const k = (S().kontakte || []).find(c => c.art === 'kunde' && (kontaktName(c) === name || c.name === name));
   const o = { id: uid(), _offerte: true, art: ui.ofArt || 'pva', status: 'offen', name, adresse: val('of-adr') || (k && k.adresse) || '', telefon: k ? kontaktTel(k) : '', email: k ? kontaktMail(k) : '',
     kundeId: k ? k.id : '', datum: todayIso(), nummer: '', gebaeude: '', d: (ui.ofArt || 'pva') === 'evo' ? { awr: [{}] } : {}, _v: 5, erstellt: todayIso() };
   offerten().push(o); save(); $('dlg').close(); location.hash = '#/offerte/' + o.id;
@@ -3348,7 +3470,7 @@ function npKundeHinweis() {
 // bestehenden Kunden zur Offerte suchen (verknüpft oder gleicher Name)
 function ofKundeFinden(o) {
   const K = (S().kontakte || []).filter(c => c.art === 'kunde'), n = String(o.name || '').trim().toLowerCase();
-  return K.find(c => c.id === o.kundeId) || (n ? K.find(c => kontaktName(c).trim().toLowerCase() === n) : null) || null;
+  return K.find(c => c.id === o.kundeId) || (n ? K.find(c => [kontaktName(c), c.name || ''].some(x => x.trim().toLowerCase() === n)) : null) || null;
 }
 // Kunde anlegen oder leere Felder ergänzen (nichts überschreiben)
 function ofKundeUebernehmen(o, daten) {
@@ -3526,7 +3648,7 @@ function viewProjekt(p) {
     <div class="row"><span class="pnum">${esc(p.nummer)}</span>${artBadge(p)}${badge(p)}<span style="margin-left:auto">${spGlobus(p)}</span></div>
     <h2 style="margin:8px 0 4px">${esc(p.name)}</h2>
     <div class="pk-fakten muted">
-      <span title="Kunde">👤 ${kunde ? esc(kontaktName(kunde)) : `<a href="#" onclick="event.preventDefault();ui.tab='einstellungen';ui.einst='info';render()">Kunde erfassen</a>`}</span>
+      <span title="Kunde">👤 ${kunde ? esc(pKunde(p)) : `<a href="#" onclick="event.preventDefault();ui.tab='einstellungen';ui.einst='info';render()">Kunde erfassen</a>`}</span>
       <span title="Auftragsort">📍 ${p.ort ? esc(p.ort) : `<a href="#" onclick="event.preventDefault();ui.tab='einstellungen';ui.einst='info';render()">Auftragsort erfassen</a>`}</span>
       <span title="Projektleiter">🦺 ${esc(plVon(p).name)}</span>
     </div>
@@ -4378,6 +4500,11 @@ function swFilter(inp) {
   if (!T.length) h += `<div class="sw-nichts">Nichts gefunden für «${esc(q)}»</div>`;
   else if (T.length > max) h += `<div class="sw-nichts">… ${T.length - max} weitere – genauer tippen</div>`;
   const L = box.querySelector('.sw-liste'); L.innerHTML = h; L.hidden = false;
+  // in der Materialliste (scrollende Tabelle) über die Tabelle legen, sonst wird die Liste abgeschnitten
+  const sc = box.closest('.mat-scroll');
+  if (sc) { const r = inp.getBoundingClientRect(), unten = innerHeight - r.bottom - 12, oben = r.top - 12, auf = unten < 220 && oben > unten;
+    Object.assign(L.style, { position: 'fixed', left: r.left + 'px', right: 'auto', width: Math.max(r.width, 280) + 'px', maxHeight: Math.min(320, auf ? oben : unten) + 'px', top: auf ? 'auto' : r.bottom + 4 + 'px', bottom: auf ? innerHeight - r.top + 4 + 'px' : 'auto' });
+    sc.onscroll = () => { L.hidden = true; }; }
   L.querySelectorAll('.sw-opt').forEach(o => o.onmousedown = e => { e.preventDefault(); swWaehle(inp, o.dataset.id); });
   if (q) L.querySelector('.sw-opt:not(.sw-leer)')?.classList.add('on');
 }
@@ -4845,15 +4972,19 @@ async function pvTest() {
 const MAT_WO = ['Lager', 'Krannich', 'Solarmarkt', 'Häuselmann', 'Contec'];
 const MAT_STATUS = ['offen', 'reserviert', 'bestellt', 'geliefert'];
 const matVorlagen = () => S().materialVorlagen;
+// Auswahlzeilen: Modul (Text eintragen), Wechselrichter und Batterie (Suchliste)
+const MAT_ART = { mod: 'PV-Modul', wr: 'Wechselrichter', bat: 'Batteriespeicher' };
+const matArtVon = t => /^(pv-)?module?$/i.test(t) ? 'mod' : /^wechselrichter$/i.test(t) ? 'wr' : /^batterie(speicher)?$/i.test(t) ? 'bat' : '';
+const matText = z => z.art ? `${MAT_ART[z.art]}: ${z.text.trim() || 'Typ noch offen'}` : z.text;
 function matParse(text) {
   return String(text || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
     if (l[0] === '#') return { typ: 'abschnitt', text: l.slice(1).trim() };
     if (l[0] === '!') return { typ: 'hinweis', text: l.slice(1).trim() };
     const m = l.match(/^([^|]*)\|(.*)$/);
-    return m ? { typ: 'artikel', nr: m[1].trim(), text: m[2].trim() } : { typ: 'artikel', nr: '', text: l };
+    return m ? { typ: 'artikel', nr: m[1].trim(), text: m[2].trim() } : { typ: 'artikel', nr: '', text: l, art: matArtVon(l) };
   });
 }
-const matZeile = (x = {}) => ({ id: uid(), typ: x.typ || 'artikel', nr: x.nr || '', text: x.text || '', kat: x.kat || '', menge: '', wo: '', status: '', bestellt: '', lieferung: '', prot: false, bauteil: '' });
+const matZeile = (x = {}) => ({ id: uid(), typ: x.typ || 'artikel', ...(x.art ? { art: x.art } : {}), nr: x.nr || '', text: x.art ? '' : x.text || '', kat: x.art ? 'liefer' : x.kat || '', menge: '', wo: '', status: '', bestellt: '', lieferung: '', prot: false, bauteil: '' });
 // Kategorien der Materialliste; jeder Artikel gehört zu einer (automatisch erraten, pro Zeile änderbar)
 const MAT_KAT = [['k2', 'K2 System', '🔩'], ['klein', 'Kleinmaterial', '🧰'], ['schnee', 'Schneefang', '❄'], ['liefer', 'Material vom Lieferanten', '🚚']];
 const MAT_KAT_NAME = Object.fromEntries(MAT_KAT.map(([k, l]) => [k, l]));
@@ -4888,7 +5019,7 @@ function matGruppen(p, nurMenge) {
 // alle bekannten Artikel (Vorlagen und Materiallisten der Projekte) für die Suche beim Hinzufügen
 function matKatalog() {
   const m = new Map();
-  const add = x => { if (x.typ !== 'artikel' || !x.text.trim()) return; const k = x.nr ? 'n' + x.nr : 't' + x.text.trim().toLowerCase(); if (!m.has(k)) m.set(k, { nr: x.nr || '', text: x.text.trim() }); };
+  const add = x => { if (x.typ !== 'artikel' || x.art || !x.text.trim()) return; const k = x.nr ? 'n' + x.nr : 't' + x.text.trim().toLowerCase(); if (!m.has(k)) m.set(k, { nr: x.nr || '', text: x.text.trim() }); };
   matVorlagen().forEach(v => matParse(v.text).forEach(add));
   state.projects.forEach(p => (p.material?.zeilen || []).forEach(add));
   return [...m.values()].sort((a, b) => a.text.localeCompare(b.text, 'de'));
@@ -4904,7 +5035,7 @@ function matBauteilVorschlag(p, text) {
   const t = text.toLowerCase(), B = produkte(p).map(x => x.text.trim()).filter(Boolean);
   const regeln = [[/pv-modul|modul /, /modul/], [/batter|speicher|luna/, /batter|speicher/], [/wechselrichter|sun2000|sungrow|fronius|solaredge|kostal|sma /, /wechselrichter/],
     [/ladestation|wallbox/, /lade/], [/kabel|stecker|mc4|sicherung|schalter|gak|trasse|kanal|deckel|rohr|potential|pot /, /verkabelung|kabel|absicherung/],
-    [/schiene|klemme|haken|abstützung|rail|schraube|basisplatte|mutter|stein|ballast|windabweiser|kreuzverbinder|anschlag|kappe|scheibe/, /unterkonstruktion|befestigung/]];
+    [/schiene|klemme|haken|hook|clamp|dome|greenroof|screw|basicrail|cap\b|cover|lochband|abstützung|rail|schraube|basisplatte|mutter|stein|ballast|windabweiser|kreuzverbinder|anschlag|kappe|scheibe/, /unterkonstruktion|befestigung/]];
   for (const [w, b] of regeln) if (w.test(t + ' ')) { const f = B.find(x => b.test(x.toLowerCase())); if (f) return f; }
   return B[0] || 'Weitere Produkte';
 }
@@ -4915,7 +5046,7 @@ function materialSpiegeln(p) {
   const loesen = e => { const i = L.indexOf(e); if (L.some(y => y !== e && gleicherText(y, e))) L.splice(i, 1); else { e.detail = ''; delete e.mat; } };
   L.filter(x => x.mat && !ids.has(x.mat)).forEach(loesen);
   Z.forEach(z => {
-    const bt = z.bauteil || (z.bauteil = matBauteilVorschlag(p, z.text));
+    const bt = z.bauteil || (z.bauteil = matBauteilVorschlag(p, matText(z)));
     let e = L.find(x => x.mat === z.id);
     if (e && !gleicherText(e, { text: bt })) { loesen(e); e = null; }
     if (!e) {
@@ -4994,6 +5125,7 @@ function matInhalt(p) {
       <select id="mat-neu-kat" style="width:auto" title="Kategorie für neue Artikel"><option value="">Kategorie: automatisch</option>${MAT_KAT.map(([k, l]) => `<option value="${k}" ${ui.matKat === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <button class="sec sm" onclick="matHinzu($('mat-suche'))">Hinzufügen</button>
       ${p.material.zeilen.some(z => /^Trassedeckel 50x60/.test(z.text)) ? '' : `<button class="sec sm" onclick="matKleinStd()" title="Trassen, Trassedeckel, Verbinder, Trassesteine, Flex- und Alurohre, Klickbriden in die Kategorie Kleinmaterial">+ Trassen &amp; Rohre</button>`}
+      ${[['mod', 'Modul'], ['wr', 'Wechselrichter'], ['bat', 'Batterie']].map(([a, l]) => `<button class="sec sm" onclick="matArtPlus('${a}')">+ ${l}</button>`).join('')}
     </div>
     <div class="muted klein" style="margin-top:6px">Im PDF und Excel erscheinen nur Artikel mit Menge. «→ Protokolle» anhaken, was in Zwischenabnahme, Abnahme und ${rapportName(p)} stehen soll (z.B. Module, Wechselrichter).</div>
     <div class="row" style="margin-top:16px;justify-content:space-between">
@@ -5016,10 +5148,13 @@ function matZeileHtml(p, z) {
   const st = z.status || 'offen', B = [...new Set([...produkte(p).map(x => x.text.trim()).filter(Boolean), z.bauteil].filter(Boolean))];
   const opt = (L, v, leer) => (leer ? `<option value="">${leer}</option>` : '') + [...L, ...(v && !L.includes(v) ? [v] : [])].map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('');
   const sel = matSel.has(z.id);
+  const bez = z.art === 'wr' ? suchWahl(`matwr-${z.id}`, { items: swWrItems, wahl: id => matArtWahl(z.id, 'wrId', id, swWrName(id)), wert: z.text, ph: 'Tippen, z.B. «fronius 15 plus»', leer: '– nicht gewählt –' })
+    : z.art === 'bat' ? suchWahl(`matbat-${z.id}`, { items: swBatItems, wahl: id => matArtWahl(z.id, 'batId', id, swBatName(id)), wert: z.text, ph: 'Tippen, z.B. «byd hvs 10»', leer: '– nicht gewählt –' })
+    : `<input value="${esc(z.text)}" placeholder="${z.art ? 'Hersteller und Typ eintragen' : 'Bezeichnung'}" oninput="matSet('${z.id}','text',this.value)">`;
   return `<tr data-id="${z.id}" class="${String(z.menge).trim() ? '' : 'mat-leer'}${sel ? ' mat-sel' : ''}">
     <td><input type="checkbox" class="mat-cb" ${sel ? 'checked' : ''} title="Für Mehrfach-Änderung auswählen" onchange="matWaehlen('${z.id}',this.checked)"></td>
     <td><input value="${esc(z.nr)}" placeholder="–" oninput="matSet('${z.id}','nr',this.value)"></td>
-    <td><div class="mat-bez"><input value="${esc(z.text)}" placeholder="Bezeichnung" oninput="matSet('${z.id}','text',this.value)">${z.ergaenzt ? `<span class="mat-erg" title="Nach der Vorlage dazugekommen am ${fmt(z.ergaenzt)}">+ ergänzt ${fmt(z.ergaenzt).replace(/\.\d{4}$/, '.')}</span>` : ''}</div></td>
+    <td><div class="mat-bez">${z.art ? `<span class="mat-art">${MAT_ART[z.art]}</span>` : ''}${bez}${z.ergaenzt ? `<span class="mat-erg" title="Nach der Vorlage dazugekommen am ${fmt(z.ergaenzt)}">+ ergänzt ${fmt(z.ergaenzt).replace(/\.\d{4}$/, '.')}</span>` : ''}</div></td>
     <td><select title="In andere Kategorie verschieben" onchange="matSet('${z.id}','kat',this.value)">${MAT_KAT.map(([k, l]) => `<option value="${k}" ${(MAT_KAT_NAME[z.kat] ? z.kat : 'klein') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
     <td><input value="${esc(z.menge)}" inputmode="decimal" oninput="matSet('${z.id}','menge',this.value);this.closest('tr').classList.toggle('mat-leer',!this.value.trim())"></td>
     <td><select onchange="matSet('${z.id}','wo',this.value)">${opt(MAT_WO, z.wo, '–')}</select></td>
@@ -5041,7 +5176,7 @@ function matWert(p, z, k, v) {
   if (k === 'status' && v !== 'offen' && !z.bestellt) z.bestellt = todayIso();
   if (k === 'status' && v === 'geliefert' && !z.lieferung) z.lieferung = todayIso();
   if (k === 'wo' && v === 'Lager' && (z.status || 'offen') === 'offen') { z.status = 'reserviert'; if (!z.bestellt) z.bestellt = todayIso(); }
-  if (k === 'prot' && v && !z.bauteil) z.bauteil = matBauteilVorschlag(p, z.text);
+  if (k === 'prot' && v && !z.bauteil) z.bauteil = matBauteilVorschlag(p, matText(z));
 }
 function matSet(id, k, v) {
   const p = findP(matPid), Z = p.material.zeilen, i = Z.findIndex(x => x.id === id), z = Z[i];
@@ -5081,6 +5216,23 @@ function matKleinStd() {
   p.material.zeilen.push(...neu);
   save(); matNeuZeichnen(); toast(`${neu.length} Artikel bei Kleinmaterial eingefügt.`);
 }
+// Wechselrichter / Batterie aus der Liste in die Zeile übernehmen
+function matArtWahl(id, feld, wahl, name) {
+  const p = findP(matPid), z = p && p.material.zeilen.find(x => x.id === id);
+  if (!z) return;
+  z[feld] = wahl || ''; z.text = wahl ? name : '';
+  if (wahl && !String(z.menge).trim()) z.menge = '1';
+  if (z.prot) materialSpiegeln(p);
+  save(); matNeuZeichnen();
+}
+// weitere Modul-, Wechselrichter- oder Batterie-Zeile (z.B. zwei verschiedene Wechselrichter)
+function matArtPlus(art) {
+  const p = findP(matPid), Z = p.material.zeilen, z = { ...matZeile({ art }), ergaenzt: p.material.vorlage ? todayIso() : '' };
+  let i = -1; Z.forEach((x, j) => { if (x.art === art) i = j; });
+  if (i < 0) Z.push(z); else Z.splice(i + 1, 0, z);
+  save(); matNeuZeichnen();
+  const tr = $('mat').querySelector(`.mat-tab tr[data-id="${z.id}"]`); if (tr) { tr.scrollIntoView({ block: 'center' }); tr.classList.add('mat-neu'); tr.querySelector('.mat-bez input').focus({ preventScroll: true }); }
+}
 function matAlleBestellt() {
   const p = findP(matPid);
   matBenoetigt(p).filter(x => (x.status || 'offen') === 'offen').forEach(x => { x.status = 'bestellt'; if (!x.bestellt) x.bestellt = todayIso(); });
@@ -5113,7 +5265,7 @@ function materialPdf(pid) {
     head: [['Art.-Nr.', 'Bezeichnung', 'Stk. / m', 'Wo?', 'Status', 'Bestellt', 'Lieferung']],
     body: R.length ? R.map(z => z.typ === 'abschnitt' ? [{ content: z.text, colSpan: 7, styles: { fillColor: AA_DUNKEL, textColor: 255, fontStyle: 'bold', fontSize: 9.5 } }]
       : z.typ === 'hinweis' ? [{ content: z.text, colSpan: 7, styles: { fontStyle: 'italic', textColor: 110 } }]
-      : [z.nr, z.ergaenzt ? `${z.text}  (ergänzt)` : z.text, z.menge, z.wo, z.status || 'offen', z.bestellt ? fmt(z.bestellt) : '', z.lieferung ? fmt(z.lieferung) : ''])
+      : [z.nr, z.ergaenzt ? `${matText(z)}  (ergänzt)` : matText(z), z.menge, z.wo, z.status || 'offen', z.bestellt ? fmt(z.bestellt) : '', z.lieferung ? fmt(z.lieferung) : ''])
       : [[{ content: 'Noch keine Mengen eingetragen.', colSpan: 7 }]],
     columnStyles: { 0: { cellWidth: 17 }, 2: { cellWidth: 15, halign: 'right' }, 3: { cellWidth: 22 }, 4: { cellWidth: 18 }, 5: { cellWidth: 18 }, 6: { cellWidth: 18 } }
   });
@@ -5126,7 +5278,7 @@ async function materialExcel(pid) {
   const p = findP(pid), R = matExportZeilen(p);
   const aoa = [[`Materialliste ${p.nummer} – ${p.name}`], [[p.ort, p.material?.vorlage].filter(Boolean).join(' · ')], [`Stand ${fmt(todayIso())}`], [],
     ['Art. Nr.', 'Bezeichnung', 'Stk. / m', 'WO ?', 'Status', 'Wann bestellt / reserviert', 'Lieferung']];
-  R.forEach(z => aoa.push(z.typ === 'artikel' ? [z.nr, z.ergaenzt ? `${z.text} (ergänzt)` : z.text, /^\d+([.,]\d+)?$/.test(String(z.menge).trim()) ? Number(String(z.menge).replace(',', '.')) : z.menge, z.wo, z.status || 'offen',
+  R.forEach(z => aoa.push(z.typ === 'artikel' ? [z.nr, z.ergaenzt ? `${matText(z)} (ergänzt)` : matText(z), /^\d+([.,]\d+)?$/.test(String(z.menge).trim()) ? Number(String(z.menge).replace(',', '.')) : z.menge, z.wo, z.status || 'offen',
     z.bestellt ? fmt(z.bestellt) : '', z.lieferung ? fmt(z.lieferung) : ''] : [z.typ === 'hinweis' ? '  ' + z.text : z.text.toUpperCase()]));
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   ws['!cols'] = [{ wch: 10 }, { wch: 48 }, { wch: 9 }, { wch: 13 }, { wch: 11 }, { wch: 22 }, { wch: 12 }];
@@ -5143,6 +5295,7 @@ function viewMatVorlagen() {
     <p class="muted" style="margin-top:4px">Wird beim Erstellen einer Materialliste gewählt. Eine Zeile pro Artikel: <b>Art.-Nr. | Bezeichnung</b> (Art.-Nr. darf fehlen) ·
       <b># Abschnitt</b> · <b>! Hinweis</b>. Änderungen gelten für neue Materiallisten.<br>
       Kategorien: Artikel werden automatisch <b>K2 System</b>, <b>Kleinmaterial</b>, <b>Schneefang</b> oder <b>Material vom Lieferanten</b> zugeordnet.
+      <b>PV-Modul</b>, <b>Wechselrichter</b> oder <b>Batteriespeicher</b> allein auf einer Zeile wird in der Liste zum Auswahlfeld.
       Ein Abschnitt mit diesem Namen (z.B. <b># Schneefang</b>) legt die Kategorie für die Artikel darunter fest.</p>
     <div class="seg seg-breit" style="margin-bottom:12px">${V.map(x => `<button class="${x === v ? 'on' : ''}" onclick="ui.matV='${x.id}';render()">${esc(x.name)}</button>`).join('')}</div>
     ${v ? `<div><label>Name</label><input value="${esc(v.name)}" onchange="matVSet('${v.id}','name',this.value)"></div>
@@ -5151,7 +5304,7 @@ function viewMatVorlagen() {
     <div class="row" style="margin-top:14px;justify-content:space-between">
       <div class="row"><button class="sec" onclick="matVNeu()">+ Neue Vorlage</button>${v ? `<button class="sec" onclick="matVNeu('${v.id}')">Kopieren</button>` : ''}</div>
       <div class="row">${v ? `<button class="danger sm" onclick="matVSet('${v.id}','del')">Vorlage löschen</button>` : ''}
-        <button class="sec" onclick="if(confirm('Alle Materiallisten-Vorlagen auf den Stand der Excel-Vorlage zurücksetzen?')){S().materialVorlagen=MATERIAL_VORLAGEN.map(x=>({id:uid(),...x}));ui.matV='';save();render()}">Standard laden</button></div>
+        <button class="sec" onclick="if(confirm('Alle Materiallisten-Vorlagen auf den Standard zurücksetzen?')){S().materialVorlagen=MATERIAL_VORLAGEN.map(x=>({id:uid(),...x}));ui.matV='';save();render()}">Standard laden</button></div>
     </div>
   </div>`;
 }
@@ -5414,14 +5567,16 @@ function leuteImProjekt(p) {
   p.gewerke.map(x => gewerk(p, x.id)).filter(g => termine.some(t => t.gewerkId === g.id)).forEach(g => {
     if (g.crm) gezeigt.add(g.crm);
     const offen = !(g.kontakt || g.firma || g.email || g.telefon);
-    leute.push({ name: offen ? g.name : g.kontakt || g.firma, rolle: offen ? '' : g.name, firma: g.kontakt ? g.firma : '', tel: g.telefon, mail: g.email, adresse: g.adresse || '', farbe: g.farbe,
+    leute.push({ name: offen ? g.name : g.kontakt || g.firma, rolle: offen ? '' : g.name, firma: g.kontakt ? g.firma : '', tel: g.telefon, mail: g.email, adresse: g.adresse || '', farbe: g.farbe, leute: g.crm && kontaktById(g.crm) ? projKontakt(p, kontaktById(g.crm)).leute : [],
       gruppe: (g.firma && g.firma === s.firma && !/liefer|transport|kran|kontroll|abnahme/i.test(g.name)) ? 'ckw' : leuteGruppe(g.name, artOf(g)), offen,
       aktion: offen ? `<button class="sec sm" title="Firma / Kontakt eintragen" onclick="gewerkDialog('${p.id}','${g.id}')">＋ Kontakt</button>`
-        : effektiveVorlage(g) ? `<button class="sec sm" title="Mail an ${esc(g.name)}" onclick="gewerkMail('${p.id}','${g.id}')">✉</button>` : '' });
+        : projWahlKnopf(p, kontaktById(g.crm), g.id) + (effektiveVorlage(g) ? `<button class="sec sm" title="Mail an ${esc(g.name)}" onclick="gewerkMail('${p.id}','${g.id}')">✉</button>` : '') });
   });
-  p.personen.map(kontaktById).filter(c => c && !gezeigt.has(c.id)).forEach(c => leute.push({ name: kontaktName(c), rolle: c.gewerk || (c.art === 'kunde' ? 'Kunde' : ARTEN[c.art]),
-    firma: c.name ? kontaktFirma(c) : '', tel: kontaktTel(c), mail: kontaktMail(c), adresse: c.adresse || '', farbe: avatarFarbe(c), gruppe: c.art === 'kunde' ? 'weitere' : leuteGruppe(c.gewerk || '', c.art),
-    aktion: `<button class="ck-btn" title="Kontakt bearbeiten" onclick="kontaktDialog('${c.id}')">✎</button><button class="ck-btn" title="aus dem Projekt entfernen" onclick="personEntfernen('${p.id}','${c.id}')">✕</button>` }));
+  // Personen aus der Firma des Kunden stehen beim Kunden
+  const kunde = kontaktById(p.kundeId), kKey = kunde ? kFirmaKey(kunde) : '';
+  p.personen.map(kontaktById).filter(c => c && !gezeigt.has(c.id) && c.id !== p.kundeId).map(c => [c, projKontakt(p, c)]).forEach(([c, z]) => leute.push({ name: z.name, leute: z.leute, rolle: c.gewerk || (c.art === 'kunde' ? 'Kunde' : ARTEN[c.art]),
+    firma: c.name ? kontaktFirma(c) : '', tel: z.tel, mail: z.mail, adresse: c.adresse || '', farbe: avatarFarbe(c), gruppe: kKey && kFirmaKey(c) === kKey ? 'kunde' : c.art === 'kunde' ? 'weitere' : leuteGruppe(c.gewerk || '', c.art),
+    aktion: projWahlKnopf(p, c) + `<button class="ck-btn" title="Kontakt bearbeiten" onclick="kontaktDialog('${c.id}')">✎</button><button class="ck-btn" title="aus dem Projekt entfernen" onclick="personEntfernen('${p.id}','${c.id}')">✕</button>` }));
   return leute;
 }
 // Kontaktliste des Projekts als PDF (A4): Kunde, dann die Gruppen wie in der Übersicht
@@ -5435,8 +5590,11 @@ function kontaktePdf(pid) {
     [x.rolle, x.firma, x.adresse].filter(Boolean).join('\n'), x.tel || '', x.mail || ''];
   const body = [];
   const titel = (t, n) => body.push([{ content: `${t}  (${n})`, colSpan: 4, styles: { fillColor: [236, 239, 243], textColor: AA_TXT, fontStyle: 'bold', fontSize: 9.5 } }]);
-  if (kunde) { titel('Kunde', 1); body.push(zeile({ name: kontaktName(kunde), rolle: 'Kunde', firma: kunde.name ? kontaktFirma(kunde) : '', adresse: kunde.adresse, tel: kontaktTel(kunde), mail: kontaktMail(kunde) })); }
-  LEUTE_GRUPPEN.forEach(([k, t]) => { const L = leuteZusammen(leute.filter(x => x.gruppe === k)); if (L.length) { titel(t, L.length); L.forEach(x => body.push(zeile(x))); } });
+  // Haushalt mit mehreren Beteiligten: eine Zeile pro Person
+  const zeilen = x => (x.leute || []).length ? x.leute.map((l, i) => zeile({ name: l.name || '–', rolle: [x.rolle, i ? '' : 'Ansprechperson'].filter(Boolean).join(' · '), firma: x.name, adresse: i ? '' : x.adresse, tel: l.telefon, mail: l.email })) : [zeile(x)];
+  if (kunde) { const z = projKontakt(p, kunde), R = [{ name: z.name, leute: z.leute, rolle: 'Kunde', firma: kunde.name ? kontaktFirma(kunde) : '', adresse: kunde.adresse, tel: z.tel, mail: z.mail }, ...leute.filter(x => x.gruppe === 'kunde')].flatMap(zeilen);
+    titel('Kunde', R.length); body.push(...R); }
+  LEUTE_GRUPPEN.forEach(([k, t]) => { const L = leuteZusammen(leute.filter(x => x.gruppe === k)); if (L.length) { const R = L.flatMap(zeilen); titel(t, R.length); body.push(...R); } });
   doc.autoTable({ startY: y, margin: { left: M, right: M, bottom: 16 }, theme: 'grid',
     styles: { fontSize: 9, cellPadding: 1.8, lineColor: [215, 215, 215], lineWidth: 0.2, textColor: 30, valign: 'top' },
     headStyles: { fillColor: AA_DUNKEL, textColor: 255, fontStyle: 'bold' },
@@ -5465,7 +5623,8 @@ function personKarte(x) {
   return `<div class="person">
     <span class="avatar" style="background:${x.farbe}">${initialen(x.name)}</span>
     <div class="p-info"><b>${esc(x.name)}</b><div class="muted">${esc([x.rolle, x.firma].filter(Boolean).join(' · '))}</div>
-      ${tel || mail ? `<div class="p-kontakt">${tel}${mail}</div>` : `<div class="muted klein">${x.offen ? 'Firma / Kontakt noch offen' : 'keine Kontaktdaten'}</div>`}</div>
+      ${(x.leute || []).length ? x.leute.map((l, i) => `<div class="p-leut"><span>${esc(l.name || '–')}${i ? '' : ' <span class="tag-ok">Ansprechperson</span>'}</span><span class="p-kontakt">${l.telefon ? `<a href="tel:${esc(l.telefon.replace(/\s/g, ''))}">☎ ${esc(l.telefon)}</a>` : ''}${l.email ? `<a href="mailto:${esc(l.email)}">✉ ${esc(l.email)}</a>` : ''}</span></div>`).join('')
+      : tel || mail ? `<div class="p-kontakt">${tel}${mail}</div>` : `<div class="muted klein">${x.offen ? 'Firma / Kontakt noch offen' : 'keine Kontaktdaten'}</div>`}</div>
     <div class="p-aktion">${x.aktion || ''}</div></div>`;
 }
 // Termine dieses Projekts in der laufenden Woche (Mo–So), mit «Ich bin vor Ort»
@@ -5489,7 +5648,7 @@ function viewUebersicht(p) {
   const offen = f.offen.slice(0, 8).map(o => ofZeile(p, o, f.kritisch)).join('')
     + (f.offen.length > 8 ? `<div class="muted" style="padding:4px 0 0 28px;cursor:pointer" onclick="ui.tab='checkliste';ui.nurOffen=true;render()">… und ${f.offen.length - 8} weitere</div>` : '');
   const wann = !sp ? 'Baustart noch nicht geplant' : f.tage < 0 ? `Bau läuft seit ${fmt(sp.start)}` : f.tage === 0 ? 'Baustart ist heute' : `Baustart ${fmtLong(sp.start)} · ${relTage(sp.start)}`;
-  const kunde = kontaktById(p.kundeId), leute = leuteImProjekt(p);
+  const kunde = kontaktById(p.kundeId), leute = leuteImProjekt(p), kz = kunde && projKontakt(p, kunde), kLeute = leute.filter(x => x.gruppe === 'kunde');
   const mitChk = modulAn(p, 'checkliste');
   return `
   <div class="ueb-grid${mitChk ? '' : ' ueb-eins'}">
@@ -5512,12 +5671,12 @@ function viewUebersicht(p) {
   </div>
   <div class="ueb-grid ueb-eins">
     <div class="card">
-      <div class="ck-head"><h3 style="margin:0">Leute im Projekt <span class="muted" style="font-weight:400">${LEUTE_GRUPPEN.reduce((n, [k]) => n + leuteZusammen(leute.filter(x => x.gruppe === k)).length, 0) + (kunde ? 1 : 0)}</span></h3>
+      <div class="ck-head"><h3 style="margin:0">Leute im Projekt <span class="muted" style="font-weight:400">${LEUTE_GRUPPEN.reduce((n, [k]) => n + leuteZusammen(leute.filter(x => x.gruppe === k)).length, 0) + (kunde ? 1 : 0) + kLeute.length}</span></h3>
         <button class="sec sm" onclick="kontaktePdf('${p.id}')" title="Kunde und alle Beteiligten mit Telefon und E-Mail">📄 PDF</button></div>
       <div class="ueb-kunde">${kunde
-        ? personKarte({ name: kontaktName(kunde), rolle: 'Kunde', firma: kunde.name ? kunde.firma : '', tel: kontaktTel(kunde), mail: kontaktMail(kunde), farbe: avatarFarbe(kunde),
-            aktion: `<button class="ck-btn" title="Kunde bearbeiten" onclick="kontaktDialog('${kunde.id}')">✎</button><button class="ck-btn" title="anderen Kunden wählen" onclick="findP('${p.id}').kundeId='';save();render()">✕</button>` })
-          + kundeFehltHtml(kunde)
+        ? personKarte({ name: kz.name, leute: kz.leute, rolle: 'Kunde', firma: kunde.name ? kunde.firma : '', tel: kz.tel, mail: kz.mail, farbe: avatarFarbe(kunde),
+            aktion: projWahlKnopf(p, kunde, 'kunde') + `<button class="ck-btn" title="Kunde bearbeiten" onclick="kontaktDialog('${kunde.id}')">✎</button><button class="ck-btn" title="anderen Kunden wählen" onclick="findP('${p.id}').kundeId='';save();render()">✕</button>` })
+          + kLeute.map(personKarte).join('') + kundeFehltHtml(kunde)
         : `<label>Kunde</label>${kontaktPicker('kundeSetzen', { filter: 'kunde', platzhalter: 'Kunde aus Kontakten wählen oder neu anlegen …' })}`}</div>
       ${LEUTE_GRUPPEN.map(([k, titel]) => { const L = leuteZusammen(leute.filter(x => x.gruppe === k)); return L.length ? `<div class="leute-gr">
         <div class="leute-titel">${titel} <span>${L.length}</span></div>
@@ -5840,7 +5999,9 @@ function kopiereAlt(text, ok) {
 const kommaZeilen = s => (s || '').split(',').map(x => x.trim()).filter(Boolean);
 function kundeText(p) {
   const k = kontaktById(p.kundeId);
-  return k ? [k.name, k.firma, ...kommaZeilen(k.adresse), kontaktMail(k), kontaktTel(k)].filter(Boolean).join('\n') : '';
+  if (!k) return '';
+  const z = projKontakt(p, k);
+  return [istHaushalt(k) ? z.name : k.name, k.firma, ...kommaZeilen(k.adresse), z.mail, z.tel].filter(Boolean).join('\n');
 }
 const objektText = p => (p.ort ? kommaZeilen(p.ort) : [p.name]).join('\n');
 // Elektriker mit Termin im Terminplan, sonst einer mit eingetragenem Kontakt (nie der Projektleiter als Platzhalter)
@@ -6569,7 +6730,7 @@ const BLITZ_AUFGABEN = [['beratung', 'Beratung für die Planung'], ['besichtigun
 const BLITZ_UNTERLAGEN = [['grundriss', 'Grundrisspläne'], ['blitz', 'Pläne der Blitzschutzanlage'], ['pv', 'Pläne der Photovoltaikanlage'], ['feuerwehr', 'Feuerwehrplan der Photovoltaikanlage'], ['mpp', 'MPP und SINA des Gebäude']];
 function blitzDefaults(p) {
   return {
-    kunde: (p.ibn?.kunde || (k => k ? [k.name, k.firma, k.adresse].filter(Boolean).join('\n') : '')(kontaktById(p.kundeId))).split('\n').map(s => s.trim()).filter(Boolean).join(', '),
+    kunde: (p.ibn?.kunde || (k => k ? [istHaushalt(k) ? pKunde(p) : k.name, k.firma, k.adresse].filter(Boolean).join('\n') : '')(kontaktById(p.kundeId))).split('\n').map(s => s.trim()).filter(Boolean).join(', '),
     projekt: [p.name, p.ort].filter(Boolean).join(', '),
     pl: [plVon(p).name, plVon(p).telefon, plVon(p).email].filter(Boolean).join(', '),
     klasse: '', ohm: '',
@@ -7721,7 +7882,13 @@ function gewerkSpeichern() {
   // Kontaktdaten zentral im CRM halten: verknüpften Kontakt aktualisieren oder neu anlegen
   let crm = ui.gwDlg.crm && kontaktById(ui.gwDlg.crm) ? ui.gwDlg.crm : '';
   const kd = { art, name: daten.kontakt, firma: daten.firma, telefon: daten.telefon, email: daten.email, adresse: daten.adresse };
-  if (crm) { const c = kontaktById(crm); Object.assign(c, kd, { gewerk: c.gewerk || name }); }
+  if (crm) {
+    const c = kontaktById(crm), x = istHaushalt(c) && (c.leute || []).find(y => y.id === projPersonen(p, c)[0].id);
+    if (x) { Object.assign(x, { name: kd.name, telefon: kd.telefon, email: kd.email }); Object.assign(c, { art, firma: kd.firma, adresse: kd.adresse }); }
+    else Object.assign(c, kd);
+    c.gewerk = c.gewerk || name;
+    kontaktOrdnen(c, S().kontakte);
+  }
   else if ($('g-crm-neu')?.checked && (kd.name || kd.firma || kd.email || kd.telefon)) {
     crm = uid(); S().kontakte.push({ id: crm, gewerk: name, notiz: '', ...kd }); meldung += ' · im CRM gespeichert';
   }
@@ -7757,7 +7924,8 @@ function viewInfo(p) {
       <div><label>Auftragsort (Adresse der Baustelle)</label><input id="i-ort" value="${esc(p.ort)}" placeholder="Strasse, PLZ Ort"></div>
       <div><label>Kunde</label>${kunde
         ? `<div class="info-kunde"><span class="avatar" style="background:${avatarFarbe(kunde)}">${initialen(kontaktName(kunde))}</span>
-            <div style="flex:1;min-width:0"><b>${esc(kontaktName(kunde))}</b><div class="muted klein">${esc([kunde.name ? kontaktFirma(kunde) : '', kunde.adresse].filter(Boolean).join(' · '))}</div></div>
+            <div style="flex:1;min-width:0"><b>${esc(pKunde(p))}</b><div class="muted klein">${esc([kunde.name ? kontaktFirma(kunde) : '', istHaushalt(kunde) ? projPersonen(p, kunde).map(x => x.name).filter(Boolean).join(', ') : '', kunde.adresse].filter(Boolean).join(' · '))}</div></div>
+            ${projWahlKnopf(p, kunde, 'kunde')}
             <button class="ck-btn" title="Kunde bearbeiten" onclick="kontaktDialog('${kunde.id}')">✎</button>
             <button class="ck-btn" title="anderen Kunden wählen" onclick="findP('${p.id}').kundeId='';save();render()">✕</button></div>${kundeFehltHtml(kunde)}`
         : kontaktPicker('kundeSetzen', { filter: 'kunde', platzhalter: 'Kunde aus Kontakten wählen oder neu anlegen …' })}</div>
@@ -7859,7 +8027,44 @@ function viewWoche() {
 
 // ---------- Kontakte (CRM) ----------
 const KONTAKT_ARTEN = [['kunde', 'Kunden'], ['intern', 'CKW (intern)'], ['sub', 'Subunternehmer'], ['extern', 'Extern']];
-const kontaktName = c => c.name || c.firma || '–';
+// Firma: jede Person ist ein eigener Kontakt, zusammengehalten über Kategorie + Firmenname. Haushalt: ein Kontakt, c.name ist die Ansprechperson, c.leute sind die weiteren Personen
+const hatFirma = c => c.art === 'intern' || !!String(c.firma || '').trim();
+const istHaushalt = c => !hatFirma(c) && (kontaktLeute(c).length > 0 || !!c.haushalt);
+// Nachname: letztes Wort bei «Niklas Kümmerli» oder «Herr Walter»; ein einzelner Vorname zählt nicht
+function nachnameVon(s) {
+  const titel = /^(herr|frau)\s+/i, w = String(s || '').trim(), r = w.replace(titel, '').split(/\s+/).filter(Boolean);
+  return r.length > 1 || titel.test(w) ? r[r.length - 1] || '' : '';
+}
+function haushaltName(c) {
+  if (c.haushalt) return c.haushalt;
+  const namen = [c.name, ...(c.leute || []).map(x => x.name)].filter(Boolean), nn = [...new Set(namen.map(nachnameVon).filter(Boolean))];
+  return nn.length ? 'Familie ' + nn.slice(0, 2).join(' / ') : namen.join(' & ');
+}
+const kontaktName = c => (istHaushalt(c) && haushaltName(c)) || c.name || c.firma || '–';
+const kFirmaKey = c => c.art !== 'intern' && hatFirma(c) ? c.art + '|' + c.firma.trim().toLowerCase() : '';
+// alle Personen der gleichen Firma, Ansprechperson zuerst
+const firmaLeute = c => { const k = kFirmaKey(c); return k ? S().kontakte.filter(x => kFirmaKey(x) === k).sort((a, b) => !!b.haupt - !!a.haupt || !!b.name - !!a.name || nachName(a, b)) : [c]; };
+// Liste: eine Zeile pro Firma, Haushalt oder Einzelperson
+function kGruppen(K) {
+  const da = new Set(), out = [];
+  K.forEach(c => { const k = kFirmaKey(c); if (!k) return out.push({ c, L: [c], firma: false, name: kontaktName(c) }); if (da.has(k)) return; da.add(k);
+    const L = firmaLeute(c); out.push({ c: L[0], L, firma: true, name: L[0].firma.trim() }); });
+  return out.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}
+// Personen eines Haushalts, Ansprechperson zuerst
+const kPersonen = c => [{ id: c.pid || 'h', name: c.name || '', telefon: c.telefon || '', email: c.email || '', nummern: kontaktNummern(c), haupt: true },
+  ...kontaktLeute(c).map(x => ({ ...x, haupt: false, nummern: [{ t: x.telArt || '', nr: x.telefon || '' }, ...(x.nummern || [])].filter(n => n.nr) }))];
+// davon im Projekt beteiligt (ohne eigene Auswahl alle); die erste ist dort die Ansprechperson
+function projPersonen(p, c) {
+  const L = kPersonen(c), w = p && p.leuteWahl && p.leuteWahl[c.id], s = w ? w.map(id => L.find(x => x.id === id)).filter(Boolean) : [];
+  return s.length ? s : L;
+}
+// Kontakt, wie er im Projekt erscheint: Name (Familie oder einzelne Person), Ansprechperson, deren Nummer und Mail
+function projKontakt(p, c) {
+  if (!istHaushalt(c)) return { name: kontaktName(c), person: c.name, tel: kontaktTel(c), mail: kontaktMail(c), leute: [] };
+  const L = projPersonen(p, c), einzeln = L.length === 1 && kPersonen(c).length > 1;
+  return { name: (einzeln && L[0].name) || kontaktName(c), person: L[0].name || kontaktName(c), tel: L.find(x => x.telefon)?.telefon || '', mail: L.find(x => x.email)?.email || '', leute: L.length > 1 ? L : [] };
+}
 const kontaktFirma = c => c.art === 'intern' ? S().firma : (c.firma || '');
 const nachName = (a, b) => kontaktName(a).localeCompare(kontaktName(b), 'de');
 const kontaktProjekte = cid => state.projects.filter(p => p.kundeId === cid || p.personen.includes(cid) || p.gewerke.some(g => g.crm === cid));
@@ -7870,7 +8075,7 @@ const kontaktLeute = c => (c.leute || []).filter(x => x.name || x.telefon || x.e
 // Hauptnummer / -mail: die des Kontakts, sonst die erste einer Person
 const kontaktTel = c => c ? (kontaktNummern(c)[0]?.nr || kontaktLeute(c).find(x => x.telefon)?.telefon || '') : '';
 const kontaktMail = c => c ? (c.email || kontaktLeute(c).find(x => x.email)?.email || '') : '';
-const kontaktText = c => [c.name, c.firma, c.gewerk, c.email, c.adresse, c.notiz, ...kontaktNummern(c).map(x => x.nr),
+const kontaktText = c => [c.name, istHaushalt(c) ? kontaktName(c) : '', c.firma, c.gewerk, c.email, c.adresse, c.notiz, ...kontaktNummern(c).map(x => x.nr),
   ...kontaktLeute(c).flatMap(x => [x.name, x.telefon, x.email])].join(' ').toLowerCase();
 // Kunde mit fehlenden Angaben: roter Hinweis mit Link zum Ergänzen
 const kundeFehltHtml = k => { const f = kundeFehlt(k); return f.length ? `<div class="kunde-fehlt">⚠ Beim Kunden fehlt: ${f.join(', ')} · <a href="#" onclick="event.preventDefault();kontaktDialog('${k.id}')">ergänzen</a></div>` : ''; };
@@ -7881,13 +8086,15 @@ function markiere(s, woerter) {
   return h;
 }
 function viewKontakte() {
-  const K = S().kontakte, q = (ui.kq || '').trim().toLowerCase(), woerter = q.split(/\s+/).filter(Boolean);
-  const liste = K.filter(c => (!ui.kart || c.art === ui.kart) && woerter.every(w => kontaktText(c).includes(w)));
+  const q = (ui.kq || '').trim().toLowerCase(), woerter = q.split(/\s+/).filter(Boolean);
+  // eine Zeile pro Firma, Haushalt oder Einzelperson; die Suche findet auch die Personen dahinter
+  const alle = kGruppen(S().kontakte);
+  const liste = alle.filter(g => { const t = g.L.map(kontaktText).join(' '); return (!ui.kart || g.c.art === ui.kart) && woerter.every(w => t.includes(w)); });
   const telLink = t => t ? `<a href="tel:${esc(t.replace(/\s/g, ''))}" onclick="event.stopPropagation()">${markiere(t, woerter)}</a>` : '';
   const mailLink = m => m ? `<a href="mailto:${esc(m)}" onclick="event.stopPropagation()">${markiere(m, woerter)}</a>` : '';
   return `
   <div class="page-head">
-    <div><h1>Kontakte</h1><div class="muted" style="margin-top:4px">${K.length} Kontakte · Kunden, Firmen und Personen für alle Projekte</div></div>
+    <div><h1>Kontakte</h1><div class="muted" style="margin-top:4px">${alle.length} Kontakte · Kunden, Firmen und Personen für alle Projekte</div></div>
     <div class="row">
       <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="k-suche" placeholder="Name, Firma, Gewerk, Telefon …" value="${esc(ui.kq || '')}" oninput="ui.kq=this.value;render()">${SUCH_X}</div>
@@ -7895,62 +8102,129 @@ function viewKontakte() {
     </div>
   </div>
   <div class="tabs" style="margin-bottom:16px"><i class="gleiter" aria-hidden="true"></i>
-    ${[['', 'Alle'], ...KONTAKT_ARTEN].map(([k, l]) => `<button class="${(ui.kart || '') === k ? 'active' : ''}" onclick="nav('kontakte${k ? '/' + k : ''}')">${l} <span class="muted">${k ? K.filter(c => c.art === k).length : K.length}</span></button>`).join('')}
+    ${[['', 'Alle'], ...KONTAKT_ARTEN].map(([k, l]) => `<button class="${(ui.kart || '') === k ? 'active' : ''}" onclick="nav('kontakte${k ? '/' + k : ''}')">${l} <span class="muted">${k ? alle.filter(g => g.c.art === k).length : alle.length}</span></button>`).join('')}
   </div>
-  ${!K.length ? '<div class="card empty">Noch keine Kontakte. Lege mit <b>＋ Kontakt</b> deinen ersten Kunden oder Partner an.</div>' : ''}
-  ${K.length && !liste.length ? '<div class="card empty">Kein Kontakt gefunden.</div>' : ''}
+  ${!alle.length ? '<div class="card empty">Noch keine Kontakte. Lege mit <b>＋ Kontakt</b> deinen ersten Kunden oder Partner an.</div>' : ''}
+  ${alle.length && !liste.length ? '<div class="card empty">Kein Kontakt gefunden.</div>' : ''}
   ${KONTAKT_ARTEN.map(([art, titel]) => {
-    const l = liste.filter(c => c.art === art).sort(nachName);
+    const l = liste.filter(g => g.c.art === art), kunde = art === 'kunde', intern = art === 'intern';
     if (!l.length) return '';
-    // Klick öffnet die Ansicht (mit Bemerkungen); auf dem Handy nur Name und Telefon (Klasse k-m), der Rest in der Ansicht
+    // Klick öffnet die Firma (alle Personen) bzw. den Kontakt; auf dem Handy nur Name und Telefon (Klasse k-m), der Rest in der Ansicht
     return `<div class="card"><h3>${titel} <span class="muted" style="font-weight:400">· ${l.length}</span></h3><div class="table-wrap"><table class="k-tab">
-      <tr><th class="k-m">Name</th><th>Firma</th><th>${art === 'kunde' ? 'Info' : 'Gewerk / Rolle'}</th><th class="k-m">Telefon</th><th>E-Mail</th><th>Ort / Adresse</th></tr>
-      ${l.map(c => {
-        return `<tr class="click" onclick="kontaktAnsicht('${c.id}')">
-          <td class="k-m"><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="avatar klein" style="background:${avatarFarbe(c)}">${initialen(kontaktName(c))}</span>
-            <div style="min-width:0"><b>${markiere(kontaktName(c), woerter)}</b>${c.notiz ? ' <span class="k-hat-notiz" title="hat Bemerkungen">📝</span>' : ''}
-              ${c.name && kontaktFirma(c) ? `<div class="muted klein k-nur-handy">${markiere(kontaktFirma(c), woerter)}</div>` : ''}
-              ${kontaktLeute(c).length ? `<div class="muted klein">👥 ${markiere(kontaktLeute(c).map(x => x.name || '–').join(', '), woerter)}</div>` : ''}</div></div></td>
-          <td>${markiere(kontaktFirma(c), woerter)}</td><td class="muted">${markiere(c.gewerk || '', woerter)}</td>
-          <td class="k-m" style="white-space:nowrap">${(() => { const t = kontaktTel(c), n = kontaktNummern(c).length + kontaktLeute(c).filter(x => x.telefon).length;
-            return (t || art !== 'kunde' ? telLink(t) : FEHLT) + (n > 1 ? ` <span class="k-mehr-nr" title="${n} Nummern – Kontakt öffnen">+${n - 1}</span>` : ''); })()}</td>
-          <td>${kontaktMail(c) || art !== 'kunde' ? mailLink(kontaktMail(c)) : FEHLT}</td>
-          <td class="muted">${c.adresse || art !== 'kunde' ? markiere(c.adresse, woerter) : FEHLT}</td></tr>`;
+      <tr><th class="k-m">${intern ? 'Name' : 'Firma / Name'}</th><th>${intern ? 'Firma' : 'Personen'}</th><th>${kunde ? 'Info' : 'Gewerk / Rolle'}</th><th class="k-m">Telefon</th><th>E-Mail</th><th>Ort / Adresse</th></tr>
+      ${l.map(g => {
+        const c = g.c, leute = (g.firma ? g.L.map(x => x.name) : istHaushalt(c) ? kPersonen(c).map(x => x.name) : []).filter(Boolean);
+        const erste = f => g.L.map(f).find(Boolean) || '', tel = erste(kontaktTel), mail = erste(kontaktMail), adr = erste(x => x.adresse);
+        const nNr = g.L.reduce((n, x) => n + kontaktNummern(x).length + kontaktLeute(x).filter(y => y.telefon).length, 0);
+        const personen = leute.length > 1 ? `${markiere(leute[0], woerter)} <span class="k-mehr-nr" title="${esc(leute.slice(1).join(', '))}">+${leute.length - 1}</span>` : markiere(leute[0] || '', woerter);
+        // Suchtreffer auf eine weitere Person: diese auch zeigen
+        const treffer = woerter.length ? leute.slice(1).filter(n => woerter.some(w => n.toLowerCase().includes(w))) : [];
+        const zweite = personen + (treffer.length ? `<div class="klein">${markiere(treffer.join(', '), woerter)}</div>` : '');
+        return `<tr class="click" onclick="${g.firma ? 'firmaAnsicht' : 'kontaktAnsicht'}('${c.id}')">
+          <td class="k-m"><div class="row" style="gap:10px;flex-wrap:nowrap"><span class="avatar klein" style="background:${avatarFarbe(c)}">${initialen(g.name)}</span>
+            <div style="min-width:0"><b>${markiere(g.name, woerter)}</b>${g.L.some(x => x.notiz) ? ' <span class="k-hat-notiz" title="hat Bemerkungen">📝</span>' : ''}
+              ${zweite ? `<div class="muted klein k-nur-handy">${zweite}</div>` : ''}</div></div></td>
+          <td>${intern ? markiere(kontaktFirma(c), woerter) : zweite}</td><td class="muted">${markiere([...new Set(g.L.map(x => x.gewerk).filter(Boolean))].join(', '), woerter)}</td>
+          <td class="k-m" style="white-space:nowrap">${(tel || !kunde ? telLink(tel) : FEHLT) + (nNr > 1 ? ` <span class="k-mehr-nr" title="${nNr} Nummern – Kontakt öffnen">+${nNr - 1}</span>` : '')}</td>
+          <td>${mail || !kunde ? mailLink(mail) : FEHLT}</td>
+          <td class="muted">${adr || !kunde ? markiere(adr, woerter) : FEHLT}</td></tr>`;
       }).join('')}
     </table></div></div>`;
   }).join('')}`;
 }
 const initialen = s => String(s || '?').split(/[\s\-]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
 const avatarFarbe = c => ({ kunde: '#8e44ad', intern: '#00558c', sub: '#e67e22', extern: '#16a085' })[c.art] || '#7f8c8d';
+const kTelA = (nr, art) => `<a href="tel:${esc(String(nr).replace(/\s/g, ''))}">${esc(nr)}</a>${art ? ` <span class="muted klein">${esc(art)}</span>` : ''}`;
+const kMailA = m => `<a href="mailto:${esc(m)}">${esc(m)}</a>`;
+// Zeile einer Person in der Firmen- / Haushalt-Ansicht: alle Nummern, Mail, Ansprechperson (★) oder Knopf zum Wechseln
+const kPersonZeile = (x, farbe, stern, aktion = '') => `<div class="k-person"><span class="avatar klein" style="background:${farbe}">${initialen(x.name || '?')}</span>
+  <div style="flex:1;min-width:0"><b>${esc(x.name || 'Ohne Namen')}</b>${x.haupt ? ' <span class="tag-ok">Ansprechperson</span>' : ''}${x.info ? `<div class="muted klein">${esc(x.info)}</div>` : ''}
+    <div class="klein k-person-k">${[...x.nummern.map(n => kTelA(n.nr, n.t)), x.email && kMailA(x.email)].filter(Boolean).map(s => `<span>${s}</span>`).join('') || '<span class="muted">keine Nummer</span>'}</div></div>
+  ${x.haupt || !stern ? '' : `<button type="button" class="ck-btn" title="als Ansprechperson festlegen" onclick="${stern}">☆</button>`}${aktion}</div>`;
 
-// Kontakt ansehen: alle Angaben, Bemerkungen (direkt hier schreiben, speichert automatisch), zugehörige Projekte; «Bearbeiten» öffnet das Formular
+// Firma ansehen: alle Personen der Firma; die Ansprechperson steht in der Liste und wird zuerst vorgeschlagen
+function firmaAnsicht(cid) {
+  const c = kontaktById(cid), d = $('dlg');
+  if (!c) return;
+  const L = firmaLeute(c), k = L[0], adr = L.map(x => x.adresse).find(Boolean) || '', tel = L.map(kontaktTel).find(Boolean), mail = L.map(kontaktMail).find(Boolean);
+  d.style.width = 'min(600px, calc(100vw - 24px))';
+  d.innerHTML = `<div class="k-ansicht-kopf">
+      <span class="avatar" style="background:${avatarFarbe(c)};width:52px;height:52px;font-size:18px">${initialen(c.firma)}</span>
+      <div style="flex:1;min-width:0"><h2 style="margin:0">${esc(c.firma)}</h2>
+        <div class="muted">${esc([...new Set(L.map(x => x.gewerk).filter(Boolean)), (KONTAKT_ARTEN.find(a => a[0] === c.art) || [])[1]?.replace('Kunden', 'Kunde')].filter(Boolean).join(' · '))}</div></div>
+      <button class="ck-btn" title="Schliessen" onclick="$('dlg').close()">✕</button></div>
+    ${tel || mail || adr ? `<div class="k-aktionen">${tel ? `<a class="k-akt" href="tel:${esc(tel.replace(/\s/g, ''))}">☎ Anrufen</a>` : ''}${mail ? `<a class="k-akt" href="mailto:${esc(mail)}">✉ E-Mail</a>` : ''}
+      ${adr ? `<a class="k-akt" href="https://maps.google.com/?q=${encodeURIComponent(adr)}" target="_blank" rel="noopener">📍 Karte</a>` : ''}</div>` : ''}
+    ${adr ? `<div class="k-zeilen"><div class="k-zeile"><span class="k-ic">📍</span><div>${esc(adr)}</div></div></div>` : ''}
+    <div class="k-leute"><div class="k-leute-titel">${L.length === 1 ? '1 Person' : L.length + ' Personen'} in dieser Firma</div>
+      ${L.map(x => kPersonZeile({ name: x.name || 'Allgemein (ohne Person)', nummern: kontaktNummern(x), email: x.email, haupt: L.length > 1 && x === k, info: [x.gewerk, x.notiz && '📝 ' + x.notiz].filter(Boolean).join(' · ') },
+        avatarFarbe(x), `firmaHaupt('${x.id}')`, `<button type="button" class="ck-btn" title="Person ansehen und bearbeiten" onclick="kontaktAnsicht('${x.id}')">✎</button>`)).join('')}</div>
+    <div class="row" style="margin-top:18px;justify-content:space-between">
+      <button class="sec" onclick="firmaDialog('${c.id}')">Firma bearbeiten</button>
+      <button onclick="firmaPersonNeu('${c.id}','firmaAnsicht')">＋ Person</button>
+    </div>`;
+  d.onkeydown = null;
+  if (!d.open) d.showModal();
+  d.addEventListener('close', () => { d.style.width = ''; }, { once: true });
+}
+function firmaHaupt(cid) { const c = kontaktById(cid); firmaLeute(c).forEach(x => { if (x === c) x.haupt = true; else delete x.haupt; }); save(); render(); firmaAnsicht(cid); }
+function firmaPersonNeu(cid, danach) {
+  const c = kontaktById(cid), L = firmaLeute(c);
+  ui.pwFirma = cid;
+  kontaktDialog(null, { art: c.art, firma: c.firma, gewerk: c.gewerk, adresse: L.map(x => x.adresse).find(Boolean) || '', danach });
+}
+// Name und Adresse der Firma für alle ihre Personen auf einmal ändern
+function firmaDialog(cid) {
+  const c = kontaktById(cid), d = $('dlg'), L = firmaLeute(c);
+  d.innerHTML = `<h2>Firma bearbeiten</h2>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div><label>Firma</label><input id="kf-name" value="${esc(c.firma)}"></div>
+      <div><label>Ort / Adresse</label><input id="kf-adr" value="${esc(L.map(x => x.adresse).find(Boolean) || '')}" placeholder="Strasse, PLZ Ort"></div></div>
+    <div class="muted klein" style="margin-top:8px">Gilt für ${L.length === 1 ? 'die Person' : `alle ${L.length} Personen`} dieser Firma.</div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="sec" onclick="firmaAnsicht('${cid}')">Abbrechen</button><button onclick="firmaSpeichern('${cid}')">Speichern</button></div>`;
+  d.onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); firmaSpeichern(cid); } };
+  $('kf-name').focus();
+}
+function firmaSpeichern(cid) {
+  const firma = val('kf-name'), adresse = val('kf-adr');
+  if (!firma) { toast('Bitte den Firmennamen eintragen.'); return $('kf-name').focus(); }
+  firmaLeute(kontaktById(cid)).forEach(x => Object.assign(x, { firma, adresse }));
+  save(); render(); firmaAnsicht(cid); toast('Firma gespeichert.');
+}
+// Haushalt: andere Person wird Ansprechperson – ihre Nummer und Mail sind dann die des Kontakts
+function haushaltHaupt(cid, pid) {
+  const c = kontaktById(cid), x = (c.leute || []).find(y => y.id === pid);
+  if (!x) return;
+  const alt = { id: c.pid || 'h', name: c.name || '', telefon: c.telefon || '', telArt: c.telArt || '', nummern: c.nummern || [], email: c.email || '' };
+  c.leute = [alt, ...c.leute.filter(y => y !== x)];
+  Object.assign(c, { pid: x.id, name: x.name || '', telefon: x.telefon || '', telArt: x.telArt || 'Mobile', nummern: x.nummern || [], email: x.email || '' });
+  save(); render(); kontaktAnsicht(cid); toast(`«${c.name}» ist jetzt die Ansprechperson.`);
+}
+
+// Kontakt ansehen: alle Angaben, Bemerkungen (direkt hier schreiben, speichert automatisch); «Bearbeiten» öffnet das Formular
 function kontaktAnsicht(cid) {
   const c = kontaktById(cid), d = $('dlg');
   if (!c) return;
-  const firma = kontaktFirma(c), tel = kontaktTel(c).replace(/\s/g, ''), mail = kontaktMail(c);
+  const firma = kontaktFirma(c), tel = kontaktTel(c).replace(/\s/g, ''), mail = kontaktMail(c), haushalt = istHaushalt(c), inFirma = !!kFirmaKey(c);
   const zeile = (ic, inhalt) => inhalt ? `<div class="k-zeile"><span class="k-ic">${ic}</span><div>${inhalt}</div></div>` : '';
-  const telA = (nr, art) => `<a href="tel:${esc(String(nr).replace(/\s/g, ''))}">${esc(nr)}</a>${art ? ` <span class="muted klein">${esc(art)}</span>` : ''}`;
   d.style.width = 'min(560px, calc(100vw - 24px))';
   d.innerHTML = `<div class="k-ansicht-kopf">
       <span class="avatar" style="background:${avatarFarbe(c)};width:52px;height:52px;font-size:18px">${initialen(kontaktName(c))}</span>
       <div style="flex:1;min-width:0"><h2 style="margin:0">${esc(kontaktName(c))}</h2>
-        <div class="muted">${esc([c.name ? firma : '', c.gewerk, (KONTAKT_ARTEN.find(a => a[0] === c.art) || [])[1]?.replace('Kunden', 'Kunde')].filter(Boolean).join(' · '))}</div></div>
+        <div class="muted">${esc([c.name && !haushalt ? firma : '', c.gewerk, (KONTAKT_ARTEN.find(a => a[0] === c.art) || [])[1]?.replace('Kunden', 'Kunde')].filter(Boolean).join(' · '))}</div></div>
       <button class="ck-btn" title="Schliessen" onclick="$('dlg').close()">✕</button></div>
-    ${tel || mail ? `<div class="k-aktionen">${tel ? `<a class="k-akt" href="tel:${esc(tel)}">☎ Anrufen</a>` : ''}${mail ? `<a class="k-akt" href="mailto:${esc(mail)}">✉ E-Mail</a>` : ''}
+    ${tel || mail || c.adresse ? `<div class="k-aktionen">${tel ? `<a class="k-akt" href="tel:${esc(tel)}">☎ Anrufen</a>` : ''}${mail ? `<a class="k-akt" href="mailto:${esc(mail)}">✉ E-Mail</a>` : ''}
       ${c.adresse ? `<a class="k-akt" href="https://maps.google.com/?q=${encodeURIComponent(c.adresse)}" target="_blank" rel="noopener">📍 Karte</a>` : ''}</div>` : ''}
     <div class="k-zeilen">
-      ${kontaktNummern(c).map(x => zeile('☎', telA(x.nr, x.t))).join('')}
-      ${zeile('✉', c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : '')}
+      ${haushalt ? '' : kontaktNummern(c).map(x => zeile('☎', kTelA(x.nr, x.t))).join('') + zeile('✉', c.email ? kMailA(c.email) : '')}
       ${zeile('📍', esc(c.adresse || ''))}
     </div>
-    ${kontaktLeute(c).length ? `<div class="k-leute"><div class="k-leute-titel">Personen an dieser Adresse</div>
-      ${kontaktLeute(c).map(x => `<div class="k-person"><span class="avatar klein" style="background:${avatarFarbe(c)}">${initialen(x.name)}</span>
-        <div style="min-width:0"><b>${esc(x.name || '–')}</b>
-          <div class="klein">${[x.telefon && telA(x.telefon), x.email && `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`].filter(Boolean).join(' · ') || '<span class="muted">keine Nummer</span>'}</div></div></div>`).join('')}</div>` : ''}
+    ${haushalt ? `<div class="k-leute"><div class="k-leute-titel">Personen im Haushalt</div>
+      ${kPersonen(c).map(x => kPersonZeile(x, avatarFarbe(c), `haushaltHaupt('${c.id}','${x.id}')`)).join('')}</div>` : ''}
     <div style="margin-top:14px"><label>Bemerkungen <span class="muted klein" id="k-notiz-stand"></span></label>
       <textarea id="k-ans-notiz" rows="4" placeholder="z.B. am besten morgens erreichbar, will Offerte per Post, Schlüssel bei …" oninput="kontaktNotiz('${cid}',this.value)">${esc(c.notiz || '')}</textarea></div>
     <div class="row" style="margin-top:18px;justify-content:space-between">
-      <button class="sec" onclick="$('dlg').close()">Schliessen</button>
+      ${inFirma ? `<button class="sec" onclick="firmaAnsicht('${cid}')">‹ Alle Personen der Firma</button>` : `<button class="sec" onclick="$('dlg').close()">Schliessen</button>`}
       <button onclick="kontaktDialog('${cid}',{danach:'kontaktAnsicht'})">✎ Bearbeiten</button>
     </div>`;
   d.onkeydown = null;
@@ -7970,31 +8244,35 @@ function kontaktDialog(cid, opt = {}) {
   const c = cid ? kontaktById(cid) : null, d = $('dlg');
   const art = c ? c.art : (opt.art || 'extern');
   ui.kDlg = { cid, art, danach: opt.danach || '' };
+  const zurueck = opt.danach === 'projWahlNeu' ? 'projWahlZeigen()' : opt.danach === 'firmaAnsicht' ? `firmaAnsicht('${ui.pwFirma || ''}')` : c && opt.danach === 'kontaktAnsicht' ? `kontaktAnsicht('${c.id}')` : `$('dlg').close()`;
   d.style.width = 'min(720px, calc(100vw - 24px))';
-  d.innerHTML = `<h2>${c ? 'Kontakt bearbeiten' : 'Neuer Kontakt'}</h2>
+  d.innerHTML = `<h2>${c ? 'Kontakt bearbeiten' : opt.firma ? `Neue Person bei ${esc(opt.firma)}` : 'Neuer Kontakt'}</h2>
     <div style="margin-bottom:12px"><label>Kategorie</label><div class="seg seg-breit" id="k-art">${KONTAKT_ARTEN.map(([k, l]) =>
       `<button type="button" data-art="${k}" class="${art === k ? 'on' : ''}" onclick="kArt('${k}')">${l.replace('Kunden', 'Kunde')}</button>`).join('')}</div></div>
     <div class="grid">
-      <div><label>Name (Person)</label><input id="k-name" value="${esc(c?.name || opt.name || '')}" placeholder="z.B. Herr Müller"></div>
-      <div><label>Firma</label><input id="k-firma" value="${esc(c?.firma || '')}" placeholder="z.B. Müller AG"></div>
+      <div><label>Name (Ansprechperson)</label><input id="k-name" value="${esc(c?.name || opt.name || '')}" placeholder="z.B. Niklas Kümmerli"></div>
+      <div><label>Firma</label><input id="k-firma" list="k-firmen" value="${esc(c?.firma || opt.firma || '')}" placeholder="z.B. Müller AG" onchange="kFirmaGewaehlt()">
+        <datalist id="k-firmen">${[...new Set(S().kontakte.map(x => x.firma).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de')).map(f => `<option value="${esc(f)}">`).join('')}</datalist></div>
       <div><label id="k-gewerk-l">Gewerk / Rolle</label><input id="k-gewerk" value="${esc(c?.gewerk || opt.gewerk || '')}" placeholder="z.B. Gerüstbauer"></div>
       <div><label>E-Mail</label><input id="k-mail" type="email" value="${esc(c?.email || '')}" placeholder="name@firma.ch"></div>
-      <div><label>Ort / Adresse</label><input id="k-adr" value="${esc(c?.adresse || '')}" placeholder="Strasse, PLZ Ort"></div>
+      <div><label>Ort / Adresse</label><input id="k-adr" value="${esc(c?.adresse || opt.adresse || '')}" placeholder="Strasse, PLZ Ort"></div>
     </div>
     <div class="k-block"><label>Telefon</label>
       <div id="k-nummern">${(c ? [{ t: c.telArt || 'Mobile', nr: c.telefon || '' }, ...(c.nummern || [])] : [{ t: 'Mobile', nr: '' }]).map((x, i) => kNrZeile(x, i === 0)).join('')}</div>
       <button type="button" class="sec sm" onclick="kZeilePlus('k-nummern',kNrZeile({t:'Festnetz',nr:''}))">+ weitere Nummer</button></div>
-    <div class="k-block"><label>Personen an dieser Adresse <span class="muted klein" style="font-weight:400">· z.B. Frau und Herr Walter – Adresse und Hauptnummer gelten für alle</span></label>
+    <div class="k-block"><label><span id="k-leute-l"></span> <span class="muted klein" style="font-weight:400" id="k-leute-h"></span></label>
       <div id="k-leute">${(c?.leute || []).map(kPersZeile).join('')}</div>
-      <button type="button" class="sec sm" onclick="kZeilePlus('k-leute',kPersZeile({}))">+ Person</button></div>
+      <button type="button" class="sec sm" onclick="kZeilePlus('k-leute',kPersZeile({}))">+ Person</button>
+      <div id="k-haushalt-z" style="margin-top:10px"><label>Anzeigen als</label><input id="k-haushalt" value="${esc(c?.haushalt || '')}" oninput="kLeuteModus()"></div></div>
     <div style="margin-top:12px"><label>Bemerkungen</label><textarea id="k-notiz" rows="3">${esc(c?.notiz || '')}</textarea></div>
     <div class="row" style="margin-top:16px;justify-content:space-between">
       <div>${c ? `<button class="danger sm" onclick="kontaktLoeschen('${c.id}')">Löschen</button>` : ''}</div>
-      <div class="row"><button class="sec" onclick="${c && opt.danach === 'kontaktAnsicht' ? `kontaktAnsicht('${c.id}')` : `$('dlg').close()`}">Abbrechen</button><button onclick="kontaktSpeichern()">${c ? 'Speichern' : 'Anlegen'}</button></div>
+      <div class="row"><button class="sec" onclick="${zurueck}">Abbrechen</button><button onclick="kontaktSpeichern()">${c ? 'Speichern' : 'Anlegen'}</button></div>
     </div>`;
   d.onkeydown = e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); kontaktSpeichern(); } };
   if (!d.open) d.showModal();
   d.addEventListener('close', () => { d.style.width = ''; }, { once: true });
+  ['k-name', 'k-firma'].forEach(id => $(id).addEventListener('input', kLeuteModus));
   kArt(art);
   setTimeout(() => $('k-name')?.focus(), 30);
 }
@@ -8002,16 +8280,31 @@ function kontaktDialog(cid, opt = {}) {
 const kNrZeile = (x, erste) => `<div class="k-nr-zeile"><select class="k-nr-art">${K_NR_ARTEN.map(a => `<option ${a === (x.t || 'Mobile') ? 'selected' : ''}>${a}</option>`).join('')}</select>
   <input class="k-nr" ${erste ? 'id="k-tel"' : ''} type="tel" value="${esc(x.nr || '')}" placeholder="+41 …">
   ${erste ? '<span class="k-nr-haupt" title="Wird in Projekten, Dokumenten und Mails verwendet">Haupt</span>' : `<button type="button" class="ck-btn" title="Nummer entfernen" onclick="this.parentElement.remove()">✕</button>`}</div>`;
-const kPersZeile = x => `<div class="k-pers-zeile"><input class="k-p-name" value="${esc(x.name || '')}" placeholder="Name, z.B. Frau Anna Walter">
+const kPersZeile = x => `<div class="k-pers-zeile" data-id="${esc(x.id || '')}"><input class="k-p-name" value="${esc(x.name || '')}" placeholder="Name, z.B. Anna Kümmerli">
   <input class="k-p-tel" type="tel" value="${esc(x.telefon || '')}" placeholder="Telefon"><input class="k-p-mail" type="email" value="${esc(x.email || '')}" placeholder="E-Mail">
-  <button type="button" class="ck-btn" title="Person entfernen" onclick="this.parentElement.remove()">✕</button></div>`;
-function kZeilePlus(box, html) { const b = $(box); b.insertAdjacentHTML('beforeend', html); b.lastElementChild.querySelector('input')?.focus(); }
+  <button type="button" class="ck-btn" title="Person entfernen" onclick="this.parentElement.remove();kLeuteModus();kFehltMarkieren()">✕</button></div>`;
+function kZeilePlus(box, html) { const b = $(box); b.insertAdjacentHTML('beforeend', html); b.lastElementChild.querySelector('input')?.focus(); if (box === 'k-leute') kLeuteModus(); }
 function kArt(art) {
   ui.kDlg.art = art;
   document.querySelectorAll('#k-art button').forEach(b => b.classList.toggle('on', b.dataset.art === art));
   $('k-gewerk-l').textContent = art === 'kunde' ? 'Info (z.B. Bauherr, Verwaltung)' : 'Gewerk / Rolle';
   $('k-firma').placeholder = art === 'intern' ? S().firma : 'z.B. Müller AG';
-  kFehltMarkieren();
+  kLeuteModus(); kFehltMarkieren();
+}
+// weitere Personen: mit Firma = Mitarbeiter (eigene Kontakte), ohne Firma = Haushalt («Familie …»)
+function kLeuteModus() {
+  const firma = ui.kDlg.art === 'intern' ? S().firma : val('k-firma'), zeilen = [...document.querySelectorAll('#k-leute .k-p-name')].map(i => ({ name: i.value.trim() }));
+  const name = haushaltName({ name: val('k-name'), leute: zeilen.filter(x => x.name) });
+  $('k-leute-l').textContent = firma ? 'Weitere Personen dieser Firma' : 'Weitere Personen im Haushalt';
+  $('k-leute-h').textContent = firma ? `· erscheinen alle unter «${firma}»` : '· der Name oben ist die Ansprechperson, ihre Nummer und E-Mail gelten für den Kontakt';
+  $('k-haushalt-z').style.display = !firma && (zeilen.length || val('k-haushalt')) ? '' : 'none';
+  $('k-haushalt').placeholder = name || 'z.B. Familie Kümmerli';
+}
+// bestehende Firma gewählt: Adresse übernehmen, wenn noch leer
+function kFirmaGewaehlt() {
+  const f = val('k-firma').toLowerCase(), x = f && S().kontakte.find(k => (k.firma || '').trim().toLowerCase() === f && k.adresse);
+  if (x && !val('k-adr')) { $('k-adr').value = x.adresse; kFehltMarkieren(); }
+  kLeuteModus();
 }
 // beim Kunden: leere Pflichtangaben (Adresse, Telefon, E-Mail) rot umranden
 function kFehltMarkieren() {
@@ -8021,23 +8314,88 @@ function kFehltMarkieren() {
   ['k-adr', 'k-tel', 'k-mail'].forEach(id => { const i = $(id); if (!i) return;
     i.classList.toggle('fehlt', kunde && !i.value.trim() && !(id === 'k-tel' && person('.k-p-tel')) && !(id === 'k-mail' && person('.k-p-mail')));
     i.oninput = kFehltMarkieren; });
-  const L = $('k-leute'); if (L) L.oninput = kFehltMarkieren;
+  const L = $('k-leute'); if (L) L.oninput = () => { kFehltMarkieren(); kLeuteModus(); };
 }
 function kontaktSpeichern() {
   const { cid, art, danach } = ui.kDlg;
+  let c = cid && kontaktById(cid);
   // Nummern: die erste ausgefüllte wird Hauptnummer; Personen ohne Angaben fallen weg
   const nr = [...document.querySelectorAll('#k-nummern .k-nr-zeile')].map(z => ({ t: z.querySelector('.k-nr-art').value, nr: z.querySelector('.k-nr').value.trim() })).filter(x => x.nr);
-  const leute = [...document.querySelectorAll('#k-leute .k-pers-zeile')].map(z => ({ name: z.querySelector('.k-p-name').value.trim(), telefon: z.querySelector('.k-p-tel').value.trim(), email: z.querySelector('.k-p-mail').value.trim() }))
+  const leute = [...document.querySelectorAll('#k-leute .k-pers-zeile')].map(z => ({ ...((c && c.leute || []).find(x => x.id && x.id === z.dataset.id) || { id: uid() }),
+    name: z.querySelector('.k-p-name').value.trim(), telefon: z.querySelector('.k-p-tel').value.trim(), email: z.querySelector('.k-p-mail').value.trim() }))
     .filter(x => x.name || x.telefon || x.email);
   const daten = { art, name: val('k-name'), firma: val('k-firma'), gewerk: val('k-gewerk'), telefon: nr[0]?.nr || '', telArt: nr[0]?.t || '', nummern: nr.slice(1), leute,
-    email: val('k-mail'), adresse: val('k-adr'), notiz: $('k-notiz').value.trim() };
+    haushalt: val('k-haushalt'), email: val('k-mail'), adresse: val('k-adr'), notiz: $('k-notiz').value.trim() };
   if (!daten.name && !daten.firma) { toast('Bitte Name oder Firma eintragen.'); return $('k-name').focus(); }
-  let c = cid && kontaktById(cid);
   if (c) Object.assign(c, daten); else { c = { id: uid(), ...daten }; S().kontakte.push(c); }
-  save(); $('dlg').close();
-  if (danach === 'kontaktAnsicht') { render(); kontaktAnsicht(c.id); }
-  else if (danach && window[danach]) window[danach](c.id); else render();
+  kontaktOrdnen(c, S().kontakte);
+  save();
+  // zurück in die Ansicht, aus der das Formular kam (Dialog bleibt offen)
+  if (['kontaktAnsicht', 'firmaAnsicht', 'projWahlNeu'].includes(danach)) { render(); window[danach === 'firmaAnsicht' && !kFirmaKey(c) ? 'kontaktAnsicht' : danach](c.id); }
+  else { $('dlg').close(); if (danach && window[danach]) window[danach](c.id); else render(); }
   toast(cid ? 'Kontakt gespeichert.' : `Kontakt «${kontaktName(c)}» angelegt.`);
+}
+
+// ---------- Wer aus Firma / Haushalt gehört zum Projekt ----------
+// wo = 'kunde' | Gewerk-id | '' (zusätzliche Person). Haushalt: Auswahl in p.leuteWahl[Kontakt-id] = [Ansprechperson, …]; Firma: Ansprechperson = Kunde / Gewerk-Kontakt, die übrigen in p.personen
+function projWahl(pid, cid, wo = '') { ui.pw = { pid, cid, wo }; projWahlZeigen(); }
+const projWahlNoetig = c => c && (istHaushalt(c) || (kFirmaKey(c) && firmaLeute(c).length > 1));
+const projWahlKnopf = (p, c, wo = '') => c && (istHaushalt(c) || kFirmaKey(c)) ? `<button class="ck-btn" title="Wer von ${esc(istHaushalt(c) ? kontaktName(c) : c.firma)} gehört zum Projekt?" onclick="projWahl('${p.id}','${c.id}','${wo}')">👥</button>` : '';
+// Personen der Firma, die über ein anderes Gewerk mit Termin ohnehin im Projekt sind
+const projUeberGewerk = (p, id, ausser) => p.gewerke.filter(g => g.crm === id && g.crm !== ausser && p.termine.some(t => t.gewerkId === g.id));
+function projWahlZeigen() {
+  const { pid, cid, wo } = ui.pw, p = findP(pid), c = kontaktById(cid), d = $('dlg');
+  if (!p || !c) return d.close();
+  const haus = istHaushalt(c), fest = wo ? cid : '';
+  const L = haus ? kPersonen(c) : firmaLeute(c).map(x => ({ id: x.id, name: x.name || 'Allgemein (ohne Person)', telefon: kontaktTel(x), email: kontaktMail(x), info: x.gewerk }));
+  const drin = haus ? projPersonen(p, c).map(x => x.id) : L.filter(x => x.id === fest || x.id === p.kundeId || p.personen.includes(x.id) || projUeberGewerk(p, x.id, fest).length).map(x => x.id);
+  const haupt = haus ? drin[0] : fest;
+  ui.pwVorher = L.map(x => x.id);
+  d.style.width = 'min(560px, calc(100vw - 24px))';
+  d.innerHTML = `<h2 style="margin-bottom:4px">${esc(haus ? kontaktName(c) : c.firma)}</h2>
+    <div class="muted" style="margin-bottom:10px">Wer gehört zum Projekt «${esc(p.name)}»?</div>
+    <div id="pw-liste">${L.map(x => { const ueber = haus ? [] : projUeberGewerk(p, x.id, fest), gesperrt = ueber.length || (!haus && wo !== 'kunde' && x.id === p.kundeId);
+      return `<div class="k-person pw-zeile"><label class="check"><input type="checkbox" class="pw-da" value="${x.id}" ${drin.includes(x.id) ? 'checked' : ''} ${gesperrt ? 'disabled' : ''} onchange="projWahlStand()">
+        <span style="min-width:0"><b>${esc(x.name || 'Ohne Namen')}</b><span class="muted klein pw-info">${esc([x.info, x.telefon, x.email].filter(Boolean).join(' · ') || 'keine Nummer')}</span>
+          ${ueber.length ? `<span class="muted klein pw-info">im Projekt über: ${esc(ueber.map(g => g.name).join(', '))}</span>` : ''}</span></label>
+        ${haupt ? `<label class="check klein pw-haupt"><input type="radio" name="pw-haupt" value="${x.id}" ${x.id === haupt ? 'checked' : ''} onchange="projWahlStand()"> Ansprechperson</label>` : ''}</div>`; }).join('')}</div>
+    <div class="row" style="margin-top:16px;justify-content:space-between">
+      <button class="sec" onclick="${haus ? `kontaktDialog('${cid}',{danach:'projWahlNeu'})` : `firmaPersonNeu('${cid}','projWahlNeu')`}">＋ Person</button>
+      <div class="row"><button class="sec" onclick="$('dlg').close()">Abbrechen</button><button onclick="projWahlSpeichern()">Übernehmen</button></div></div>`;
+  d.onkeydown = null;
+  if (!d.open) d.showModal();
+  d.addEventListener('close', () => { d.style.width = ''; }, { once: true });
+  projWahlStand();
+}
+// die Ansprechperson gehört immer dazu
+function projWahlStand() {
+  const h = document.querySelector('input[name=pw-haupt]:checked');
+  document.querySelectorAll('#pw-liste .pw-da').forEach(b => { if (!h) return;
+    if (b.value === h.value) b.checked = true; });
+}
+// neue Person aus diesem Dialog: gleich angehakt
+function projWahlNeu(id) {
+  const { pid, cid } = ui.pw, p = findP(pid), c = kontaktById(cid);
+  if (istHaushalt(c)) { const w = p.leuteWahl?.[cid]; if (w) kPersonen(c).forEach(x => { if (!w.includes(x.id) && !(ui.pwVorher || []).includes(x.id)) w.push(x.id); }); }
+  else if (id !== cid && !p.personen.includes(id)) p.personen.push(id);
+  save(); render(); projWahlZeigen();
+}
+function projWahlSpeichern() {
+  const { pid, cid, wo } = ui.pw, p = findP(pid), c = kontaktById(cid);
+  const boxen = [...document.querySelectorAll('#pw-liste .pw-da')], an = boxen.filter(b => b.checked).map(b => b.value), haupt = document.querySelector('input[name=pw-haupt]:checked')?.value || '';
+  if (istHaushalt(c)) {
+    const wahl = [haupt, ...an.filter(x => x !== haupt)], alle = kPersonen(c).map(x => x.id);
+    p.leuteWahl = p.leuteWahl || {};
+    // alle dabei und gleiche Ansprechperson wie im Kontakt: nichts Eigenes merken, neue Personen kommen dann automatisch dazu
+    if (wahl.length === alle.length && haupt === alle[0]) delete p.leuteWahl[cid]; else p.leuteWahl[cid] = wahl;
+  } else {
+    const firma = new Set(boxen.map(b => b.value)), fest = new Set(boxen.filter(b => b.disabled).map(b => b.value));
+    if (wo === 'kunde') p.kundeId = haupt;
+    else if (wo) p.gewerke.forEach(g => { if (g.crm === cid) g.crm = haupt; });
+    p.personen = [...p.personen.filter(x => !firma.has(x)), ...an.filter(x => x !== haupt && !fest.has(x)
+      && !(wo && x === cid && !c.name))]; // «Allgemein» der Firma fällt weg, sobald eine Person Ansprechperson ist
+  }
+  save(); $('dlg').close(); render(); toast('Personen im Projekt gespeichert.');
 }
 // beim Löschen bleiben die Daten in den Gewerken erhalten, nur die Verknüpfung fällt weg
 function kontaktLoeschen(cid) {
@@ -8045,7 +8403,7 @@ function kontaktLoeschen(cid) {
   if (!confirm(`Kontakt «${kontaktName(c)}» löschen?${pr.length ? ` Er ist mit ${pr.length} Projekt(en) verknüpft; die Angaben bleiben dort erhalten.` : ''}`)) return;
   const kopie = g => { if (g.crm !== cid) return; Object.assign(g, { kontakt: c.name, telefon: kontaktTel(c), email: kontaktMail(c), ...(g.eigen ? {} : { firma: c.firma, adresse: c.adresse }) }); delete g.crm; };
   S().standardGewerke.forEach(kopie);
-  state.projects.forEach(p => { p.gewerke.forEach(kopie); p.personen = p.personen.filter(x => x !== cid); if (p.kundeId === cid) p.kundeId = ''; });
+  state.projects.forEach(p => { p.gewerke.forEach(kopie); p.personen = p.personen.filter(x => x !== cid); if (p.kundeId === cid) p.kundeId = ''; if (p.leuteWahl) delete p.leuteWahl[cid]; });
   S().kontakte = S().kontakte.filter(x => x.id !== cid);
   save(); $('dlg').close(); render(); toast('Kontakt gelöscht.');
 }
@@ -8108,10 +8466,12 @@ function kpNeu(aktion) {
 function personHinzu(cid) {
   const p = findP(route().id);
   if (!p.personen.includes(cid)) p.personen.push(cid);
-  save(); render(); toast(`«${kontaktName(kontaktById(cid))}» zum Projekt hinzugefügt.`);
+  save(); render(); toast(`«${kontaktName(kontaktById(cid))}» zum Projekt hinzugefügt.`); projWahlFragen(p, cid);
 }
 function personEntfernen(pid, cid) { const p = findP(pid); p.personen = p.personen.filter(x => x !== cid); save(); render(); }
-function kundeSetzen(cid) { const p = findP(route().id); p.kundeId = cid; save(); render(); toast('Kunde gesetzt.'); }
+function kundeSetzen(cid) { const p = findP(route().id); p.kundeId = cid; save(); render(); toast('Kunde gesetzt.'); projWahlFragen(p, cid, 'kunde'); }
+// Firma oder Haushalt mit mehreren Personen: gleich fragen, wer dazugehört (nach dem Schliessen des Kontaktformulars)
+function projWahlFragen(p, cid, wo = '') { if (projWahlNoetig(kontaktById(cid))) setTimeout(() => projWahl(p.id, cid, wo), 40); }
 
 // ---------- Alle Termine (Kalender) ----------
 // Monatsraster mit einem Balken pro Projekt (Start bis Ende), auch oben im Dashboard

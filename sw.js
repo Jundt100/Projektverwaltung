@@ -1,5 +1,10 @@
 // Netz zuerst (damit Änderungen auf GitHub sofort ankommen), bei fehlender Verbindung aus dem Cache
-const CACHE = 'ckw-projekte-v60'; // v60: Kontakte mit mehreren Nummern (Mobile, Festnetz …) und Personen an derselben Adresse
+const CACHE = 'ckw-projekte-v65'; // v65: Vorlage D-Dome Classic mit der richtigen K2-Stückliste
+// v64: Vorlage GreenRoof 2.0 mit der richtigen K2-Stückliste
+// v63: Vorlage Biberschwanz mit der richtigen K2-Stückliste
+// v62: Materiallisten-Vorlagen Ziegeldach, Biberschwanz, GreenRoof Vento 2.0, D-Dome Classic; Modul, WR und Batterie wählbar
+// v61: Kontakte als Firma (alle Personen) und Haushalt (Familie … mit Ansprechperson); im Projekt wählbar, wer dazugehört
+// v60: Kontakte mit mehreren Nummern (Mobile, Festnetz …) und Personen an derselben Adresse
 // v59: WR-Auswahl (Produkte, Stringplan) als Suchfeld – alle Wörter, Reihenfolge egal; Batterien aus der Liste bei den Produkten
 // v58: Materialliste – Standard-Kleinmaterial (Trassen, Deckel, Verbinder, Flex-/Alurohre, Klickbriden) in allen Vorlagen
 // v57: Materialliste – nachträglich hinzugefügte Artikel «+ ergänzt» mit Datum, Filter «Nur ergänzte», Vermerk im PDF / Excel
