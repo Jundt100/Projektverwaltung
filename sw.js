@@ -1,5 +1,6 @@
 // Netz zuerst (damit Änderungen auf GitHub sofort ankommen), bei fehlender Verbindung aus dem Cache
-const CACHE = 'ckw-projekte-v65'; // v65: Vorlage D-Dome Classic mit der richtigen K2-Stückliste
+const CACHE = 'ckw-projekte-v66'; // v66: gelöschte Projekte und Offerten bleiben gelöscht, auch wenn ein anderes Gerät noch eine alte Kopie hat
+// v65: Vorlage D-Dome Classic mit der richtigen K2-Stückliste
 // v64: Vorlage GreenRoof 2.0 mit der richtigen K2-Stückliste
 // v63: Vorlage Biberschwanz mit der richtigen K2-Stückliste
 // v62: Materiallisten-Vorlagen Ziegeldach, Biberschwanz, GreenRoof Vento 2.0, D-Dome Classic; Modul, WR und Batterie wählbar

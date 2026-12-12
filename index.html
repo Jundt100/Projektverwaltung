@@ -3439,7 +3439,7 @@ function ofNeu() {
 function ofLoeschen(id) {
   const o = findO(id);
   if (!confirm(`Aufnahme «${o.name}» löschen?`)) return;
-  state.offerten = offerten().filter(x => x !== o); save(); nav('offerten'); toast('Aufnahme gelöscht.');
+  state.offerten = offerten().filter(x => x !== o); cloudGeloescht(id); nav('offerten'); toast('Aufnahme gelöscht.');
 }
 // Auftrag erhalten: Projekt-Dialog mit Kunde und Adresse vorausfüllen
 function ofZuProjekt(id) {
@@ -7979,7 +7979,7 @@ function loescheProjekt(pid) {
   const p = findP(pid);
   if (!confirm(`Projekt ${p.nummer} – ${p.name} wirklich löschen?`)) return;
   (p.maengel?.punkte || []).forEach(x => bildLoeschen(x.bild));
-  state.projects = state.projects.filter(x => x.id !== pid); save(); nav('projekte');
+  state.projects = state.projects.filter(x => x.id !== pid); cloudGeloescht(pid); nav('projekte'); toast('Projekt gelöscht.');
 }
 
 // ---------- Wochenplan ----------
@@ -8974,7 +8974,11 @@ function importJson(input) {
         const bilder = d.bilder || {};
         delete d.bilder;
         Object.entries(bilder).forEach(([id, data]) => { bildCache[id] = data; idb.set('bild:' + id, data).catch(() => {}); bildHochladen(id, data); });
-        state = migrate(d); save(); nav('projekte'); toast('Backup importiert.');
+        const weg = { ...(S().geloescht || {}) };
+        state = migrate(d);
+        // Projekte aus dem Backup gelten wieder als vorhanden
+        [...state.projects, ...state.offerten].forEach(x => { delete weg[x.id]; }); S().geloescht = weg; wegSpeichern(wegLesen().filter(id => id in weg));
+        save(); nav('projekte'); toast('Backup importiert.');
       }
     } catch (e) { toast('Ungültige Backup-Datei.'); }
     input.value = '';
@@ -10209,18 +10213,35 @@ async function abmelden() {
 }
 function cloudStop() { cloud.unsub.forEach(f => f()); cloud.unsub = []; cloud.user = null; cloud.synced = {}; cloudStatus('aus'); }
 
+// ---------- Gelöschte Projekte und Offerten ----------
+// settings.geloescht = { id: Datum } wandert mit in die Cloud: andere Geräte laden ihre alte Kopie dann nicht wieder hoch.
+// KEY-weg (nur dieses Gerät): Löschungen, die die Cloud noch nicht bestätigt hat, z.B. weil die App gleich geschlossen wurde
+function wegLesen() { try { const L = JSON.parse(localStorage.getItem(KEY + '-weg')); return Array.isArray(L) ? L : []; } catch (e) { return []; } }
+function wegSpeichern(L) { try { localStorage.setItem(KEY + '-weg', JSON.stringify(L)); } catch (e) {} }
+function wegMerken(s, id) { s.geloescht = s.geloescht || {}; if (!s.geloescht[id]) s.geloescht[id] = todayIso(); }
+function cloudGeloescht(id) {
+  wegMerken(S(), id); wegSpeichern([...new Set([...wegLesen(), id])]);
+  save();
+  // nicht erst nach der üblichen Wartezeit: sofort in der Cloud löschen
+  if (cloud.user) { clearTimeout(cloud.timer); cloud.timer = null; cloudSchreiben().catch(e => cloudStatus('fehler', e.message)); }
+}
+
 async function cloudLaden() {
   cloudStatus('laedt');
   const ref = nutzerRef();
   const [es, ps] = await Promise.all([ref.collection('daten').doc('einstellungen').get(), ref.collection('projekte').get()]);
   if (es.exists || !ps.empty) {
     // Offerten liegen in derselben Sammlung (markiert mit _offerte) – so braucht es keine neuen Firestore-Regeln
-    const alle = ps.docs.map(x => JSON.parse(x.data().json));
+    const einst = es.exists ? JSON.parse(es.data().json) : state.settings;
+    wegLesen().forEach(id => wegMerken(einst, id));
+    const weg = einst.geloescht || {};
+    // gelöschte, die ein Gerät mit alter Kopie wieder hochgeladen hat, hier weglassen: cloudSchreiben unten löscht sie dann auch in der Cloud
+    const alle = ps.docs.map(x => JSON.parse(x.data().json)).filter(x => !(x.id in weg));
     const projekte = alle.filter(x => !x._offerte), offs = alle.filter(x => x._offerte);
     // Projekte und Offerten, die nur auf diesem Gerät existieren (z.B. vor der Anmeldung erfasst), bleiben erhalten
-    state.projects.forEach(p => { if (!projekte.some(x => x.id === p.id)) projekte.push(p); });
-    (state.offerten || []).forEach(o => { if (!offs.some(x => x.id === o.id)) offs.push(o); });
-    state = migrate({ settings: es.exists ? JSON.parse(es.data().json) : state.settings, projects: projekte, offerten: offs });
+    state.projects.forEach(p => { if (!(p.id in weg) && !projekte.some(x => x.id === p.id)) projekte.push(p); });
+    (state.offerten || []).forEach(o => { if (!(o.id in weg) && !offs.some(x => x.id === o.id)) offs.push(o); });
+    state = migrate({ settings: einst, projects: projekte, offerten: offs });
     // Stand der Cloud merken, damit nur Abweichungen (lokale Projekte, Umstellungen aus migrate) hochgeladen werden
     cloud.synced = {};
     if (es.exists) cloud.synced[EINST] = es.data().json;
@@ -10236,11 +10257,13 @@ function cloudPlanen() {
   if (!cloud.user) return;
   clearTimeout(cloud.timer);
   cloudStatus('speichert');
-  cloud.timer = setTimeout(() => cloudSchreiben().catch(e => cloudStatus('fehler', e.message)), 800);
+  cloud.timer = setTimeout(() => { cloud.timer = null; cloudSchreiben().catch(e => cloudStatus('fehler', e.message)); }, 800);
 }
 async function cloudSchreiben(alles) {
   if (!cloud.user) return;
   const ref = nutzerRef(), batch = cloud.db.batch(), jetzt = firebase.firestore.FieldValue.serverTimestamp();
+  const da = new Set([...state.projects, ...(state.offerten || [])].map(x => x.id)), offen = wegLesen(), vorher = cloud.synced;
+  Object.keys(cloud.synced).forEach(id => { if (id !== EINST && !da.has(id)) wegMerken(state.settings, id); });
   const neu = { [EINST]: JSON.stringify(state.settings) };
   state.projects.forEach(p => neu[p.id] = JSON.stringify(p));
   (state.offerten || []).forEach(o => neu[o.id] = JSON.stringify(Object.assign(o, { _offerte: true })));
@@ -10255,7 +10278,9 @@ async function cloudSchreiben(alles) {
   if (!n) return cloudStatus('ok');
   cloud.synced = neu; // Firestore puffert die Änderungen auch offline zuverlässig
   cloudStatus(navigator.onLine ? 'speichert' : 'offline');
-  await batch.commit();
+  try { await batch.commit(); }
+  catch (e) { if (cloud.synced === neu) cloud.synced = vorher; throw e; } // beim nächsten Speichern nochmals versuchen
+  if (offen.length) wegSpeichern(wegLesen().filter(id => !offen.includes(id)));
   cloudStatus('ok');
 }
 // Änderungen von anderen Geräten übernehmen
@@ -10263,7 +10288,6 @@ function cloudAbonnieren() {
   const ref = nutzerRef();
   const anwenden = () => { speichereLokal(); if ($('dlg').open) cloud.spaeter = true; else render(); };
   cloud.unsub.push(ref.collection('projekte').onSnapshot(snap => {
-    if (snap.metadata.hasPendingWrites) return;
     let geaendert = false;
     snap.docChanges().forEach(ch => {
       const id = ch.doc.id;
@@ -10271,6 +10295,7 @@ function cloudAbonnieren() {
         if (id in cloud.synced) { delete cloud.synced[id]; state.projects = state.projects.filter(p => p.id !== id); state.offerten = (state.offerten || []).filter(o => o.id !== id); geaendert = true; }
         return;
       }
+      if (ch.doc.metadata.hasPendingWrites) return; // nur dieses Dokument überspringen, Löschungen anderer Geräte im gleichen Schub nicht verpassen
       const json = ch.doc.data().json;
       if (cloud.synced[id] === json) return; // eigene Änderung
       const p = JSON.parse(json), L = p._offerte ? (state.offerten || (state.offerten = [])) : state.projects, i = L.findIndex(x => x.id === id);
@@ -10302,7 +10327,9 @@ function kontoHtml() {
     <div style="flex:1;min-width:0"><b>${esc(cloud.user.email)}</b><div class="muted klein">☁ ${cloudText()}</div></div>
     <button class="sec sm" onclick="abmelden()">Abmelden</button></div>`;
 }
-window.addEventListener('online', () => { if (cloud.user) cloudSchreiben(true).catch(() => {}); });
+window.addEventListener('online', () => { if (cloud.user) cloudSchreiben().catch(() => {}); }); // nur Abweichungen: alles hochladen würde anderswo Gelöschtes zurückbringen
+// App wird geschlossen oder in den Hintergrund gelegt: wartende Änderungen sofort speichern
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && cloud.user && cloud.timer) { clearTimeout(cloud.timer); cloud.timer = null; cloudSchreiben().catch(() => {}); } });
 window.addEventListener('offline', () => { if (cloud.user) cloudStatus('offline'); });
 function cloudText() {
   return { aus: 'nicht angemeldet', laedt: 'lädt …', speichert: 'speichert …', offline: 'offline – wird später synchronisiert',
