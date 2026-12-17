@@ -988,6 +988,13 @@
   .kt-nt .t { grid-column: 1 / -1; display: flex; gap: 6px; align-items: flex-end; }
   .kt-nt input { padding: 5px 8px; }
   .kt-nt label { font-size: 11px; margin-bottom: 2px; }
+  .kt-pcman { display: flex; gap: 6px; }
+  .kt-pcman .kt-pcnr { width: 58px; flex: none; }
+  table.kt-ct.kt-pc { min-width: 640px; }
+  table.kt-pc col.kt-pc-name { width: 36%; }
+  table.kt-ct tbody tr.kt-pc-mein td { background: #eaf4e8; }
+  .kt-pc-calc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .kt-pc-calc b { color: var(--ink); font-weight: 600; }
   .kt-ntsum { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; padding: 8px 4px 0; border-top: 1px solid var(--line); margin-top: 10px; }
   .kt-tour { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .kt-hint { font-size: 13px; line-height: 1.5; color: var(--muted); background: #f7f6f2; border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
@@ -9582,6 +9589,86 @@ function ktNtBlock(p) {
       ${L.length ? '' : '<span class="muted" style="font-size:12px">Kleine Nachträge im gleichen Angebot: einfach VK/EK oben anpassen.</span>'}</div>
     ${L.length ? `<div class="kt-ntsum"><span>Total inkl. ${L.length} Nachtr${L.length === 1 ? 'ag' : 'äge'}</span><span>VK ${ktFmt(ktVK(k))} · EK ${ktFmt(ktEK(k))}</span></div>` : ''}`;
 }
+// ---------- Controlling: Profitcenter ----------
+// k.pc = [{ id, nr, name, vk, ek, fest }] · 10 und 72 sind immer da (id = Nummer), eigene kommen dazu.
+// Mein PC 71 bekommt automatisch den Rest von VK und EK. Der DB der anderen PCs ist ebenfalls Gewinn für PC 71.
+const KT_PC_MEIN = { nr: '71', name: 'CKW PV' };
+const KT_PC_FEST = [{ nr: '10', name: 'CKW AC Elektro' }, { nr: '72', name: 'CKW Service' }];
+function ktPcListe(k) {
+  const L = k.pc || [];
+  return [...KT_PC_FEST.map(f => ({ id: f.nr, vk: 0, ek: 0, ...(L.find(x => x.fest && x.nr === f.nr) || {}), ...f, fest: true })), ...L.filter(x => !x.fest)];
+}
+// w = Erfassung (Woche): w.pcIst = { pcId: aufgelaufene Kosten } für die anderen PCs, PC 71 = Ist der Erfassung minus diese
+function ktPcCalc(k, w) {
+  const vk = ktVK(k), ek = ktEK(k), pIst = w ? ktNum(w.ist) : 0, wi = (w && w.pcIst) || {};
+  const andere = ktPcListe(k).map(x => { const a = ktNum(x.vk), b = ktNum(x.ek), i = ktNum(wi[x.id]); return { ...x, vk: a, ek: b, ist: i, db: a - b, leer: !a && !b && !i }; });
+  const sVk = andere.reduce((s, x) => s + x.vk, 0), sEk = andere.reduce((s, x) => s + x.ek, 0), sIst = andere.reduce((s, x) => s + x.ist, 0);
+  const mein = { ...KT_PC_MEIN, id: 'mein', vk: vk - sVk, ek: ek - sEk, ist: pIst - sIst }; mein.db = mein.vk - mein.ek;
+  return { vk, ek, ist: pIst, andere, mein, sVk, sEk, sIst, zugeteilt: andere.some(x => !x.leer), gewinn: vk - ek };
+}
+function ktPcSet(pid, key, f, v) {
+  const k = findP(pid).ktr; k.pc = k.pc || [];
+  if (f === 'ist') { const w = ktCurWeek(k); (w.pcIst = w.pcIst || {})[key] = ktNum(v); return ktUpdate(); }
+  let x = k.pc.find(y => y.id === key);
+  if (!x) { const fe = KT_PC_FEST.find(y => y.nr === key); if (!fe) return; x = { id: key, nr: key, name: fe.name, fest: true, vk: 0, ek: 0 }; k.pc.push(x); }
+  x[f] = f === 'vk' || f === 'ek' ? ktNum(v) : v; ktUpdate();
+}
+function ktPcNeu(pid) {
+  const k = findP(pid).ktr; (k.pc = k.pc || []).push({ id: uid(), nr: '', name: '', vk: 0, ek: 0 }); save(); render();
+  const L = document.querySelectorAll('.kt-pcnr'); if (L.length) L[L.length - 1].focus();
+}
+function ktPcWeg(pid, key) {
+  const k = findP(pid).ktr, x = (k.pc || []).find(y => y.id === key); if (!x) return;
+  if ((ktNum(x.vk) || ktNum(x.ek)) && !confirm(`Profitcenter «${[x.nr, x.name].filter(Boolean).join(' ') || 'ohne Namen'}» entfernen?`)) return;
+  k.pc = k.pc.filter(y => y !== x); k.weeks.forEach(w => { if (w.pcIst) delete w.pcIst[key]; }); save(); render();
+}
+const ktPcName = x => `<b>${esc(x.nr || '–')}</b> ${esc(x.name || '')}`;
+function ktPcBlock(p, c, w) {
+  const id = p.id, r = ktPcCalc(p.ktr, w), m = r.mein;
+  const dbZelle = x => `<td class="kt-num ${x.db >= 0 ? 'kt-pos' : 'kt-neg'}">${ktFmt(x.db)}</td>`;
+  const istZelle = x => `<td class="kt-num ${x.ek && x.ist > x.ek ? 'kt-neg' : ''}">`;
+  const zeile = x => `<tr><td>${x.fest ? ktPcName(x) : `<div class="kt-pcman"><input class="kt-pcnr" value="${esc(x.nr)}" placeholder="Nr." oninput="ktPcSet('${id}','${x.id}','nr',this.value)"><input value="${esc(x.name)}" placeholder="Profitcenter / Firma" oninput="ktPcSet('${id}','${x.id}','name',this.value)"></div>`}</td>
+      <td><input ${ktIn(x.vk, `ktPcSet('${id}','${x.id}','vk',this.value)`)}></td>
+      <td><input ${ktIn(x.ek, `ktPcSet('${id}','${x.id}','ek',this.value)`)}></td>
+      <td><input ${ktIn(x.ist, `ktPcSet('${id}','${x.id}','ist',this.value)`)}></td>
+      ${!x.vk && !x.ek ? '<td class="kt-num muted">–</td>' : dbZelle(x)}
+      <td>${x.fest ? '' : `<button class="ck-btn" title="Profitcenter entfernen" onclick="ktPcWeg('${id}','${x.id}')">✕</button>`}</td></tr>`;
+  const zuViel = m.vk < 0 || m.ek < 0 || m.ist < 0;
+  const teile = [`PC ${KT_PC_MEIN.nr} eigen <b>${ktFmt(m.db)}</b>`, ...r.andere.filter(x => x.vk || x.ek).map(x => `${x.db < 0 ? '−' : '+'} PC ${esc(x.nr || x.name || '?')} <b>${ktFmt(Math.abs(x.db))}</b>`)];
+  return `<div class="card">
+    <div class="ck-head"><h3 style="margin:0">Profitcenter</h3><span class="muted" style="font-size:12px">Andere PCs eintragen · PC ${KT_PC_MEIN.nr} erhält den Rest</span></div>
+    <div class="table-wrap"><table class="kt-ct kt-pc">
+      <colgroup><col class="kt-pc-name"><col style="width:112px"><col style="width:112px"><col style="width:112px"><col style="width:96px"><col style="width:40px"></colgroup>
+      <thead><tr><th>Profitcenter</th><th class="kt-num">VK CHF</th><th class="kt-num">EK CHF</th><th class="kt-num" title="Aufgelaufene Kosten dieser Erfassung">Ist KW ${ktKw(w.date)}</th><th class="kt-num">DB CHF</th><th></th></tr></thead>
+      <tbody><tr class="kt-pc-mein"><td>${ktPcName(m)}<div class="muted" style="font-size:12px">mein PC · Rest automatisch</div></td>
+        <td class="kt-num">${ktFmt(m.vk)}</td><td class="kt-num">${ktFmt(m.ek)}</td>${istZelle(m)}${ktFmt(m.ist)}</td>${dbZelle(m)}<td></td></tr>
+      ${r.andere.map(zeile).join('')}</tbody>
+      <tr class="kt-plain"><td colspan="6"><button class="sec sm" onclick="ktPcNeu('${id}')">+ eigenes Profitcenter</button></td></tr>
+      <tr class="kt-sum"><td>Total Projekt</td><td class="kt-num">${ktFmt(r.vk)}</td><td class="kt-num">${ktFmt(r.ek)}</td><td class="kt-num">${ktFmt(r.ist)}</td><td class="kt-num">${ktFmt(r.gewinn)}</td><td></td></tr>
+    </table></div>
+    ${zuViel ? `<div class="note" style="margin-top:10px"><span class="kt-neg">⚠</span> Den anderen PCs ist mehr ${m.vk < 0 ? 'VK' : m.ek < 0 ? 'EK' : 'Ist'} zugeteilt als das Projekt hat${m.ist < 0 ? ' (Ist oben im Feld «Aufgelaufene Kosten Ist» prüfen)' : ''}.</div>` : ''}
+    <div class="kt-pc-calc">PC ${KT_PC_MEIN.nr} aufgelaufen: <b>${ktChf(m.ist)}</b> von EK ${ktFmt(m.ek)}${m.ek > 0 ? ` <span>· ${ktPct(m.ist / m.ek * 100, 0)} verbraucht, noch ${ktChf(m.ek - m.ist)} bis EK</span>` : ''}</div>
+    <div class="kt-result"><span>Gewinn für mein PC ${KT_PC_MEIN.nr} (Verkauf)</span><b>${ktChf(r.gewinn)} · ${ktPct(r.vk ? r.gewinn / r.vk * 100 : null)}</b></div>
+    ${r.andere.some(x => x.vk || x.ek) ? `<div class="kt-pc-calc">${teile.join(' ')} <span>= <b>${ktFmt(r.gewinn)}</b></span></div>` : ''}
+    <div class="kt-pc-calc">Prognose für PC ${KT_PC_MEIN.nr}: <b class="${KT_TXT[ktStatus(c).cls]}">${ktChf(c.dbProg)}</b> <span>· Mehr- oder Minderkosten trägt PC ${KT_PC_MEIN.nr}</span></div>
+  </div>`;
+}
+// Controlling-Übersicht: nur PC 71 und der gesamte DB der laufenden Projekte
+function ktPcUebersicht(infos) {
+  if (!infos.length) return '';
+  const s = { vk: 0, ek: 0, ist: 0 }, g = { vk: 0, ek: 0, ist: 0, prog: 0 };
+  infos.forEach(i => { const r = ktPcCalc(i.k, i.w); s.vk += r.mein.vk; s.ek += r.mein.ek; s.ist += r.mein.ist; g.vk += r.vk; g.ek += r.ek; g.ist += r.ist; g.prog += i.c.dbProg; });
+  const db = x => `<td class="${x.vk - x.ek >= 0 ? 'kt-pos' : 'kt-neg'}">${ktFmt(x.vk - x.ek)}</td>`;
+  return `<div class="card">
+    <div class="ck-head"><h3 style="margin:0">Mein PC ${KT_PC_MEIN.nr} · laufende Projekte</h3><span class="muted" style="font-size:12px">${infos.length} Projekte · Ist aus der letzten Erfassung</span></div>
+    <div class="table-wrap"><table class="kt-hist">
+      <thead><tr><th></th><th>VK CHF</th><th>EK CHF</th><th>Ist CHF</th><th>DB CHF</th></tr></thead>
+      <tbody><tr style="font-weight:600"><td>${ktPcName(KT_PC_MEIN)} · eigen</td><td>${ktFmt(s.vk)}</td><td>${ktFmt(s.ek)}</td><td>${ktFmt(s.ist)}</td>${db(s)}</tr>
+        <tr><td>Gesamt alle PCs</td><td>${ktFmt(g.vk)}</td><td>${ktFmt(g.ek)}</td><td>${ktFmt(g.ist)}</td>${db(g)}</tr></tbody>
+    </table></div>
+    <div class="kt-result"><span>Gewinn für mein PC ${KT_PC_MEIN.nr} = Gesamt-DB · Verkauf / Prognose</span><b>${ktChf(g.vk - g.ek)} / ${ktChf(g.prog)}</b></div>
+  </div>`;
+}
 function ktWoche(pid, wid) { findP(pid).ktr.wid = wid; save(); render(); }
 function ktWocheWeg(pid) {
   const k = findP(pid).ktr, w = ktCurWeek(k);
@@ -9786,6 +9873,7 @@ function viewKtProjekt(p) {
       <div class="kt-hint">${ktHint(c)}</div>
     </div>
   </div>
+  ${ktPcBlock(p, c, w)}
   <div class="card">
     <h3>Verlauf · Wo landen die Kosten?</h3>
     <div class="kt-legend"><span><i style="background:${KT_TH.acc}"></i>Aufgelaufene Kosten (Ist)</span><span><i style="background:${KT_TH.st[st.cls]}"></i>- - Prognose bis Abschluss</span>
@@ -9894,7 +9982,8 @@ function viewControlling() {
           `<button class="${F === k ? 'on' : ''}" onclick="ui.ktF='${k}';render()">${l}</button>`).join('')}</div></div>
       ${liste}
     </div>
-  </div>`;
+  </div>
+  ${F === 'run' ? ktPcUebersicht(act) : ''}`;
 }
 
 // ---------- Controlling: Einstellungen und Import ----------
