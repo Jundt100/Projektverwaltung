@@ -990,7 +990,11 @@
   .kt-nt label { font-size: 11px; margin-bottom: 2px; }
   .kt-pcman { display: flex; gap: 6px; }
   .kt-pcman .kt-pcnr { width: 58px; flex: none; }
-  table.kt-ct.kt-pc { min-width: 640px; }
+  table.kt-ct.kt-pc { min-width: 860px; }
+  .kt-gwz { display: flex; gap: 6px; align-items: center; }
+  .kt-gwz > span, .kt-gwz > input { flex: 1; min-width: 0; }
+  select.kt-pcsel { flex: none; width: 76px; padding: 4px 6px; font-size: 12px; color: var(--muted); }
+  select.kt-pcsel.anders { color: var(--ink); font-weight: 600; background: #fff4e0; }
   table.kt-pc col.kt-pc-name { width: 36%; }
   table.kt-ct tbody tr.kt-pc-mein td { background: #eaf4e8; }
   .kt-pc-calc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--muted); }
@@ -2887,38 +2891,111 @@ function dashKalender() {
 function dbDaten() {
   const act = state.projects.filter(ktAktiv).map(ktInfo).filter(x => x.c.vk > 0);
   const zu = state.projects.filter(p => p.abschluss && p.abschluss.vk > 0).map(p => ({ p, a: p.abschluss, db: p.abschluss.vk - p.abschluss.cost }));
+  act.forEach(x => x.pc = dbPcWerte(x.p, x)); zu.forEach(x => x.pc = dbPcWerte(x.p));
   const vk = act.reduce((s, x) => s + x.c.vk, 0), prog = act.reduce((s, x) => s + x.c.dbProg, 0), plan = act.reduce((s, x) => s + x.c.dbPlan, 0);
   const zVk = zu.reduce((s, x) => s + x.a.vk, 0), zDb = zu.reduce((s, x) => s + x.db, 0);
   return { act, zu, vk, prog, plan, zVk, zDb, pProg: vk ? prog / vk * 100 : null, pPlan: vk ? plan / vk * 100 : null, pZu: zVk ? zDb / zVk * 100 : null };
 }
+// VK und Kosten pro Profitcenter: laufend = Prognose der letzten Erfassung, abgeschlossen = effektiv (Aufteilung der anderen PCs aus der letzten Erfassung)
+function dbPcWerte(p, x) {
+  const k = p.ktr, w = k && k.weeks && k.weeks.length ? ktLatest(k) : null, r = k ? ktPcCalc(k, w) : null, a = p.abschluss;
+  const vk = a ? ktNum(a.vk) : r.vk, kosten = a ? ktNum(a.cost) : x ? x.c.eac : r.eac;
+  const pcs = {}, add = (nr, v, ko) => { const s = pcs[nr] || (pcs[nr] = { vk: 0, kosten: 0 }); s.vk += v; s.kosten += ko; };
+  let oVk = 0, oKo = 0;
+  (r ? r.andere : []).forEach(o => { if (o.leer) return; add(o.nr || '?', o.vk, o.kosten); oVk += o.vk; oKo += o.kosten; });
+  add(KT_PC_MEIN.nr, vk - oVk, kosten - oKo);
+  return { vk, kosten, db: vk - kosten, pcs };
+}
+const DB_FILTER = { lauf: 'Laufend', zu: 'Abgeschlossen', alle: 'Alle' };
+const dbFilter = dash => ui.dbF || (dash ? 'alle' : 'lauf');
+function dbAuswahl(F) {
+  const d = dbDaten();
+  const L = [...(F !== 'zu' ? d.act.map(x => ({ p: x.p, lauf: true, x, w: x.pc })) : []), ...(F !== 'lauf' ? d.zu.map(x => ({ p: x.p, lauf: false, x, w: x.pc })) : [])];
+  const neu = () => ({ vk: 0, db: 0, n: 0 }), g = neu(), m = neu(), z = neu();
+  L.forEach(e => {
+    g.vk += e.w.vk; g.db += e.w.db; g.n++;
+    const a = e.w.pcs[KT_PC_MEIN.nr]; m.vk += a.vk; m.db += a.vk - a.kosten; m.n++;
+    const b = e.w.pcs['72']; if (b) { z.vk += b.vk; z.db += b.vk - b.kosten; z.n++; }
+  });
+  return { d, L, g, m, z };
+}
+const dbPctVon = s => s.vk ? s.db / s.vk * 100 : null;
+const dbPcText = w => { const a = w.pcs[KT_PC_MEIN.nr], b = w.pcs['72'], pc = s => s.vk ? ktPct((s.vk - s.kosten) / s.vk * 100) : ktChf(s.vk - s.kosten);
+  return `PC ${KT_PC_MEIN.nr} ${pc(a)}${b ? ` · PC 72 ${pc(b)}` : ''}`; };
 // Balken: DB-Prozent auf einer Skala bis 40 %, Strich = DB aus dem Verkauf
 function dbBalken(pct, plan, cls) {
   const w = v => Math.max(0, Math.min(100, (v || 0) / 40 * 100));
   return `<div class="db-balken"><i class="${cls}" style="width:${w(pct)}%"></i>${plan == null ? '' : `<b style="left:${w(plan)}%" title="DB Verkauf ${ktPct(plan)}"></b>`}</div>`;
 }
 function viewDb(ktx) {
-  const d = dbDaten(), pk = ktClassify(d.prog, d.plan), dash = ktx === 'dashboard';
+  const dash = ktx === 'dashboard', F = dbFilter(dash), A = dbAuswahl(F), d = A.d;
   const zeileLauf = x => `<div class="li db-li" onclick="ktKontrollieren('${x.p.id}')"><span class="kt-dot ${x.st.cls}"></span>
-      <div class="db-name"><b>${esc(x.p.nummer)}</b> ${esc(x.p.name)}<div class="muted">${x.st.lbl} · Leistung ${x.c.prog}% · VK ${ktChf(x.c.vk)}</div></div>
+      <div class="db-name"><b>${esc(x.p.nummer)}</b> ${esc(x.p.name)}<div class="muted">${x.st.lbl} · Leistung ${x.c.prog}% · VK ${ktChf(x.c.vk)} · ${dbPcText(x.pc)}</div></div>
       ${dbBalken(x.c.dbProgPct, x.c.dbPlanPct, 'k' + (x.st.cls || 'g'))}
       <div class="kt-v"><div class="${KT_TXT[x.st.cls]}">${ktPct(x.c.dbProgPct)}</div><div class="muted">Verkauf ${ktPct(x.c.dbPlanPct)}</div></div></div>`;
   const zeileZu = x => `<div class="li db-li" onclick="nav('projekt/${x.p.id}')"><span class="kt-dot ${x.db >= 0 ? 'g' : 'x'}"></span>
-      <div class="db-name"><b>${esc(x.p.nummer)}</b> ${esc(x.p.name)}<div class="muted">abgeschlossen ${fmt(x.a.date)} · Erlös ${ktChf(x.a.vk)}</div></div>
+      <div class="db-name"><b>${esc(x.p.nummer)}</b> ${esc(x.p.name)}<div class="muted">abgeschlossen ${fmt(x.a.date)} · Erlös ${ktChf(x.a.vk)} · ${dbPcText(x.pc)}</div></div>
       ${dbBalken(x.a.dbPct, null, x.db >= 0 ? 'kg' : 'kx')}
       <div class="kt-v"><div class="${x.db >= 0 ? 'kt-pos' : 'kt-neg'}">${ktPct(x.a.dbPct)}</div><div class="muted">${ktChf(x.db)}</div></div></div>`;
   const lauf = d.act.slice().sort(dash ? (a, b) => (b.c.dbProgPct || 0) - (a.c.dbProgPct || 0) : (a, b) => KT_RANK[a.st.cls] - KT_RANK[b.st.cls] || a.c.deltaChf - b.c.deltaChf);
-  return seitenKopf('DB-Übersicht', dash ? 'Durchschnittlicher Deckungsbeitrag laufender und abgeschlossener Projekte' : 'Wie gut laufen die Projekte? DB-Prognose gegenüber dem Verkauf')
-  + `<div class="kpis">
-    <div class="kpi"><b class="${d.pProg == null ? '' : KT_TXT[pk]}">${ktPct(d.pProg)}</b><span>Ø DB laufend (Prognose)</span><span class="kt-kpi-s">${d.act.length} Projekte · ${ktChf(d.prog)}</span></div>
-    <div class="kpi"><b>${ktPct(d.pPlan)}</b><span>Ø DB laufend (Verkauf)</span><span class="kt-kpi-s ${d.prog - d.plan < 0 ? 'kt-neg' : 'kt-pos'}">${d.act.length ? ktSgnChf(d.prog - d.plan) + ' Prognose zu Verkauf' : '–'}</span></div>
-    <div class="kpi"><b class="${d.zDb >= 0 ? 'kt-pos' : 'kt-neg'}">${ktPct(d.pZu)}</b><span>Ø DB abgeschlossen</span><span class="kt-kpi-s">${d.zu.length} Projekte · ${ktChf(d.zDb)}</span></div>
-    <div class="kpi"><b style="font-size:24px">${ktChf(d.vk)}</b><span>Volumen laufend (VK)</span><span class="kt-kpi-s">abgeschlossen ${ktChf(d.zVk)}</span></div>
+  const kl = s => s.db >= 0 ? 'kt-pos' : 'kt-neg', art = F === 'lauf' ? 'Prognose' : F === 'zu' ? 'effektiv' : 'Prognose und effektiv';
+  const filter = `<div class="seg">${Object.entries(DB_FILTER).map(([k, l]) => `<button class="${F === k ? 'on' : ''}" onclick="ui.dbF='${k}';render()">${l} (${k === 'lauf' ? d.act.length : k === 'zu' ? d.zu.length : d.act.length + d.zu.length})</button>`).join('')}</div>`;
+  return seitenKopf('DB-Übersicht', `Durchschnittlicher Deckungsbeitrag · ${DB_FILTER[F]} · ${art}`, `<button class="sec" onclick="dbPdf(${dash})">PDF erstellen</button>`)
+  + `<div style="margin-bottom:14px">${filter}</div>
+  <div class="kpis">
+    <div class="kpi"><b class="${kl(A.g)}">${ktPct(dbPctVon(A.g))}</b><span>Ø DB gesamt</span><span class="kt-kpi-s">${A.g.n} Projekte · ${ktChf(A.g.db)}${F === 'lauf' && d.act.length ? ' · Verkauf ' + ktPct(d.pPlan) : ''}</span></div>
+    <div class="kpi"><b class="${kl(A.m)}">${ktPct(dbPctVon(A.m))}</b><span>Ø DB PC ${KT_PC_MEIN.nr} (eigen)</span><span class="kt-kpi-s">${ktChf(A.m.db)} von VK ${ktChf(A.m.vk)}</span></div>
+    <div class="kpi"><b class="${A.z.n ? kl(A.z) : ''}">${A.z.vk ? ktPct(dbPctVon(A.z)) : A.z.n ? ktChf(A.z.db) : '–'}</b><span>Ø DB PC 72</span><span class="kt-kpi-s">${A.z.n ? `${A.z.n} Projekte · ${ktChf(A.z.db)}` : 'kein Projekt mit PC 72'}</span></div>
+    <div class="kpi"><b style="font-size:24px">${ktChf(A.g.vk)}</b><span>Volumen VK</span><span class="kt-kpi-s">${DB_FILTER[F]}</span></div>
   </div>
-  <div class="card"><div class="ck-head"><h3 style="margin:0">Laufende Projekte <span class="muted" style="font-weight:400">· ${lauf.length}</span></h3>
+  ${F !== 'zu' ? `<div class="card"><div class="ck-head"><h3 style="margin:0">Laufende Projekte <span class="muted" style="font-weight:400">· ${lauf.length}</span></h3>
       <span class="muted klein">Balken = DB-Prognose (Skala bis 40 %) · Strich = DB aus dem Verkauf</span></div>
-    ${lauf.map(zeileLauf).join('') || '<div class="empty">Noch kein laufendes Controlling mit Verkaufspreis.</div>'}</div>
-  ${dash ? `<div class="card"><h3 style="margin-top:0">Abgeschlossene Projekte <span class="muted" style="font-weight:400">· ${d.zu.length}</span></h3>
+    ${lauf.map(zeileLauf).join('') || '<div class="empty">Noch kein laufendes Controlling mit Verkaufspreis.</div>'}</div>` : ''}
+  ${F !== 'lauf' ? `<div class="card"><h3 style="margin-top:0">Abgeschlossene Projekte <span class="muted" style="font-weight:400">· ${d.zu.length}</span></h3>
     ${d.zu.slice().sort((a, b) => b.a.date.localeCompare(a.a.date)).map(zeileZu).join('') || '<div class="empty">Noch kein Projekt abgeschlossen.</div>'}</div>` : ''}`;
+}
+// PDF der DB-Übersicht mit dem aktuellen Filter (A4 quer)
+function dbPdfHTML(F) {
+  const A = dbAuswahl(F), pz = s => s.vk ? ktPct(s.db / s.vk * 100) : '–', col = v => v >= 0 ? KT_PDF.st[''] : KT_PDF.st.x;
+  const pcZ = w => { const a = w.pcs[KT_PC_MEIN.nr], b = w.pcs['72'], z = s => s ? `<td class="r">${ktFmt(s.vk - s.kosten)}</td><td class="r m">${s.vk ? ktPct((s.vk - s.kosten) / s.vk * 100) : '–'}</td>` : '<td class="r m">–</td><td></td>';
+    return z(a) + z(b); };
+  const L = A.L.slice().sort((a, b) => (b.lauf - a.lauf) || String(a.p.nummer).localeCompare(String(b.p.nummer)));
+  const rows = L.map(e => `<tr><td>${e.lauf ? 'laufend' : 'abgeschl. ' + fmt(e.x.a.date)}</td><td>${esc(e.p.nummer)}</td><td>${esc(e.p.name)}</td>
+    <td class="r">${ktFmt(e.w.vk)}</td><td class="r">${ktFmt(e.w.kosten)}</td><td class="r" style="color:${col(e.w.db)}"><b>${ktFmt(e.w.db)}</b></td><td class="r" style="color:${col(e.w.db)}">${e.w.vk ? ktPct(e.w.db / e.w.vk * 100) : '–'}</td>${pcZ(e.w)}</tr>`).join('')
+    || '<tr><td colspan="11" class="m">Keine Projekte.</td></tr>';
+  return `<div class="rp"><style>
+  .rp{font-family:Inter,Arial,sans-serif;color:#222;font-size:11px;width:1080px;padding:4px 2px;background:#fff;line-height:1.35}
+  .rp *{box-sizing:border-box}
+  .rp .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:3px solid #4f9a48;padding-bottom:10px;margin-bottom:10px}
+  .rp .lab{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#4f9a48;font-weight:600}
+  .rp h1{font-size:22px;margin:2px 0 0;font-weight:500}.rp .sub{color:#555;margin-top:3px}
+  .rp .meta{text-align:right;color:#555;font-size:11px;white-space:nowrap}.rp .meta b{display:block;font-size:16px;color:#222;font-weight:600}
+  .rp .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}
+  .rp .tile{border:1px solid #e3e6e3;border-radius:8px;padding:7px 10px}.rp .tl{color:#777;font-size:10px}.rp .tv{font-size:15px;font-weight:600;margin-top:2px;white-space:nowrap}.rp .ts{color:#777;font-size:10px;margin-top:1px}
+  .rp table{width:100%;border-collapse:collapse}.rp td,.rp th{padding:5px 6px;border-bottom:1px solid #eceeec;text-align:left;font-size:11px;color:#222}
+  .rp th{background:#f1f1f1;font-weight:600;font-size:10.5px}.rp .r{text-align:right;white-space:nowrap}.rp .m{color:#888}
+  .rp th.g{background:#e9f2e7}
+  .rp tr.tot td{font-weight:700;background:#e9f2e7;border-top:1.5px solid #333}
+  .rp .ft{margin-top:8px;color:#999;font-size:9.5px;border-top:1px solid #eee;padding-top:5px;display:flex;justify-content:space-between}
+  </style>
+  <div class="hd"><div><div class="lab">Projektcontrolling · DB-Übersicht</div><h1>${DB_FILTER[F]} · Deckungsbeitrag nach Profitcenter</h1>
+    <div class="sub">Projektleiter: ${esc(S().name || '–')} · ${A.g.n} Projekte</div></div>
+    <div class="meta"><b>KW ${kw(toDate(todayIso()))} · ${fmt(todayIso())}</b>Erstellt: ${fmt(todayIso())}</div></div>
+  <div class="tiles">
+    <div class="tile"><div class="tl">Ø DB gesamt</div><div class="tv" style="color:${col(A.g.db)}">${pz(A.g)}</div><div class="ts">${ktChf(A.g.db)} von VK ${ktChf(A.g.vk)}</div></div>
+    <div class="tile"><div class="tl">Ø DB PC ${KT_PC_MEIN.nr} (eigen)</div><div class="tv" style="color:${col(A.m.db)}">${pz(A.m)}</div><div class="ts">${ktChf(A.m.db)} von VK ${ktChf(A.m.vk)}</div></div>
+    <div class="tile"><div class="tl">Ø DB PC 72</div><div class="tv">${A.z.n ? pz(A.z) : '–'}</div><div class="ts">${A.z.n ? `${A.z.n} Projekte · ${ktChf(A.z.db)}` : 'kein Projekt mit PC 72'}</div></div>
+    <div class="tile"><div class="tl">Volumen VK</div><div class="tv">${ktChf(A.g.vk)}</div><div class="ts">${DB_FILTER[F]}</div></div>
+  </div>
+  <table><tr><th>Status</th><th>Nr.</th><th>Projekt</th><th class="r">VK</th><th class="r">Kosten</th><th class="r g">DB gesamt</th><th class="r g">%</th><th class="r">DB PC ${KT_PC_MEIN.nr}</th><th class="r">%</th><th class="r">DB PC 72</th><th class="r">%</th></tr>
+    ${rows}
+    <tr class="tot"><td></td><td></td><td>Total</td><td class="r">${ktFmt(A.g.vk)}</td><td class="r">${ktFmt(A.g.vk - A.g.db)}</td><td class="r">${ktFmt(A.g.db)}</td><td class="r">${pz(A.g)}</td><td class="r">${ktFmt(A.m.db)}</td><td class="r">${pz(A.m)}</td><td class="r">${A.z.n ? ktFmt(A.z.db) : '–'}</td><td class="r">${A.z.n ? pz(A.z) : ''}</td></tr></table>
+  <div class="ft"><span>Laufend = Prognose der letzten Erfassung (Ist + erwartete Kosten) · Abgeschlossen = effektiv · Ø = gewichtet nach VK · Beträge in CHF</span><span>${esc(S().firma || '')} · ${esc(S().name || '')}</span></div>
+  </div>`;
+}
+function dbPdf(dash) {
+  const F = dbFilter(dash);
+  ktPdfAusHtml(dbPdfHTML(F), `DB-Uebersicht_${DB_FILTER[F]}_${todayIso().replace(/-/g, '').slice(2)}`, 'landscape');
 }
 
 // ---------- Jahresübersicht: Umsatz und Gewinn nach Monat des Abschlusses ----------
@@ -9599,12 +9676,38 @@ function ktPcListe(k) {
   return [...KT_PC_FEST.map(f => ({ id: f.nr, vk: 0, ek: 0, ...(L.find(x => x.fest && x.nr === f.nr) || {}), ...f, fest: true })), ...L.filter(x => !x.fest)];
 }
 // w = Erfassung (Woche): w.pcIst = { pcId: aufgelaufene Kosten } für die anderen PCs, PC 71 = Ist der Erfassung minus diese
+// Erwartete Kosten (Gewerke, Personal) gehören einem PC: Standard aus den Einstellungen, pro Zeile änderbar (x.pc)
+function ktPcStd(x, personal) {
+  const k = S().ktr;
+  if (personal) { const i = KT_PERSONAL.indexOf(x.name); return (k.personalPc || [])[i] || KT_PC_MEIN.nr; }
+  return (k.gewerke.find(g => g.name && g.name === x.name) || {}).pc || KT_PC_MEIN.nr;
+}
+const ktPcVon = (x, personal) => x.pc || ktPcStd(x, personal);
+function ktPcSel(kt, wert, on) {
+  const L = [...[KT_PC_MEIN, ...KT_PC_FEST].map(x => [x.nr, 'PC ' + x.nr, x.name]),
+    ...(kt ? ktPcListe(kt).filter(x => !x.fest).map(x => [x.id, 'PC ' + (x.nr || '?'), x.name || '']) : [])];
+  const akt = L.find(o => o[0] === wert) || L[0];
+  return `<select class="kt-pcsel${akt[0] !== KT_PC_MEIN.nr ? ' anders' : ''}" title="Profitcenter: ${esc(akt[1] + ' ' + akt[2])}" onchange="${on}">${L.map(([v, l, n]) => `<option value="${v}" ${v === akt[0] ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+}
+function ktGwPc(pid, i, v) { ktCurWeek(findP(pid).ktr).gewerke[i].pc = v; ktUpdate(); }
+function ktPePc(pid, i, v) { ktCurWeek(findP(pid).ktr).personal[i].pc = v; ktUpdate(); }
+function ktPePcStd(i, v) { const k = S().ktr; k.personalPc = k.personalPc || []; k.personalPc[i] = v; save(); }
+// w = Erfassung (Woche): w.pcIst = { pcId: aufgelaufene Kosten } für die anderen PCs, PC 71 = Ist der Erfassung minus diese
+// Prognose pro PC = Ist + erwartete Kosten dieses PCs · PC 71 bekommt jeweils den Rest
 function ktPcCalc(k, w) {
-  const vk = ktVK(k), ek = ktEK(k), pIst = w ? ktNum(w.ist) : 0, wi = (w && w.pcIst) || {};
-  const andere = ktPcListe(k).map(x => { const a = ktNum(x.vk), b = ktNum(x.ek), i = ktNum(wi[x.id]); return { ...x, vk: a, ek: b, ist: i, db: a - b, leer: !a && !b && !i }; });
-  const sVk = andere.reduce((s, x) => s + x.vk, 0), sEk = andere.reduce((s, x) => s + x.ek, 0), sIst = andere.reduce((s, x) => s + x.ist, 0);
-  const mein = { ...KT_PC_MEIN, id: 'mein', vk: vk - sVk, ek: ek - sEk, ist: pIst - sIst }; mein.db = mein.vk - mein.ek;
-  return { vk, ek, ist: pIst, andere, mein, sVk, sEk, sIst, zugeteilt: andere.some(x => !x.leer), gewinn: vk - ek };
+  const vk = ktVK(k), ek = ktEK(k), pIst = w ? ktNum(w.ist) : 0, wi = (w && w.pcIst) || {}, R = {};
+  let rest = 0;
+  if (w) {
+    const add = (key, v) => { R[key] = (R[key] || 0) + v; rest += v; };
+    w.gewerke.forEach(g => add(ktPcVon(g), ktNum(g.amount)));
+    w.personal.forEach(x => add(ktPcVon(x, true), ktNum(x.rate) * ktNum(x.hours)));
+  }
+  const andere = ktPcListe(k).map(x => { const a = ktNum(x.vk), b = ktNum(x.ek), i = ktNum(wi[x.id]), r = R[x.id] || 0;
+    return { ...x, vk: a, ek: b, ist: i, rest: r, kosten: i + r, db: a - b, dbProg: a - i - r, leer: !a && !b && !i && !r }; });
+  const sum = f => andere.reduce((s, x) => s + x[f], 0), eac = w ? pIst + rest : ek;
+  const mein = { ...KT_PC_MEIN, id: 'mein', vk: vk - sum('vk'), ek: ek - sum('ek'), ist: pIst - sum('ist'), rest: rest - sum('rest'), kosten: eac - sum('kosten') };
+  mein.db = mein.vk - mein.ek; mein.dbProg = mein.vk - mein.kosten;
+  return { vk, ek, ist: pIst, rest, eac, andere, mein, zugeteilt: andere.some(x => !x.leer), gewinn: vk - ek };
 }
 function ktPcSet(pid, key, f, v) {
   const k = findP(pid).ktr; k.pc = k.pc || [];
@@ -9620,37 +9723,40 @@ function ktPcNeu(pid) {
 function ktPcWeg(pid, key) {
   const k = findP(pid).ktr, x = (k.pc || []).find(y => y.id === key); if (!x) return;
   if ((ktNum(x.vk) || ktNum(x.ek)) && !confirm(`Profitcenter «${[x.nr, x.name].filter(Boolean).join(' ') || 'ohne Namen'}» entfernen?`)) return;
-  k.pc = k.pc.filter(y => y !== x); k.weeks.forEach(w => { if (w.pcIst) delete w.pcIst[key]; }); save(); render();
+  k.pc = k.pc.filter(y => y !== x);
+  k.weeks.forEach(w => { if (w.pcIst) delete w.pcIst[key]; [...w.gewerke, ...w.personal].forEach(g => { if (g.pc === key) delete g.pc; }); });
+  save(); render();
 }
 const ktPcName = x => `<b>${esc(x.nr || '–')}</b> ${esc(x.name || '')}`;
 function ktPcBlock(p, c, w) {
   const id = p.id, r = ktPcCalc(p.ktr, w), m = r.mein;
-  const dbZelle = x => `<td class="kt-num ${x.db >= 0 ? 'kt-pos' : 'kt-neg'}">${ktFmt(x.db)}</td>`;
-  const istZelle = x => `<td class="kt-num ${x.ek && x.ist > x.ek ? 'kt-neg' : ''}">`;
+  const dbZelle = v => `<td class="kt-num ${v >= 0 ? 'kt-pos' : 'kt-neg'}">${ktFmt(v)}</td>`;
   const zeile = x => `<tr><td>${x.fest ? ktPcName(x) : `<div class="kt-pcman"><input class="kt-pcnr" value="${esc(x.nr)}" placeholder="Nr." oninput="ktPcSet('${id}','${x.id}','nr',this.value)"><input value="${esc(x.name)}" placeholder="Profitcenter / Firma" oninput="ktPcSet('${id}','${x.id}','name',this.value)"></div>`}</td>
       <td><input ${ktIn(x.vk, `ktPcSet('${id}','${x.id}','vk',this.value)`)}></td>
       <td><input ${ktIn(x.ek, `ktPcSet('${id}','${x.id}','ek',this.value)`)}></td>
       <td><input ${ktIn(x.ist, `ktPcSet('${id}','${x.id}','ist',this.value)`)}></td>
-      ${!x.vk && !x.ek ? '<td class="kt-num muted">–</td>' : dbZelle(x)}
+      <td class="kt-num muted">${x.rest ? ktFmt(x.rest) : '–'}</td>
+      ${x.leer ? '<td class="kt-num muted">–</td><td class="kt-num muted">–</td>' : dbZelle(x.db) + dbZelle(x.dbProg)}
       <td>${x.fest ? '' : `<button class="ck-btn" title="Profitcenter entfernen" onclick="ktPcWeg('${id}','${x.id}')">✕</button>`}</td></tr>`;
   const zuViel = m.vk < 0 || m.ek < 0 || m.ist < 0;
   const teile = [`PC ${KT_PC_MEIN.nr} eigen <b>${ktFmt(m.db)}</b>`, ...r.andere.filter(x => x.vk || x.ek).map(x => `${x.db < 0 ? '−' : '+'} PC ${esc(x.nr || x.name || '?')} <b>${ktFmt(Math.abs(x.db))}</b>`)];
   return `<div class="card">
-    <div class="ck-head"><h3 style="margin:0">Profitcenter</h3><span class="muted" style="font-size:12px">Andere PCs eintragen · PC ${KT_PC_MEIN.nr} erhält den Rest</span></div>
+    <div class="ck-head"><h3 style="margin:0">Profitcenter</h3><span class="muted" style="font-size:12px">Andere PCs eintragen · PC ${KT_PC_MEIN.nr} erhält den Rest · erwartete Kosten kommen aus «Noch erwartete Kosten»</span></div>
     <div class="table-wrap"><table class="kt-ct kt-pc">
-      <colgroup><col class="kt-pc-name"><col style="width:112px"><col style="width:112px"><col style="width:112px"><col style="width:96px"><col style="width:40px"></colgroup>
-      <thead><tr><th>Profitcenter</th><th class="kt-num">VK CHF</th><th class="kt-num">EK CHF</th><th class="kt-num" title="Aufgelaufene Kosten dieser Erfassung">Ist KW ${ktKw(w.date)}</th><th class="kt-num">DB CHF</th><th></th></tr></thead>
+      <colgroup><col class="kt-pc-name"><col style="width:108px"><col style="width:108px"><col style="width:108px"><col style="width:90px"><col style="width:90px"><col style="width:96px"><col style="width:40px"></colgroup>
+      <thead><tr><th>Profitcenter</th><th class="kt-num">VK CHF</th><th class="kt-num">EK CHF</th><th class="kt-num" title="Aufgelaufene Kosten dieser Erfassung">Ist KW ${ktKw(w.date)}</th><th class="kt-num">+ erwartet</th><th class="kt-num">DB Verkauf</th><th class="kt-num">DB Prognose</th><th></th></tr></thead>
       <tbody><tr class="kt-pc-mein"><td>${ktPcName(m)}<div class="muted" style="font-size:12px">mein PC · Rest automatisch</div></td>
-        <td class="kt-num">${ktFmt(m.vk)}</td><td class="kt-num">${ktFmt(m.ek)}</td>${istZelle(m)}${ktFmt(m.ist)}</td>${dbZelle(m)}<td></td></tr>
+        <td class="kt-num">${ktFmt(m.vk)}</td><td class="kt-num">${ktFmt(m.ek)}</td><td class="kt-num ${m.ek && m.ist > m.ek ? 'kt-neg' : ''}">${ktFmt(m.ist)}</td>
+        <td class="kt-num muted">${ktFmt(m.rest)}</td>${dbZelle(m.db)}${dbZelle(m.dbProg)}<td></td></tr>
       ${r.andere.map(zeile).join('')}</tbody>
-      <tr class="kt-plain"><td colspan="6"><button class="sec sm" onclick="ktPcNeu('${id}')">+ eigenes Profitcenter</button></td></tr>
-      <tr class="kt-sum"><td>Total Projekt</td><td class="kt-num">${ktFmt(r.vk)}</td><td class="kt-num">${ktFmt(r.ek)}</td><td class="kt-num">${ktFmt(r.ist)}</td><td class="kt-num">${ktFmt(r.gewinn)}</td><td></td></tr>
+      <tr class="kt-plain"><td colspan="8"><button class="sec sm" onclick="ktPcNeu('${id}')">+ eigenes Profitcenter</button></td></tr>
+      <tr class="kt-sum"><td>Total Projekt</td><td class="kt-num">${ktFmt(r.vk)}</td><td class="kt-num">${ktFmt(r.ek)}</td><td class="kt-num">${ktFmt(r.ist)}</td><td class="kt-num">${ktFmt(r.rest)}</td><td class="kt-num">${ktFmt(r.gewinn)}</td><td class="kt-num">${ktFmt(r.vk - r.eac)}</td><td></td></tr>
     </table></div>
     ${zuViel ? `<div class="note" style="margin-top:10px"><span class="kt-neg">⚠</span> Den anderen PCs ist mehr ${m.vk < 0 ? 'VK' : m.ek < 0 ? 'EK' : 'Ist'} zugeteilt als das Projekt hat${m.ist < 0 ? ' (Ist oben im Feld «Aufgelaufene Kosten Ist» prüfen)' : ''}.</div>` : ''}
     <div class="kt-pc-calc">PC ${KT_PC_MEIN.nr} aufgelaufen: <b>${ktChf(m.ist)}</b> von EK ${ktFmt(m.ek)}${m.ek > 0 ? ` <span>· ${ktPct(m.ist / m.ek * 100, 0)} verbraucht, noch ${ktChf(m.ek - m.ist)} bis EK</span>` : ''}</div>
     <div class="kt-result"><span>Gewinn für mein PC ${KT_PC_MEIN.nr} (Verkauf)</span><b>${ktChf(r.gewinn)} · ${ktPct(r.vk ? r.gewinn / r.vk * 100 : null)}</b></div>
     ${r.andere.some(x => x.vk || x.ek) ? `<div class="kt-pc-calc">${teile.join(' ')} <span>= <b>${ktFmt(r.gewinn)}</b></span></div>` : ''}
-    <div class="kt-pc-calc">Prognose für PC ${KT_PC_MEIN.nr}: <b class="${KT_TXT[ktStatus(c).cls]}">${ktChf(c.dbProg)}</b> <span>· Mehr- oder Minderkosten trägt PC ${KT_PC_MEIN.nr}</span></div>
+    <div class="kt-pc-calc">Prognose für PC ${KT_PC_MEIN.nr}: <b class="${KT_TXT[ktStatus(c).cls]}">${ktChf(c.dbProg)}</b> <span>· davon PC ${KT_PC_MEIN.nr} eigen ${ktChf(m.dbProg)}</span></div>
   </div>`;
 }
 // Controlling-Übersicht: nur PC 71 und der gesamte DB der laufenden Projekte
@@ -9798,12 +9904,12 @@ function viewKtProjekt(p) {
     <button class="sm" onclick="ktNeueWoche('${id}')">Erfassung KW ${ktKw(todayIso())} starten</button></div></div>` : '';
   const gwRows = w.gewerke.map((g, i) => {
     const sp = ktStdPreis(g.name);
-    return `<tr><td>${g.fixed ? esc(g.name) : `<input class="kt-gwname" value="${esc(g.name)}" placeholder="Weitere Position …" oninput="ktGw('${id}',${i},'name',this.value)">`}</td>
+    return `<tr><td><div class="kt-gwz">${g.fixed ? `<span>${esc(g.name)}</span>` : `<input class="kt-gwname" value="${esc(g.name)}" placeholder="Weitere Position …" oninput="ktGw('${id}',${i},'name',this.value)">`}${ktPcSel(k, ktPcVon(g), `ktGwPc('${id}',${i},this.value)`)}</div></td>
       <td>${sp ? `<button class="kt-std ${ktNum(g.amount) === sp ? 'gleich' : ''}" title="Standardpreis einsetzen" onclick="ktStd('${id}',${i})">${ktFmt(sp)}</button>` : ''}</td>
       <td><input ${ktIn(g.amount, `ktGw('${id}',${i},'amount',this.value)`)}></td>
       <td>${g.fixed && !ktNum(g.amount) ? '' : `<button class="ck-btn" title="${g.fixed ? 'Betrag löschen' : 'Position entfernen'}" onclick="ktGwX('${id}',${i})">✕</button>`}</td></tr>`;
   }).join('');
-  const peRows = w.personal.map((x, i) => `<tr><td>${esc(x.name)}</td><td class="kt-num muted">${ktFmt(x.rate)}/h</td>
+  const peRows = w.personal.map((x, i) => `<tr><td><div class="kt-gwz"><span>${esc(x.name)}</span>${ktPcSel(k, ktPcVon(x, true), `ktPePc('${id}',${i},this.value)`)}</div></td><td class="kt-num muted">${ktFmt(x.rate)}/h</td>
     <td><input ${ktIn(x.hours, `ktPe('${id}',${i},this.value)`, true)}></td><td class="kt-num">${ktFmt(ktNum(x.rate) * ktNum(x.hours))}</td></tr>`).join('');
   const hist = ktSorted(k).reverse().map(x => { const cc = ktCalc(k, x), kc = KT_TXT[ktStatus(cc).cls];
     return `<tr class="${x.id === w.id ? 'cur' : ''}" onclick="ktWoche('${id}','${x.id}')"><td>KW ${ktKw(x.date)} · ${fmt(x.date)}</td><td>${cc.prog}%</td><td>${ktFmt(cc.ist)}</td><td>${ktFmt(cc.rest)}</td>
@@ -9847,7 +9953,7 @@ function viewKtProjekt(p) {
       <div class="ck-head"><h3 style="margin:0">Noch erwartete Kosten</h3><b>${ktChf(c.rest)}</b></div>
       <div class="table-wrap"><table class="kt-ct">
         <colgroup><col><col style="width:74px"><col style="width:112px"><col style="width:66px"></colgroup>
-        <thead><tr><th>Gewerke / Fremdleistungen</th><th class="kt-num">Standard</th><th class="kt-num">CHF</th><th></th></tr></thead>
+        <thead><tr><th>Gewerke / Fremdleistungen · PC</th><th class="kt-num">Standard</th><th class="kt-num">CHF</th><th></th></tr></thead>
         <tbody>${gwRows}</tbody>
         <tr class="kt-plain"><td colspan="4"><button class="sec sm" onclick="ktGwNeu('${id}')">+ Position</button></td></tr>
         <tr class="kt-sum"><td colspan="2">Total Gewerke</td><td class="kt-num">${ktFmt(c.restGw)}</td><td></td></tr>
@@ -9994,20 +10100,23 @@ function viewKtEinst() {
   <div class="card">
     <h3>Stundenansätze (CHF/h)</h3>
     ${['Projektleiter', 'Monteure (Montage / IBN)', 'Admin'].map((l, i) => `<div class="row" style="margin-bottom:8px"><span style="flex:1">${l}</span>
+      ${ktPcSel(null, (k.personalPc || [])[i] || KT_PC_MEIN.nr, `ktPePcStd(${i},this.value)`)}
       <input style="width:140px" ${ktIn(k.rates[i], `ktRate(${i},this.value)`)}></div>`).join('')}
     <div class="muted">Gilt für neue Erfassungen und wird in der aktuellen Erfassung aller laufenden Projekte übernommen.</div>
   </div>
   <div class="card">
     <h3>Gewerke & Standardpreise (Controlling)</h3>
     <div class="table-wrap"><table class="kt-ct">
-      <colgroup><col><col style="width:150px"><col style="width:40px"></colgroup>
-      <thead><tr><th>Gewerk / Fremdleistung</th><th class="kt-num">Standardpreis CHF</th><th></th></tr></thead>
+      <colgroup><col><col style="width:150px"><col style="width:150px"><col style="width:40px"></colgroup>
+      <thead><tr><th>Gewerk / Fremdleistung</th><th>Profitcenter</th><th class="kt-num">Standardpreis CHF</th><th></th></tr></thead>
       <tbody>${k.gewerke.map((g, i) => `<tr><td><input value="${esc(g.name)}" placeholder="Gewerk …" oninput="ktSg(${i},'name',this.value)"></td>
+        <td>${ktPcSel(null, g.pc || KT_PC_MEIN.nr, `ktSg(${i},'pc',this.value)`)}</td>
         <td><input ${ktIn(g.price, `ktSg(${i},'price',this.value)`)}></td>
         <td><button class="ck-btn" title="Entfernen" onclick="ktSgWeg(${i})">✕</button></td></tr>`).join('')}</tbody>
     </table></div>
     <button class="sec sm" style="margin-top:8px" onclick="ktSgNeu()">+ Gewerk</button>
-    <div class="muted" style="margin-top:8px">Diese Gewerke werden beim Start eines Controllings mit dem Standardpreis vorausgefüllt. Leer lassen (0), wenn der Preis variiert.</div>
+    <div class="muted" style="margin-top:8px">Diese Gewerke werden beim Start eines Controllings mit dem Standardpreis vorausgefüllt. Leer lassen (0), wenn der Preis variiert.
+      Das Profitcenter gilt fest für die erwarteten Kosten dieses Gewerks in allen Projekten (im Projekt pro Zeile änderbar).</div>
   </div>
   <div class="card">
     <h3>Daten aus dem alten Projektkontrolling übernehmen</h3>

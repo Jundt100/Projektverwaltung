@@ -1,5 +1,6 @@
 // Netz zuerst (damit Änderungen auf GitHub sofort ankommen), bei fehlender Verbindung aus dem Cache
-const CACHE = 'ckw-projekte-v68'; // v68: Ist-Kosten pro Profitcenter, Übersicht nur PC 71 und Gesamt-DB
+const CACHE = 'ckw-projekte-v69'; // v69: erwartete Kosten fix einem PC zugeordnet, DB-Übersicht mit Filter, Ø DB PC 71/72/gesamt und PDF
+// v68: Ist-Kosten pro Profitcenter, Übersicht nur PC 71 und Gesamt-DB
 // v67: Controlling mit Aufteilung auf Profitcenter (10, 71, 72, eigene)
 // v66: gelöschte Projekte und Offerten bleiben gelöscht, auch wenn ein anderes Gerät noch eine alte Kopie hat
 // v65: Vorlage D-Dome Classic mit der richtigen K2-Stückliste
