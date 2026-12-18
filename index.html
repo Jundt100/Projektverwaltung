@@ -1213,7 +1213,8 @@
   .sp-zaehl .ok { color: var(--ok); } .sp-zaehl .todo { color: var(--warn); } .sp-zaehl .over { color: var(--danger); }
   .sp-man-wr { border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin-bottom: 10px; background: #fcfcfa; }
   .sp-man-wr > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13px; margin-bottom: 6px; }
-  .sp-man-zeile { display: grid; grid-template-columns: 62px minmax(140px, 1.4fr) minmax(90px, .8fr) minmax(90px, .8fr) minmax(170px, 1.4fr); gap: 10px; align-items: end; padding: 7px 0; border-top: 1px solid var(--line); }
+  .sp-man-farbe { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+  .sp-man-zeile { display: grid; grid-template-columns: 84px minmax(140px, 1.4fr) minmax(90px, .8fr) minmax(90px, .8fr) minmax(170px, 1.4fr); gap: 10px; align-items: end; padding: 7px 0; border-top: 1px solid var(--line); }
   .sp-man-zeile:first-of-type { border-top: 0; }
   .sp-man-zeile > b { font-size: 13px; padding-bottom: 10px; }
   .sp-man-info { font-size: 12px; color: var(--muted); padding-bottom: 4px; line-height: 1.35; }
@@ -4206,7 +4207,7 @@ function plan(st){
   // DC/AC-Grenze (in kW): überzählige Module entfernen, ertragsschwächste Fläche zuerst
   const capHits=[];
   for(const w of ctx.wr){
-    if(!w.ok||!isFinite(w.capKW))continue;
+    if(man||!w.ok||!isFinite(w.capKW))continue; // von Hand eingegebene Strings werden nie gekürzt, nur gewarnt
     const slots=[];w.vs.forEach(v=>{for(let k=0;k<mp[v].length;k++)slots.push([v,k])});
     const get=sl=>mp[sl[0]][sl[1]];
     const kwOf=()=>slots.reduce((s,sl)=>{const e=get(sl);return s+(e?e.s*e.L*G[e.o].pmax/1000:0)},0);
@@ -4486,13 +4487,42 @@ function spFlaecheWeg(st, i) {
   if (st.man) { st.man.wr = st.man.wr.map(a => (a || []).map(e => !e || e.g === i ? null : e.g > i ? { ...e, g: e.g - 1 } : e)); st.man.ng = st.groups.length; }
 }
 function spWrWeg(st, i) { st.wrs.splice(i, 1); if (st.man) st.man.wr.splice(i, 1); }
-// Manuell: Startpunkt ist die automatische Auslegung, danach ändert der Planer nichts mehr
+// Manuell: beginnt leer, die Skizze unten füllt sich mit dem, was von Hand eingegeben wird.
+// Beim Wechsel zurück auf Automatisch wird die Handeingabe gemerkt (x.manMerk) und kommt wieder, solange Flächen und Wechselrichter gleich aufgebaut sind.
+const spManBau = st => JSON.stringify([st.groups.map(g => [g.o, g.t, g.tilt]), st.wrs.map(w => [w.mppt, String(w.inputs)])]);
+const spManLeer = st => ({ ng: st.groups.length, wr: st.wrs.map(() => []) });
+const spManHat = st => !!(st.man && st.man.wr.some(a => (a || []).some(e => e)));
 function spManModus(pid, an) {
-  spAendern(pid, st => {
-    if (!an) { st.man = null; return; }
-    const r = SP.plan(SP.cloneSt({ ...st, man: null }));
-    st.man = { ng: st.groups.length, wr: st.wrs.map((w, i) => { const lw = r.wrs.find(x => x.i === i); return lw ? lw.mp.map(q => q.s > 0 ? { g: q.ori, s: q.s, L: q.L } : null) : []; }) };
+  if (an === spIstMan(spAktuell(findP(pid)).st)) return;
+  spAendern(pid, (st, x) => {
+    if (!an) { if (spManHat(st)) x.manMerk = { bau: spManBau(st), man: st.man }; else delete x.manMerk; st.man = null; return; }
+    st.man = x.manMerk && x.manMerk.bau === spManBau(st) ? x.manMerk.man : spManLeer(st);
+    delete x.manMerk;
   });
+}
+// ganze Auslegung auf einmal ersetzen: mit der automatischen füllen oder leeren (mit «Rückgängig»)
+function spManFuellen(pid, auto) {
+  const x = spAktuell(findP(pid)); if (!x || !spIstMan(x.st)) return;
+  const alt = JSON.parse(JSON.stringify(x.st.man));
+  spAendern(pid, st => {
+    if (!auto) { st.man = spManLeer(st); return; }
+    const r = SP.plan(SP.cloneSt({ ...st, man: null }));
+    st.man = { ng: st.groups.length, wr: st.wrs.map((w, i) => { const lw = r.wrs.find(y => y.i === i); return lw ? lw.mp.map(q => q.s > 0 ? { g: q.ori, s: q.s, L: q.L } : null) : []; }) };
+  });
+  ui.spManAlt = { id: x.id, man: alt }; render();
+}
+// während dem Tippen: Zähler, Angaben je MPPT und das ganze Ergebnis (Kacheln, Skizze) neu zeichnen, ohne das Eingabefeld anzufassen. Gespeichert wird beim Verlassen.
+function spManLive(pid, wi, mi, feld, wert) {
+  const p = findP(pid), x = spAktuell(p), e = x && x.st.man && (x.st.man.wr[wi] || [])[mi], v = parseInt(wert, 10);
+  if (!e || !(v > 0)) return;
+  e[feld] = Math.min(99, v);
+  const r = spRechnen(x.st), erg = $('sp-erg'), karte = $('sp-man'); if (!erg || !karte) return;
+  const offen = [...erg.querySelectorAll('details')].map(d => d.open);
+  erg.innerHTML = spErgebnisHtml(r, x.st);
+  erg.querySelectorAll('details').forEach((d, i) => { d.open = !!offen[i]; });
+  const neu = document.createElement('div'); neu.innerHTML = spManHtml(p, x.st, r);
+  ['.sp-zaehl', '.sp-man-info', '.sp-man-wr > header'].forEach(q => { const N = neu.querySelectorAll(q); karte.querySelectorAll(q).forEach((el, i) => { if (N[i]) el.innerHTML = N[i].innerHTML; }); });
+  karte.querySelector('.sp-man-akt').className = neu.querySelector('.sp-man-akt').className;
 }
 function spManSet(pid, wi, mi, feld, wert) {
   spAendern(pid, st => {
@@ -4507,7 +4537,7 @@ function spManSet(pid, wi, mi, feld, wert) {
       const belegt = st.man.wr.reduce((s, arr, i) => s + (arr || []).reduce((t, e, k) => t + (e && e.g === v && !(i === wi && k === mi) ? e.s * e.L : 0), 0), 0);
       const rest = Math.max(0, (g ? g.N : 0) - belegt), hi = w && w.hi ? w.hi[v] : 99;
       a[mi] = a[mi] ? { ...a[mi], g: v } : { g: v, s: 1, L: Math.max(+st.mod.minStr || 1, Math.min(rest || +st.mod.minStr || 1, hi || 99)) };
-    } else if (a[mi] && v > 0) a[mi][feld] = v;
+    } else if (a[mi] && v > 0) a[mi][feld] = Math.min(99, v);
   });
 }
 // Manuelle Auslegung an Module, Flächen und Wechselrichter anpassen: Fläche je MPPT bleibt, Module je String (nötigenfalls Anzahl Strings) werden
@@ -4564,8 +4594,8 @@ function spManHtml(p, st, r) {
   const pid = p.id, man = !!(st.man && st.man.ng === st.groups.length), G = r.ctx.G;
   const seg = `<div class="seg"><button class="${man ? '' : 'on'}" onclick="spManModus('${pid}',false)">Automatisch</button><button class="${man ? 'on' : ''}" onclick="spManModus('${pid}',true)">Manuell</button></div>`;
   if (!man) return `<div class="card sp-karte"><div class="sp-man-kopf"><h3>4 · Auslegung</h3>${seg}</div>
-    <div class="muted klein">Die Strings werden automatisch verteilt. Mit «Manuell» bestimmst du pro MPPT selbst Fläche, Anzahl Strings und Module je String.</div></div>`;
-  const strung = G.map(() => 0);
+    <div class="muted klein">Die Strings werden automatisch verteilt. Mit «Manuell» beginnst du mit einer leeren Auslegung und bestimmst pro MPPT selbst Fläche, Anzahl Strings und Module je String.</div></div>`;
+  const strung = G.map(() => 0), fc = spFarben(r), hat = spManHat(st);
   st.man.wr.forEach(a => (a || []).forEach(e => { if (e && G[e.g]) strung[e.g] += e.s * e.L; }));
   const zaehl = G.map((g, k) => { if (!g.N && !strung[k]) return ''; const rest = g.N - strung[k];
     return `<div style="--oc:${SP_OC[g.o]}"><b>${esc(g.name)}</b><span class="${rest === 0 ? 'ok' : rest > 0 ? 'todo' : 'over'}">${rest === 0 ? '✓ alles verstringt' : rest > 0 ? `noch ${rest} zu verstringen` : `${-rest} zu viel`}</span>
@@ -4579,18 +4609,19 @@ function spManHtml(p, st, r) {
         if (on) { const g = G[e.g], s = Math.min(K, e.s), uoc = e.L * g.uk;
           info = `${s * e.L} Module · ${spZahl(s * e.L * g.pmax / 1000, 1)} kWp<br>` + (w.w.umax > 0 && uoc > w.w.umax ? `<span class="rot">Uoc kalt ${spZahl(uoc)} V – Limit ${spZahl(w.w.umax)} V überschritten</span>`
             : `Uoc kalt ${spZahl(uoc)} V von ${spZahl(w.w.umax)} V${e.L < st.mod.minStr ? ` <span class="orange">· unter Minimum ${st.mod.minStr}</span>` : ''}`); }
-        return `<div class="sp-man-zeile"><b>MPPT ${mi + 1}</b>
+        return `<div class="sp-man-zeile"><b><i class="sp-man-farbe" style="${on ? `background:${fc[w.i + '.' + mi]}` : ''}"></i>MPPT ${mi + 1}</b>
           <label class="sp-f"><span>Fläche</span><select onchange="spManSet('${pid}',${w.i},${mi},'g',this.value)"><option value="-1">– frei –</option>${G.map((g, k) => `<option value="${k}" ${on && e.g === k ? 'selected' : ''}>${esc(g.name)}${g.N ? '' : ' (0 Module)'}</option>`).join('')}</select></label>
-          <label class="sp-f"><span>Strings (max. ${K})</span><input type="number" min="1" max="${K}" inputmode="numeric" value="${on ? Math.min(K, e.s) : ''}" ${on ? '' : 'disabled'} onchange="spManSet('${pid}',${w.i},${mi},'s',Math.min(${K},this.value))"></label>
-          <label class="sp-f"><span>Module je String</span><input type="number" min="1" inputmode="numeric" value="${on ? e.L : ''}" ${on ? '' : 'disabled'} onchange="spManSet('${pid}',${w.i},${mi},'L',this.value)"></label>
+          <label class="sp-f"><span>Strings (max. ${K})</span><input type="number" min="1" max="${K}" inputmode="numeric" value="${on ? Math.min(K, e.s) : ''}" ${on ? '' : 'disabled'} oninput="spManLive('${pid}',${w.i},${mi},'s',Math.min(${K},this.value))" onchange="spManSet('${pid}',${w.i},${mi},'s',Math.min(${K},this.value))"></label>
+          <label class="sp-f"><span>Module je String</span><input type="number" min="1" inputmode="numeric" max="99" value="${on ? e.L : ''}" ${on ? '' : 'disabled'} oninput="spManLive('${pid}',${w.i},${mi},'L',this.value)" onchange="spManSet('${pid}',${w.i},${mi},'L',this.value)"></label>
           <div class="sp-man-info">${info}</div></div>`; }).join('')}</div>`;
   }).join('');
   const offen = G.some((g, k) => strung[k] !== g.N) || spZuHoch(r).length > 0, zurueck = ui.spManAlt && ui.spManAlt.id === spAktuell(p).id;
   // mousedown: ein gerade getipptes Feld zeichnet beim Verlassen neu, ein normaler Klick ginge dabei verloren (onclick bleibt für die Tastatur)
-  return `<div class="card sp-karte"><div class="sp-man-kopf"><h3>4 · Auslegung · manuell</h3><div class="row">
+  return `<div class="card sp-karte" id="sp-man"><div class="sp-man-kopf"><h3>4 · Auslegung · manuell</h3><div class="row">
       ${zurueck ? `<button class="sec sm" onclick="spManZurueck('${pid}')">Rückgängig</button>` : ''}
-      <button class="${offen ? '' : 'sec '}sm" onmousedown="if(event.button===0){event.preventDefault();spManAktualisieren('${pid}')}" onclick="if(!event.detail)spManAktualisieren('${pid}')">↻ Auslegung aktualisieren</button>${seg}</div></div>
-    <div class="muted klein" style="margin-bottom:10px">Pro MPPT Fläche, Anzahl Strings und Module je String wählen. Hast du Module, Flächen oder Wechselrichter geändert, passt «Auslegung aktualisieren» deine Strings an. Die Flächen je MPPT bleiben dabei.</div>
+      ${hat ? `<button class="sec sm" onclick="spManFuellen('${pid}',false)">Leeren</button>` : `<button class="sec sm" onclick="spManFuellen('${pid}',true)">Automatische übernehmen</button>`}
+      <button class="sp-man-akt ${offen && hat ? '' : 'sec '}sm" ${hat ? '' : 'hidden'} onmousedown="if(event.button===0){event.preventDefault();spManAktualisieren('${pid}')}" onclick="if(!event.detail)spManAktualisieren('${pid}')">↻ Auslegung aktualisieren</button>${seg}</div></div>
+    <div class="muted klein" style="margin-bottom:10px">${hat ? '' : '<b>Noch leer.</b> Wähle bei einem MPPT die Fläche, dann füllt sich die Dachskizze unten. '}Pro MPPT Fläche, Anzahl Strings und Module je String wählen. Kacheln und Dachskizze zeigen sofort, was du eingibst. Hast du Module, Flächen oder Wechselrichter geändert, passt «Auslegung aktualisieren» deine Strings an. Die Flächen je MPPT bleiben dabei.</div>
     <div class="sp-zaehl">${zaehl}</div>${wrs}</div>`;
 }
 const spNum = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
@@ -4726,7 +4757,7 @@ function viewStringplan(p) {
       ${m && m.note ? `<div class="muted klein">ℹ ${esc(m.note)}</div>` : ''}
       ${!w.model && w.ac > 0 ? `<button class="sec sm" style="margin-top:6px" onclick="spWrEigen('${pid}',${i})">In «Meine Wechselrichter» speichern</button>` : ''}</div>`; }).join('')}
     <button class="sec sm" onclick="spAendern('${pid}',s=>{const v=s.wrs[s.wrs.length-1]||{};s.wrs.push({...v,name:'WR '+(s.wrs.length+1)})})">＋ Wechselrichter</button></div>`;
-  return kopf + `<div class="sp-eingaben">${modul}${flaechen}${wrs}</div>` + spManHtml(p, st, r) + spErgebnisHtml(r, st) + spErtragHtml(p, x);
+  return kopf + `<div class="sp-eingaben">${modul}${flaechen}${wrs}</div>` + spManHtml(p, st, r) + `<div id="sp-erg">${spErgebnisHtml(r, st)}</div>` + spErtragHtml(p, x);
 }
 // Ergebnis: Status, Kennzahlen, je Wechselrichter die MPPT-Kacheln, Dachskizze, Hinweise, Strings im Detail
 const spFehlen = r => r.oriStats.filter(o => o.N > 0 && o.unplaced > 0);
@@ -4734,23 +4765,26 @@ const spFehlen = r => r.oriStats.filter(o => o.N > 0 && o.unplaced > 0);
 const spIstMan = st => !!(st && st.man && st.man.ng === st.groups.length);
 // manuell: Spannung zu hoch an einem MPPT (Uoc kalt über dem Limit)
 const spZuHoch = r => r.wrs.flatMap(w => w.mp.filter(q => q.s > 0 && w.w.umax > 0 && q.L * r.ctx.G[q.ori].uk > w.w.umax).map(q => `${w.name} · MPPT ${q.mi + 1}`));
+// DC/AC über dem Limit (manuell wird nichts gekürzt, nur gewarnt)
+const spDcZuHoch = r => r.wrs.filter(w => w.w.dcmax > 0 && w.ratio * 100 > w.w.dcmax + 1e-6);
 function spKurz(r, man) {
   const F = spFehlen(r);
   if (r.status === 'empty') return 'Modul, Anzahl Module je Fläche und Wechselrichter eintragen.';
   if (man) {
     const zu = spZuHoch(r), mehr = r.oriStats.filter(o => o.placed > o.N);
-    return [...F.map(o => `${o.name}: noch ${o.unplaced} von ${o.N} nicht verstringt`), ...mehr.map(o => `${o.name}: ${o.placed - o.N} zu viel`), ...zu.map(t => `${t}: Spannung zu hoch`)].join(' · ') || 'Manuelle Auslegung · alle Grenzwerte eingehalten.';
+    return [...F.map(o => `${o.name}: noch ${o.unplaced} von ${o.N} nicht verstringt`), ...mehr.map(o => `${o.name}: ${o.placed - o.N} zu viel`), ...zu.map(t => `${t}: Spannung zu hoch`), ...spDcZuHoch(r).map(w => `${w.name}: DC/AC ${spZahl(w.ratio * 100)} %, erlaubt ${spZahl(w.w.dcmax)} %`)].join(' · ') || 'Manuelle Auslegung · alle Grenzwerte eingehalten.';
   }
   if (F.length && r.totals.placed > 0) return F.map(o => `${o.name}: ${o.unplaced} von ${o.N} passen nicht`).join(' · ');
   if (r.status === 'fail' || !r.totals.placed) return r.headline || 'Mit diesen Werten lassen sich keine Strings bilden.';
   return 'Alle Grenzwerte eingehalten.';
 }
-function spFarben(r) { const c = {}; let i = 0; r.wrs.forEach(w => w.mp.forEach(p => { if (p.s > 0) c[w.i + '.' + p.mi] = SP_PAL[i++ % SP_PAL.length]; })); return c; }
+// Farbe gehört fest zum MPPT: sie bleibt gleich, auch wenn andere MPPT frei werden oder dazukommen
+function spFarben(r) { const c = {}; let i = 0; r.wrs.forEach(w => w.mp.forEach(p => { c[w.i + '.' + p.mi] = SP_PAL[i++ % SP_PAL.length]; })); return c; }
 function spErgebnisHtml(r, st) {
   const T = r.totals, G = r.ctx.G, oc = k => SP_OC[G[k].o];
   const man = spIstMan(st), zuHoch = man ? spZuHoch(r).length : 0;
   const bm = man && r.status !== 'empty'
-    ? (T.unplaced ? ['err', `${T.unplaced} von ${T.N} Modulen noch nicht verstringt`] : zuHoch ? ['err', 'Spannung zu hoch'] : r.status === 'ok' || r.status === 'notes' ? ['ok', 'Alle Module sind verstringt'] : ['warn', 'Bitte Strings prüfen'])
+    ? (T.unplaced ? ['err', `${T.unplaced} von ${T.N} Modulen noch nicht verstringt`] : zuHoch ? ['err', 'Spannung zu hoch'] : spDcZuHoch(r).length ? ['err', 'DC/AC-Grenze überschritten'] : r.oriStats.some(o => o.placed > o.N) ? ['warn', 'Mehr Module verstringt als eingetragen'] : r.status === 'ok' || r.status === 'notes' ? ['ok', 'Alle Module sind verstringt'] : ['warn', 'Bitte Strings prüfen'])
     : { ok: ['ok', 'Alle Module sind ausgelegt'], notes: ['ok', 'Alle Module sind ausgelegt'], partial: ['err', `${T.unplaced} von ${T.N} Modulen passen nicht`],
     fail: ['err', 'Auslegung nicht möglich'], empty: ['info', 'Noch keine Module eingetragen'] }[r.status] || ['info', ''];
   let h = `<div class="sp-banner sp-${bm[0]}"><b>${esc(bm[1])}</b><span>${esc(spKurz(r, man))}</span></div>`;
