@@ -1282,6 +1282,7 @@
   .sp-fehlt .sp-mods i { background: transparent; border: 1px dashed var(--danger); }
   .sp-prob { display: flex; flex-direction: column; gap: 2px; padding: 9px 12px; border-radius: 10px; margin-bottom: 8px; font-size: 13px; border: 1px solid; }
   .sp-prob.sp-ok { background: #f3faf4; }
+  .sp-gruende h3 { margin: 0 0 10px; font-size: 15px; } .sp-gruende .sp-prob:last-child { margin-bottom: 0; }
   @media (max-width: 700px) {
     .sp-wr-erg { padding: 14px; }
     .sp-tiles { grid-template-columns: 1fr 1fr; }
@@ -4780,6 +4781,58 @@ function spKurz(r, man) {
 }
 // Farbe gehört fest zum MPPT: sie bleibt gleich, auch wenn andere MPPT frei werden oder dazukommen
 function spFarben(r) { const c = {}; let i = 0; r.wrs.forEach(w => w.mp.forEach(p => { c[w.i + '.' + p.mi] = SP_PAL[i++ % SP_PAL.length]; })); return c; }
+// Ursachen im Klartext, wenn die Auslegung nicht aufgeht (a: err | warn). Reihenfolge: zuerst, was grundsätzlich nicht geht.
+const SP_TIEF = 80; // DC/AC in %, darunter gilt ein Wechselrichter als schlecht ausgelastet
+function spGruende(r, st) {
+  const man = spIstMan(st), ctx = r.ctx, G = ctx.G, L = [], T = r.totals, push = (a, t, x) => L.push({ a, t, x });
+  const used = G.filter(g => g.N > 0), Z = (n, d = 0) => spZahl(n, d), mod = n => `${Z(n)} ${n === 1 ? 'Modul' : 'Module'}`;
+  if (!used.length) return L;
+  const ohne = [...new Set(used.filter(g => !g.valid).map(g => g.tname))];
+  if (ohne.length) push('err', 'Moduldaten fehlen', `Bei «${ohne.join('», «')}» fehlen Leistung oder Uoc.`);
+  ctx.wr.filter(w => !w.active).forEach(w => push('err', `${w.name}: Angaben fehlen`, 'AC-Leistung, MPPT oder Eingänge sind nicht eingetragen. Dieser Wechselrichter wird nicht verwendet.'));
+  const aktiv = ctx.wr.filter(w => w.active), gut = used.filter(g => g.valid);
+  if (!aktiv.length || !gut.length) return L;
+  // Spannung / Mindestlänge
+  aktiv.forEach(w => gut.filter(g => w.hi[g.k] < w.lo).forEach(g => push('err', `${w.name}: Spannung passt nicht zu ${g.name}`,
+    `Erlaubt sind höchstens ${Z(w.hi[g.k])} Module je String (${Z(w.w.umax)} V, Uoc kalt ${Z(g.uk, 1)} V je Modul), verlangt sind mindestens ${w.lo}.`)));
+  const ok = aktiv.filter(w => w.ok); if (!ok.length) return L;
+  // Leistung aller Wechselrichter zusammen
+  const cap = ok.reduce((s, w) => s + w.capKW, 0), will = gut.reduce((s, g) => s + g.N * g.pmax / 1000, 0), zuKlein = will > cap + 1e-9;
+  if (zuKlein) push('err', 'Wechselrichter zu klein', `Die Module haben ${Z(will, 1)} kWp, die Wechselrichter dürfen zusammen höchstens ${Z(cap, 1)} kWp aufnehmen (DC/AC-Grenze). Das sind ${Z(will - cap, 1)} kWp oder rund ${mod(gut.reduce((s, g) => s + g.N, 0) - ok.reduce((s, w) => s + Math.floor(w.capKW * 1000 / ctx.pAvg + 1e-9), 0))} zu viel.`);
+  // MPPT und Eingänge
+  const need = r.oriStats.filter(o => o.N > 0 && o.valid && o.minMppt > 0), brauch = need.reduce((s, o) => s + o.minMppt, 0);
+  const platz = k => ctx.vw.filter(v => v.hi[k] >= v.lo).reduce((s, v) => s + v.M * v.K * v.hi[k], 0);
+  const mppt = brauch > ctx.Mtot, eng = need.filter(o => platz(o.k) < o.N);
+  if (mppt) push('err', 'Zu wenig MPPT', `Nötig sind mindestens ${brauch} (${need.map(o => `${o.name}: ${o.minMppt}`).join(', ')}), vorhanden sind ${ctx.Mtot}.${need.length > 1 ? ' Jede Fläche braucht eigene MPPT.' : ''}`);
+  else eng.forEach(o => push('err', `Zu wenig Eingänge für ${o.name}`, `Auf alle Eingänge passen höchstens ${mod(platz(o.k))}, eingetragen sind ${Z(o.N)}.`));
+  // Fläche zu klein für einen String
+  const kurz = new Set();
+  gut.forEach(g => { const lo = Math.min(...ok.map(w => w.lo)); if (g.N < lo) { kurz.add(g.k); push('err', `${g.name}: zu wenig Module für einen String`, `${mod(g.N)} eingetragen, mindestens ${lo} je String verlangt.`); } });
+  if (man) {
+    r.wrs.forEach(w => w.mp.forEach(q => { if (!q.s) return; const g = G[q.ori], u = q.L * g.uk, n = `${w.name} · MPPT ${q.mi + 1}`;
+      if (w.w.umax > 0 && u > w.w.umax) push('err', `${n}: Spannung zu hoch`, `${q.L} Module ergeben bei Kälte ${Z(u)} V, erlaubt sind ${Z(w.w.umax)} V. Höchstens ${Math.floor(w.w.umax / g.uk)} Module je String.`);
+      else if (q.L < w.lo) push('warn', `${n}: String zu kurz`, `${mod(q.L)} je String, das eingestellte Minimum ist ${w.lo}.`); }));
+    spDcZuHoch(r).forEach(w => { const zuviel = w.kwp - w.w.ac * w.w.dcmax / 100;
+      push('err', `${w.name}: überlastet`, `DC/AC ${Z(w.ratio * 100)} %, erlaubt sind ${Z(w.w.dcmax)} %. Das sind ${Z(zuviel, 1)} kWp oder rund ${mod(Math.ceil(zuviel * 1000 / ctx.pAvg - 1e-9))} zu viel.`); });
+    r.oriStats.forEach(o => { if (o.placed > o.N) push('warn', `${o.name}: zu viele Module verstringt`, `${Z(o.placed)} in den Strings, eingetragen sind ${Z(o.N)}.`);
+      else if (o.unplaced > 0 && T.placed > 0 && !kurz.has(o.k)) push('err', `${o.name}: noch nicht fertig verstringt`, `Noch keinem MPPT zugeteilt: ${mod(o.unplaced)}. ${T.mpptTotal > T.mpptUsed ? `Freie MPPT: ${T.mpptTotal - T.mpptUsed}.` : 'Alle MPPT sind schon belegt.'}`); });
+  } else {
+    if (!zuKlein) r.capHits.forEach(c => push('err', `${c.wr.name}: überlastet`, `Mehr als ${Z(c.wr.capKW, 1)} kWp (DC/AC ${Z(c.wr.w.dcmax)} %) sind nicht erlaubt. Kein Platz für ${mod(c.removed)}.`));
+    if (!mppt && !eng.length) r.oriStats.forEach(o => { if (o.unplacedSlots > 0 && o.valid && !kurz.has(o.k) && platz(o.k) > 0) {
+      // reichen die zugeteilten MPPT der Menge nach, liegt es an den gleich langen Strings
+      const reicht = r.wrs.reduce((s, w) => s + w.mp.filter(q => q.ori === o.k).reduce((a, q) => a + q.K * w.hi[o.k], 0), 0) >= o.N;
+      if (reicht || T.mpptTotal > T.mpptUsed) push('err', `${o.name}: Modulzahl geht nicht auf`, `Am selben MPPT müssen alle Strings gleich lang sein. Das geht mit ${o.N} auf ${o.mppt} MPPT nicht auf, übrig: ${mod(o.unplacedSlots)}.`);
+      else push('err', `${o.name}: zu wenig MPPT`, `Alle ${T.mpptTotal} MPPT sind vergeben, kein Platz für ${mod(o.unplacedSlots)}.${used.length > 1 ? ' Jede Fläche braucht eigene MPPT.' : ''}`); } });
+  }
+  // Auslastung zu gering: erst beurteilen, wenn alles verteilt ist
+  if (!T.unplaced && T.placed > 0) r.wrs.forEach(w => { if (w.ratio * 100 < SP_TIEF) push('warn', w.mods ? `${w.name}: Auslastung zu gering` : `${w.name}: nicht belegt`,
+    w.mods ? `Nur ${Z(w.kwp, 1)} kWp auf ${Z(w.w.ac, w.w.ac % 1 ? 1 : 0)} kW, DC/AC ${Z(w.ratio * 100)} %. Unter ${SP_TIEF} % ist der Wechselrichter eher zu gross.` : 'Alle Module haben auf den anderen Wechselrichtern Platz.'); });
+  return L;
+}
+function spGruendeHtml(r, st) {
+  const L = spGruende(r, st); if (!L.length) return '';
+  return `<div class="card sp-gruende"><h3>${L.some(x => x.a === 'err') ? 'Das ist das Problem' : 'Hinweise zur Auslegung'}</h3>${L.map(x => `<div class="sp-prob sp-${x.a}"><b>${esc(x.t)}</b><span>${esc(x.x)}</span></div>`).join('')}</div>`;
+}
 function spErgebnisHtml(r, st) {
   const T = r.totals, G = r.ctx.G, oc = k => SP_OC[G[k].o];
   const man = spIstMan(st), zuHoch = man ? spZuHoch(r).length : 0;
@@ -4789,6 +4842,7 @@ function spErgebnisHtml(r, st) {
     fail: ['err', 'Auslegung nicht möglich'], empty: ['info', 'Noch keine Module eingetragen'] }[r.status] || ['info', ''];
   let h = `<div class="sp-banner sp-${bm[0]}"><b>${esc(bm[1])}</b><span>${esc(spKurz(r, man))}</span></div>`;
   if (r.status === 'empty') return h;
+  h += spGruendeHtml(r, st);
   h += `<div class="sp-kpis">
     <div><span>Module platziert</span><b>${spZahl(T.placed)}</b><small>von ${spZahl(T.N)}</small></div>
     <div><span>DC-Leistung</span><b>${spZahl(T.kwp, 1)}</b><small>kWp</small></div>
