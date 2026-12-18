@@ -1,5 +1,6 @@
 // Netz zuerst (damit Änderungen auf GitHub sofort ankommen), bei fehlender Verbindung aus dem Cache
-const CACHE = 'ckw-projekte-v75'; // v75: Controlling mit Gesamtprojekt zuerst, Ampel je Profitcenter
+const CACHE = 'ckw-projekte-v76'; // v76: Tabellen passen sich der Breite an, keine abgeschnittenen Beträge
+// v75: Controlling mit Gesamtprojekt zuerst, Ampel je Profitcenter
 // v74: Modul-Bibliothek, mehrere Module/WR, Strom- und Spannungsprüfung, Versionskonflikte, DB-Verlauf
 // v73: Verteilung der Strings neu
 // v72: Stringplan zeigt die Ursache, wenn die Auslegung nicht aufgeht

@@ -218,7 +218,7 @@
   .mat-kat .mat-cb { accent-color: #fff; }
   .mat-tab tr.mat-neu td { animation: matNeu 1.6s ease-out; }
   @keyframes matNeu { from { background: #fff3c4; } }
-  .mat-tab { width: 100%; min-width: 1330px; border-collapse: collapse; font-size: 13px; }
+  .mat-tab { width: 100%; min-width: 1150px; border-collapse: collapse; font-size: 13px; }
   .mat-tab th { position: sticky; top: 0; z-index: 1; background: #f4f3ee; text-align: left; font-size: 12px; padding: 7px 6px; border-bottom: 1px solid var(--line); }
   .mat-tab td { padding: 3px 4px; border-bottom: 1px solid #eef1f5; vertical-align: middle; }
   .mat-tab input:not([type=checkbox]), .mat-tab select { width: 100%; min-width: 0; padding: 5px 7px; font-size: 13px; height: 30px; }
@@ -908,14 +908,15 @@
     table.wk { min-width: 0; }
   }
   /* Controlling (Kosten und DB-Prognose) */
-  .kt-grid { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 18px; align-items: start; margin-bottom: 18px; }
+  .kt-breite { container: ktbreite / inline-size; }
+  .kt-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr) minmax(0, .95fr); gap: 18px; align-items: start; margin-bottom: 18px; }
   .kt-grid > .card { margin-bottom: 0; }
   /* schmaler: Projekt und DB-Prognose nebeneinander, Kostentabelle darunter in voller Breite */
-  @media (max-width: 1150px) { .kt-grid { grid-template-columns: 1fr 1fr; } .kt-grid > .kt-c3 { order: 1; } .kt-grid > .kt-kosten { order: 2; grid-column: 1 / -1; } }
+  @container ktbreite (max-width: 1060px) { .kt-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .kt-grid > .kt-c3 { order: 1; } .kt-grid > .kt-kosten { order: 2; grid-column: 1 / -1; } }
   table.kt-ct { min-width: 400px; }
   .seg { flex-wrap: wrap; }
-  @media (max-width: 700px) { .kt-grid { grid-template-columns: 1fr; } }
-  .kt-result { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--ink); color: #fff; }
+  @container ktbreite (max-width: 600px) { .kt-grid { grid-template-columns: minmax(0, 1fr); } }
+  .kt-result { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--ink); color: #fff; }
   .kt-result span { opacity: .75; font-size: 13px; }
   .kt-result b { font-size: 17px; font-weight: 600; white-space: nowrap; }
   .kt-zonen { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); margin-top: 8px; }
@@ -987,11 +988,12 @@
   .kt-gauge .c { position: absolute; left: 0; right: 0; top: 36%; text-align: center; }
   .kt-gauge .v { font-size: 36px; font-weight: 600; letter-spacing: -.02em; }
   .kt-gauge .v small { font-size: 17px; color: var(--muted); }
-  .kt-gauge .s { font-size: 12px; color: var(--muted); }
+  .kt-gauge .s { padding: 0 30px; line-height: 1.35; font-size: 12px; color: var(--muted); }
   .kt-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin: 0 0 8px; }
   .kt-legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
-  .kt-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
-  .kt-stat { background: #f7f6f2; border-radius: 12px; padding: 9px 12px; min-width: 0; }
+  .kt-grid input[type=date] { padding: 8px 6px 8px 8px; letter-spacing: -.01em; } .kt-grid input[type=date]::-webkit-calendar-picker-indicator { margin-left: 0; padding: 0; }
+  .kt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 8px; margin-top: 4px; }
+  .kt-stat { background: #f7f6f2; border-radius: 12px; padding: 9px 10px; min-width: 0; }
   .kt-stat .l { font-size: 11.5px; color: var(--muted); }
   .kt-stat .v { font-size: 15px; font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
   .kt-pos { color: var(--kt-ok) !important; } .kt-neg { color: var(--kt-bad) !important; } .kt-wrn { color: var(--kt-warn) !important; } .kt-loss { color: var(--kt-loss) !important; font-weight: 600; }
@@ -1210,6 +1212,93 @@
     #installKnopf { bottom: calc(84px + env(safe-area-inset-bottom)); }
     .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
   }
+  /* Breite Tabellen: richten sich nach dem Platz in der Karte statt nach dem Fenster; wird es eng, steht jede Zeile als Block mit Beschriftung */
+  .tw-k { container: tabelle / inline-size; }
+  table.kt-hist th { white-space: normal; vertical-align: bottom; }
+  table.kt-ct.kt-kost { min-width: 0; table-layout: fixed; }
+  .kt-kost select.kt-pcsel { width: 68px; } .kt-kost .kt-gwz { gap: 4px; font-size: 13.5px; } table.kt-verl th, table.kt-verl td { padding-left: 4px; padding-right: 4px; }
+  .kt-kost th { vertical-align: bottom; } .kt-kost .kt-gwz > span { overflow-wrap: anywhere; hyphens: auto; }
+  table.kt-ct.kt-kost td:last-child, table.kt-ct.kt-kost th:last-child { white-space: nowrap; padding-left: 0; padding-right: 8px; text-align: right; }
+  table.kt-ct.kt-kost tr.kt-plain td { text-align: left; padding-left: 10px; }
+  @container tabelle (max-width: 560px) {
+    .kt-verl, .kt-verl tbody { display: block; } .kt-verl thead { display: none; }
+    .kt-verl tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; padding: 10px 8px; border-bottom: 1px solid var(--line); border-radius: 10px; } .kt-verl tr.cur { background: #f7f6f2; }
+    table.kt-verl td { display: block; border: 0; padding: 0; } table.kt-verl td:first-child { grid-column: 1 / -1; font-weight: 600; }
+    .kt-verl td:not(:first-child)::before { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+    .kt-verl td:nth-child(2)::before { content: 'Fortschritt'; } .kt-verl td:nth-child(3)::before { content: 'Ist CHF'; } .kt-verl td:nth-child(4)::before { content: '+ noch kommt'; }
+    .kt-verl td:nth-child(5)::before { content: '= Landung'; } .kt-verl td:nth-child(6)::before { content: 'DB'; } .kt-verl td:nth-child(7)::before { content: 'Δ zu Verkauf'; }
+  }
+  @container tabelle (max-width: 1000px) {
+    table.mat-tab, .mat-tab tbody { display: block; min-width: 0; } .mat-tab thead { display: none; }
+    .mat-tab tr[data-id] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 8px; position: relative; padding: 10px 10px 10px 38px; border-bottom: 1px solid var(--line); }
+    .mat-tab tr[data-id] td { display: block; padding: 0; border: 0; min-width: 0; background: none; } .mat-tab tr[data-id].mat-sel { background: #eef5fd; }
+    .mat-tab tr[data-id] td:nth-child(1) { position: absolute; left: 10px; top: 16px; } .mat-tab tr[data-id] td:nth-child(11) { position: absolute; right: 6px; top: 8px; }
+    .mat-tab tr[data-id] td:nth-child(3) { order: -2; grid-column: 1 / -1; padding-right: 32px; } .mat-tab tr[data-id] td:nth-child(5) { order: -1; }
+    .mat-tab tr[data-id] td:not(:nth-child(1)):not(:nth-child(3)):not(:nth-child(11))::before { display: block; font-size: 11px; color: var(--muted); margin-bottom: 1px; }
+    .mat-tab tr[data-id] td:nth-child(2)::before { content: 'Art.-Nr.'; } .mat-tab td:nth-child(4)::before { content: 'Kategorie'; } .mat-tab td:nth-child(5)::before { content: 'Stk. / m'; } .mat-tab td:nth-child(6)::before { content: 'Wo?'; }
+    .mat-tab td:nth-child(7)::before { content: 'Status'; } .mat-tab td:nth-child(8)::before { content: 'Bestellt / reserviert'; } .mat-tab td:nth-child(9)::before { content: 'Lieferung'; } .mat-tab td:nth-child(10)::before { content: '→ Protokolle'; }
+    .mat-tab tr.mat-kat, .mat-tab tr.mat-hinweis { display: flex; } .mat-tab tr.mat-kat td:last-child, .mat-tab tr.mat-hinweis td:nth-child(2) { flex: 1; }
+  }
+  @container tabelle (max-width: 560px) { .mat-tab tr[data-id] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @container tabelle (max-width: 430px) {
+    .kt-kost, .kt-kost tbody, .kt-kost thead { display: block; } .kt-kost colgroup { display: none; }
+    .kt-kost tr { display: grid; grid-template-columns: minmax(0, 1fr) 96px 72px; align-items: center; background: #f7f6f2; border-radius: 12px; padding: 5px 4px; margin-bottom: 6px; }
+    .kt-kost thead tr { display: block; background: none; padding: 0; margin: 0; } .kt-kost th:first-child { display: block; } .kt-kost th:not(:first-child) { display: none; }
+    table.kt-ct.kt-kost tbody tr td { background: none; } .kt-kost tbody tr:not([class]) td:first-child { grid-column: 1 / -1; } .kt-kost tbody tr:not([class]) td:nth-child(2) { padding-left: 10px; text-align: left; } .kt-kost .kt-std { width: 64px; }
+    .kt-kost tr.kt-plain, .kt-kost tr.kt-sum, .kt-kost tr.kt-total { display: flex; background: none; padding: 0; } .kt-kost tr.kt-sum { border-top: 1px solid var(--line); border-radius: 0; } table.kt-ct.kt-kost tr.kt-sum td { border: 0; }
+    .kt-kost tr.kt-sum td:first-child, .kt-kost tr.kt-total td:first-child { flex: 1; } .kt-kost tr.kt-total { background: var(--ink); } .kt-kost td:empty { padding: 0; }
+  }
+  @container tabelle (max-width: 720px) {
+    table.kt-ct.kt-pc, .kt-pc tbody { display: block; min-width: 0; } .kt-pc thead, .kt-pc colgroup { display: none; }
+    .kt-pc tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 10px; position: relative; padding: 10px 12px; margin-bottom: 8px; background: #f7f6f2; border-radius: 12px; }
+    .kt-pc tr.kt-plain { display: block; padding: 2px 0; background: none; } .kt-pc tr.kt-pc-ganz { background: #ecebe5; } .kt-pc tr.kt-pc-mein { background: #fff; box-shadow: inset 0 0 0 2px var(--ink); }
+    table.kt-ct.kt-pc tbody tr td { display: block; background: none; border: 0; padding: 0; }
+    table.kt-ct.kt-pc tr:not(.kt-plain) td:first-child { grid-column: 1 / -1; padding-right: 34px; }
+    table.kt-ct.kt-pc tr:not(.kt-plain) td:last-child { position: absolute; top: 8px; right: 8px; }
+    .kt-pc tr:not(.kt-plain) td:not(:first-child):not(:last-child)::before { display: block; font-size: 11px; font-weight: 400; color: var(--muted); text-align: right; margin-bottom: 2px; }
+    .kt-pc td:nth-child(2)::before { content: 'VK CHF'; } .kt-pc td:nth-child(3)::before { content: 'EK CHF'; } .kt-pc td:nth-child(4)::before { content: 'Aufgelaufen'; }
+    .kt-pc td:nth-child(5)::before { content: '+ erwartet'; } .kt-pc td:nth-child(6)::before { content: 'DB Verkauf'; } .kt-pc td:nth-child(7)::before { content: 'DB Prognose'; }
+  }
+  @container tabelle (max-width: 430px) {
+    .kt-preis, .kt-preis tbody { display: block; } .kt-preis colgroup, .kt-preis thead { display: none; } table.kt-ct.kt-preis { min-width: 0; }
+    .kt-preis tr { display: grid; grid-template-columns: 90px minmax(0, 1fr) 36px; align-items: center; background: #f7f6f2; border-radius: 12px; padding: 6px; margin-bottom: 6px; }
+    table.kt-ct.kt-preis tbody tr td { background: none; } .kt-preis td:first-child { grid-column: 1 / 3; } .kt-preis td:last-child { grid-column: 3; grid-row: 1; }
+  }
+  @container tabelle (max-width: 1240px) {
+    table.std-tab, .std-tab tbody { display: block; min-width: 0; } .std-tab tr:has(th) { display: none; }
+    .std-tab tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 46%), 1fr)); gap: 8px 10px; align-items: end; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    table.std-tab td { display: block; padding: 0; border: 0; min-width: 0; } table.std-tab td input:not([type=color]), table.std-tab td select { min-width: 0 !important; width: 100%; }
+    .std-tab td:not(:last-child)::before { display: block; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .std-tab td:nth-child(1)::before { content: 'Farbe'; } .std-tab td:nth-child(2)::before { content: 'Gewerk'; } .std-tab td:nth-child(3)::before { content: 'Kontakt (CRM)'; } .std-tab td:nth-child(4)::before { content: 'Firma'; } .std-tab td:nth-child(5)::before { content: 'Kontaktperson'; }
+    .std-tab td:nth-child(6)::before { content: 'Telefon'; } .std-tab td:nth-child(7)::before { content: 'E-Mail'; } .std-tab td:nth-child(8)::before { content: 'Mailvorlage'; } .std-tab td:nth-child(9)::before { content: 'Gruppe'; }
+  }
+  @container tabelle (max-width: 980px) {
+    .t-block, .t-block tbody { display: block; } .t-block tr:has(th) { display: none; }
+    .t-block tr { display: grid; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: start; } .t-block tr:last-child { border-bottom: 0; }
+    .t-block td { display: block; border: 0; padding: 0; min-width: 0; overflow-wrap: anywhere; } .t-block td:empty { display: none; }
+    .t-block td:first-child { grid-row: 1; grid-column: 1 / -2; white-space: normal !important; font-weight: 600; } .t-block td:last-child { grid-row: 1; grid-column: -2 / -1; text-align: right; }
+    .t-termine tr { grid-template-columns: auto auto auto 1fr auto; } .t-termine td:nth-child(2), .t-termine td:nth-child(7) { grid-column: 1 / -1; }
+    .t-termine td:nth-child(4)::before { content: 'bis '; color: var(--muted); } .t-termine td:nth-child(5)::after { content: ' AT'; color: var(--muted); } .t-termine td:nth-child(6) { grid-column: 4 / -1; }
+    .t-gewerke tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; } .t-gewerke td[colspan] { grid-column: 1 / -1; } .t-gewerke td:nth-last-child(2)::before { content: 'Termine: '; color: var(--muted); }
+    .t-gewerke td:nth-child(3):not(:last-child) { grid-column: 2 / -1; }
+  }
+  @container tabelle (max-width: 480px) {
+    .t-termine tr { grid-template-columns: auto auto minmax(0, 1fr); } .t-termine td:nth-child(6) { grid-column: 1 / -1; } .t-block td:first-child { grid-column: 1 / -1; }
+    .t-block td:last-child { grid-row: auto; grid-column: 1 / -1; text-align: left; margin-top: 4px; } .t-gewerke tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .kt-pc tr { gap: 8px 6px; padding: 10px 8px; } .kt-pc-st { white-space: normal; } .kt-verl tr { gap: 6px; } table.kt-verl td { font-size: 13px; }
+  }
+  @container tabelle (max-width: 620px) {
+    .kt-uebs, .kt-uebs tbody { display: block; } .kt-uebs thead { display: none; } .kt-uebs tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    table.kt-uebs td { display: block; border: 0; padding: 0; } table.kt-uebs td:first-child { grid-column: 1 / -1; } .kt-uebs td:nth-child(5) { grid-column: 1; }
+    .kt-uebs td:nth-child(5), .kt-uebs td:nth-child(6) { grid-row: 3; } .kt-uebs td:nth-child(7), .kt-uebs td:nth-child(8) { grid-row: 4; } .kt-uebs td:nth-child(7) { grid-column: 1; }
+    .kt-uebs td:not(:first-child)::before { display: block; font-size: 11px; font-weight: 400; color: var(--muted); } .kt-uebs td:nth-child(2)::before { content: 'VK CHF'; } .kt-uebs td:nth-child(3)::before { content: 'EK CHF'; } .kt-uebs td:nth-child(4)::before { content: 'Ist CHF'; }
+    .kt-uebs td:nth-child(5)::before { content: 'DB Verkauf'; } .kt-uebs td:nth-child(7)::before { content: 'DB Prognose'; } .kt-uebs td:nth-child(6)::before, .kt-uebs td:nth-child(8)::before { content: '%'; }
+  }
+  @media (max-width: 700px) { .sp-flaeche { flex-wrap: wrap; } .sp-flaeche .sp-zaehler input { min-width: 40px; padding-left: 2px; padding-right: 2px; } .sp-flaeche .sp-zaehler button { padding-left: 8px; padding-right: 8px; } .k-tab td.k-m:first-child { overflow-wrap: anywhere; } }
+  @container tabelle (max-width: 1000px) { .k-tab td:nth-child(5), .k-tab td:nth-child(6), .k-tab td:nth-child(3) { overflow-wrap: anywhere; } }
+  @container tabelle (max-width: 860px) { .k-tab th:nth-child(6), .k-tab td:nth-child(6) { display: none; } }
+  @container tabelle (max-width: 680px) { .k-tab th:nth-child(3), .k-tab td:nth-child(3) { display: none; } }
+  @media (max-width: 1000px) { .pv-tab th, .pv-tab td, th.dbv-r, td.dbv-r { padding-left: 4px; padding-right: 4px; } th.dbv-r { white-space: normal; } }
   /* Knopf «App installieren» unten in der Mitte */
   #installKnopf { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 70; display: flex; gap: 6px; background: #fff; padding: 6px; border-radius: 999px; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
   #installKnopf button { border-radius: 999px; white-space: nowrap; }
@@ -1230,6 +1319,7 @@
   .sp-man-wr > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13px; margin-bottom: 6px; }
   .sp-man-farbe { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
   .sp-man-zeile { display: grid; grid-template-columns: 84px minmax(140px, 1.4fr) minmax(90px, .8fr) minmax(90px, .8fr) minmax(170px, 1.4fr); gap: 10px; align-items: end; padding: 7px 0; border-top: 1px solid var(--line); }
+  @media (max-width: 1000px) { .sp-man-zeile { grid-template-columns: 70px repeat(3, minmax(0, 1fr)); } .sp-man-info { grid-column: 2 / -1; } }
   .sp-man-zeile:first-of-type { border-top: 0; }
   .sp-man-zeile > b { font-size: 13px; padding-bottom: 10px; }
   .sp-man-info { font-size: 12px; color: var(--muted); padding-bottom: 4px; line-height: 1.35; }
@@ -5594,7 +5684,7 @@ function materialDialog(pid) {
   // frühere Schreibweise «Solar Markt»
   (p.material?.zeilen || []).forEach(z => { if (z.wo === 'Solar Markt') z.wo = 'Solarmarkt'; });
   if (p.material) { const vorher = JSON.stringify(p.material); matAusProdukten(p); matKatZuordnen(p); if (JSON.stringify(p.material) !== vorher) save(); }
-  d.style.width = 'min(1240px, calc(100vw - 24px))';
+  d.style.width = 'min(1420px, calc(100vw - 24px))';
   d.innerHTML = `<div id="mat">${matInhalt(p)}</div>`;
   d.onkeydown = null;
   if (!d.open) d.showModal();
@@ -5638,10 +5728,10 @@ function matInhalt(p) {
       ${st.offen ? `<button class="sec sm" style="margin-left:auto" onclick="matAlleBestellt()" title="Alle offenen Artikel mit Menge auf «bestellt» (heute) setzen">Alle offenen als bestellt markieren</button>` : ''}</div>
     ${(L => L.length ? `<div class="note cloud-warn"><span><b>Aus den Produkten noch nicht verbunden:</b> ${esc(L.map(x => `${prodAnz(x) ? prodAnz(x) + ' × ' : ''}${x.detail.trim()}`).join(' · '))}. Steht es unten schon als Artikel, nicht nochmals einfügen.</span><div class="row"><button class="sec sm" onclick="matProdHolen(false)">Steht schon drin</button><button class="sm" onclick="matProdHolen(true)">Einfügen</button></div></div>` : '')(matFehlend(p))}
     ${matMehrBar(p)}
-    <div class="mat-scroll"><table class="mat-tab"><thead><tr><th style="width:34px"><input type="checkbox" class="mat-cb" title="Alle Artikel auswählen" ${alle ? 'checked' : ''} onchange="matWaehlen('alle',this.checked)"></th>
-      <th style="width:84px">Art.-Nr.</th><th>Bezeichnung</th><th style="width:132px">Kategorie</th><th style="width:72px">Stk. / m</th><th style="width:122px">Wo?</th>
-      <th style="width:112px">Status</th><th style="width:132px">Bestellt / reserviert</th><th style="width:132px">Lieferung</th>
-      <th style="width:190px" title="Angehakte Artikel erscheinen in Zwischenabnahme, Abnahmeprotokoll und ${rapportName(p)}">→ Protokolle</th><th style="width:30px"></th></tr></thead>
+    <div class="mat-scroll tw-k"><table class="mat-tab"><thead><tr><th style="width:34px"><input type="checkbox" class="mat-cb" title="Alle Artikel auswählen" ${alle ? 'checked' : ''} onchange="matWaehlen('alle',this.checked)"></th>
+      <th style="width:84px">Art.-Nr.</th><th>Bezeichnung</th><th style="width:122px">Kategorie</th><th style="width:66px">Stk. / m</th><th style="width:112px">Wo?</th>
+      <th style="width:112px">Status</th><th style="width:124px">Bestellt / reserviert</th><th style="width:124px">Lieferung</th>
+      <th style="width:160px" title="Angehakte Artikel erscheinen in Zwischenabnahme, Abnahmeprotokoll und ${rapportName(p)}">→ Protokolle</th><th style="width:30px"></th></tr></thead>
       <tbody>${matGruppen(p).map(g => ui.matNur ? { ...g, zeilen: g.zeilen.filter(z => z.ergaenzt) } : g).filter(g => !ui.matNur || g.zeilen.length).map(g => { const A = g.zeilen.filter(z => z.typ === 'artikel'), an = A.length && A.every(z => matSel.has(z.id)), mitM = A.filter(z => String(z.menge).trim()).length;
         return `<tr class="mat-kat mat-kat-${g.k}"><td>${A.length ? `<input type="checkbox" class="mat-cb" title="Alle Artikel dieser Kategorie auswählen" ${an ? 'checked' : ''} onchange="matWaehlen('kat:${g.k}',this.checked)">` : ''}</td>
           <td colspan="10"><b>${g.i} ${esc(g.l)}</b><span>${A.length ? `${A.length} Artikel${mitM ? ` · ${mitM} mit Menge` : ''}` : 'noch keine Artikel'}</span></td></tr>`
@@ -8028,7 +8118,7 @@ function viewTermine(p) {
     </div>
     ${termine.length ? gantt(p, termine) : '<div class="empty">Noch keine Termine erfasst.</div>'}
   </div>
-  ${termine.length ? `<div class="card"><h3>Termine</h3><div class="table-wrap"><table>
+  ${termine.length ? `<div class="card"><h3>Termine</h3><div class="table-wrap tw-k"><table class="t-block t-termine">
     <tr><th>Gewerk</th><th>Tätigkeit</th><th>Start</th><th>Ende</th><th>AT</th><th>Ich vor Ort</th><th>Bemerkung</th><th></th></tr>
     ${termine.map(x => { const g = gewerk(p, x.gewerkId); return `<tr>
       <td style="white-space:nowrap"><span class="swatch" style="background:${g.farbe}"></span>${esc(g.name)}${seiteTag(g)}</td>
@@ -8300,7 +8390,7 @@ function viewGewerke(p) {
   ${GW_ARTEN.map(([art, titel]) => {
     const liste = p.gewerke.map(r => gewerk(p, r.id)).filter(x => artOf(x) === art);
     if (!liste.length) return '';
-    return `<div class="card"><h3>${titel} <span class="muted" style="font-weight:400">· ${liste.length}</span></h3><div class="table-wrap"><table>
+    return `<div class="card"><h3>${titel} <span class="muted" style="font-weight:400">· ${liste.length}</span></h3><div class="table-wrap tw-k"><table class="t-block t-gewerke">
       <tr><th>Gewerk</th><th>Firma</th><th>Kontaktperson</th><th>Telefon / E-Mail</th><th>Ort</th><th>Termine</th><th></th></tr>
       ${liste.map(x => `<tr class="click" onclick="gewerkDialog('${p.id}','${x.id}')">
         <td><span class="swatch" style="background:${x.farbe}"></span>${x.std ? '<span title="Standard-Gewerk" style="color:var(--bar)">★</span> ' : ''}${esc(x.name)}
@@ -8642,7 +8732,7 @@ function viewKontakte() {
     const l = liste.filter(g => g.c.art === art), kunde = art === 'kunde', intern = art === 'intern';
     if (!l.length) return '';
     // Klick öffnet die Firma (alle Personen) bzw. den Kontakt; auf dem Handy nur Name und Telefon (Klasse k-m), der Rest in der Ansicht
-    return `<div class="card"><h3>${titel} <span class="muted" style="font-weight:400">· ${l.length}</span></h3><div class="table-wrap"><table class="k-tab">
+    return `<div class="card"><h3>${titel} <span class="muted" style="font-weight:400">· ${l.length}</span></h3><div class="table-wrap tw-k"><table class="k-tab">
       <tr><th class="k-m">${intern ? 'Name' : 'Firma / Name'}</th><th>${intern ? 'Firma' : 'Personen'}</th><th>${kunde ? 'Info' : 'Gewerk / Rolle'}</th><th class="k-m">Telefon</th><th>E-Mail</th><th>Ort / Adresse</th></tr>
       ${l.map(g => {
         const c = g.c, leute = (g.firma ? g.L.map(x => x.name) : istHaushalt(c) ? kPersonen(c).map(x => x.name) : []).filter(Boolean);
@@ -9312,7 +9402,7 @@ function viewStandard() {
     return `<div class="card">
       <div class="ck-head"><h3 style="margin:0">${titel} <span class="muted" style="font-weight:400">· ${zeilen.length}</span></h3>
         <button class="sm" onclick="addStd('${art}')">＋ Gewerk</button></div>
-      ${zeilen.length ? `<div class="table-wrap"><table class="std-tab">
+      ${zeilen.length ? `<div class="table-wrap tw-k"><table class="std-tab">
         <tr><th style="width:50px">Farbe</th><th>Gewerk</th><th>Kontakt (CRM)</th><th>Firma</th><th>Kontaktperson</th><th>Telefon</th><th>E-Mail</th><th>Mailvorlage</th><th>Gruppe</th><th></th></tr>
         ${zeilen.map(({ g, i }) => {
           const c = kontaktById(g.crm), gesperrt = c ? 'disabled title="kommt aus dem CRM"' : '';
@@ -10230,8 +10320,8 @@ function ktPcBlock(p, c, w) {
   const zuViel = m.vk < 0 || m.ek < 0 || m.ist < 0;
   const nt = ktNachtraege(p.ktr).length > 0, ohne = r.andere.filter(x => !x.leer && ktPcStatus(x).cls === 'n');
   return `<div class="card">
-    <div class="ck-head"><h3 style="margin:0">Gesamtprojekt und Profitcenter</h3><span class="muted" style="font-size:12px">VK und EK sind die Vorgabe vom Verkauf · nur die Kosten verändern die DB-Prognose</span></div>
-    <div class="table-wrap"><table class="kt-ct kt-pc">
+    <div class="ck-head" style="flex-wrap:wrap"><h3 style="margin:0">Gesamtprojekt und Profitcenter</h3><span class="muted" style="font-size:12px">VK und EK sind die Vorgabe vom Verkauf · nur die Kosten verändern die DB-Prognose</span></div>
+    <div class="table-wrap tw-k"><table class="kt-ct kt-pc">
       <colgroup><col class="kt-pc-name"><col style="width:12.5%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:10%"><col style="width:10.5%"><col style="width:11%"><col style="width:5%"></colgroup>
       <thead><tr><th>Profitcenter</th><th class="kt-num">VK CHF</th><th class="kt-num">EK CHF</th><th class="kt-num" title="Aufgelaufene Kosten dieser Erfassung">Aufgelaufen KW ${ktKw(w.date)}</th><th class="kt-num">+ erwartet</th><th class="kt-num">DB Verkauf</th><th class="kt-num">DB Prognose</th><th></th></tr></thead>
       <tbody><tr class="kt-pc-ganz"><td>Gesamtprojekt<div class="muted" style="font-size:12px;font-weight:400">${nt ? 'inkl. Nachträge' : 'hier eintragen'}</div></td>
@@ -10263,7 +10353,7 @@ function ktPcUebersicht(infos) {
   const db = x => { const kl = KT_TXT[ktClassify(x.prog, x.plan)]; return `<td>${ktFmt(x.vk - x.ek)}</td><td>${x.vk > 0 ? ktPct((x.vk - x.ek) / x.vk * 100) : '–'}</td>${voll.length ? `<td class="${kl}">${ktFmt(x.prog)}</td><td class="${kl}">${x.pVk > 0 ? ktPct(x.prog / x.pVk * 100) : '–'}</td>` : '<td>–</td><td>–</td>'}`; };
   return `<div class="card">
     <div class="ck-head"><h3 style="margin:0">Mein PC ${KT_PC_MEIN.nr} · laufende Projekte</h3><span class="muted" style="font-size:12px">${voll.length < infos.length ? `${voll.length} von ${infos.length}` : infos.length} Projekte · Ist aus der letzten Erfassung</span></div>
-    <div class="table-wrap"><table class="kt-hist">
+    <div class="table-wrap tw-k"><table class="kt-hist kt-uebs">
       <thead><tr><th></th><th>VK CHF</th><th>EK CHF</th><th>Ist CHF</th><th>DB Verkauf</th><th>%</th><th>DB Prognose</th><th>%</th></tr></thead>
       <tbody><tr style="font-weight:600"><td>${ktPcName(KT_PC_MEIN)} · eigen</td><td>${ktFmt(s.vk)}</td><td>${ktFmt(s.ek)}</td><td>${ktFmt(s.ist)}</td>${db(s)}</tr>
         <tr><td>Gesamt alle PCs</td><td>${ktFmt(g.vk)}</td><td>${ktFmt(g.ek)}</td><td>${ktFmt(g.ist)}</td>${db(g)}</tr></tbody>
@@ -10421,10 +10511,10 @@ function viewKtProjekt(p) {
     <button class="sec sm" onclick="ktPdf('${id}')">PDF erstellen</button>
     ${zu ? '' : `<button class="sm" onclick="ktAbschlussDialog('${id}')">✓ Projekt abschliessen</button>`}
   </div>
-  <div class="kt-grid ${zu ? 'kt-locked' : ''}">
+  <div class="kt-breite"><div class="kt-grid ${zu ? 'kt-locked' : ''}">
     <div class="card">
       <h3>Projekt</h3>
-      <div class="grid" style="grid-template-columns:1fr 1fr">
+      <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));align-items:end">
         <div><label>${ktNachtraege(k).length ? 'Grundauftrag VK' : 'Verkauf VK'} (CHF)</label><input ${ktIn(k.vk, `ktSet('${id}','vk',this.value)`)}></div>
         <div><label>${ktNachtraege(k).length ? 'Grundauftrag EK' : 'Kosten EK'} (CHF)</label><input ${ktIn(k.ek, `ktSet('${id}','ek',this.value)`)}></div>
       </div>
@@ -10436,7 +10526,7 @@ function viewKtProjekt(p) {
         <select onchange="ktWoche('${id}',this.value)">${ktSorted(k).reverse().map(x => `<option value="${x.id}" ${x.id === w.id ? 'selected' : ''}>KW ${ktKw(x.date)} · ${fmt(x.date)}</option>`).join('')}</select>
         <button class="danger sm" title="Erfassung löschen" onclick="ktWocheWeg('${id}')">✕</button>
       </div>
-      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:10px">
+      <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;margin-top:10px">
         <div><label>Stichtag</label><input type="date" value="${w.date}" onchange="ktSet('${id}','date',this.value)"></div>
         <div><label>Aufgelaufene Kosten Ist (CHF)</label><input ${ktIn(w.ist, `ktSet('${id}','ist',this.value)`)}></div>
       </div>
@@ -10449,8 +10539,8 @@ function viewKtProjekt(p) {
     </div>
     <div class="card kt-kosten">
       <div class="ck-head"><h3 style="margin:0">Noch erwartete Kosten</h3><b>${ktChf(c.rest)}</b></div>
-      <div class="table-wrap"><table class="kt-ct">
-        <colgroup><col><col style="width:74px"><col style="width:112px"><col style="width:66px"></colgroup>
+      <div class="table-wrap tw-k"><table class="kt-ct kt-kost">
+        <colgroup><col><col style="width:58px"><col style="width:90px"><col style="width:62px"></colgroup>
         <thead><tr><th>Gewerke / Fremdleistungen · PC</th><th class="kt-num">Standard</th><th class="kt-num">CHF</th><th></th></tr></thead>
         <tbody>${gwRows}</tbody>
         <tr class="kt-plain"><td colspan="4"><button class="sec sm" onclick="ktGwNeu('${id}')">+ Position</button></td></tr>
@@ -10476,7 +10566,7 @@ function viewKtProjekt(p) {
       </div>
       <div class="kt-hint">${ktHint(c)}</div>
     </div>
-  </div>
+  </div></div>
   ${ktPcBlock(p, c, w)}
   <div class="card">
     <h3>Verlauf · Wo landen die Kosten?</h3>
@@ -10484,7 +10574,7 @@ function viewKtProjekt(p) {
       <span><i style="background:${KT_TH.plan}"></i>··· Plan (EK linear)</span><span><i style="background:${KT_TH.st['']}"></i>DB erreicht</span><span><i style="background:${KT_TH.st.w}"></i>bis ½ DB</span>
       <span><i style="background:${KT_TH.st.b}"></i>unter ½ DB</span><span><i style="background:${KT_TH.st.x}"></i>Verlust</span></div>
     <div class="kt-chart">${ktChartSVG(k, KT_TH, 270, w)}</div>
-    <div class="table-wrap" style="margin-top:12px"><table class="kt-hist">
+    <div class="table-wrap tw-k" style="margin-top:12px"><table class="kt-hist kt-verl">
       <thead><tr><th>Erfassung</th><th>Fortschritt</th><th>Ist CHF</th><th>+ noch kommt CHF</th><th>= Landung CHF</th><th>DB</th><th>Δ zu Verkauf</th></tr></thead>
       <tbody>${hist}</tbody></table></div>
   </div>
@@ -10606,7 +10696,7 @@ function viewKtEinst() {
   </div>
   <div class="card">
     <h3>Gewerke & Standardpreise (Controlling)</h3>
-    <div class="table-wrap"><table class="kt-ct">
+    <div class="table-wrap tw-k"><table class="kt-ct kt-preis">
       <colgroup><col><col style="width:150px"><col style="width:150px"><col style="width:40px"></colgroup>
       <thead><tr><th>Gewerk / Fremdleistung</th><th>Profitcenter</th><th class="kt-num">Standardpreis CHF</th><th></th></tr></thead>
       <tbody>${k.gewerke.map((g, i) => `<tr><td><input value="${esc(g.name)}" placeholder="Gewerk …" oninput="ktSg(${i},'name',this.value)"></td>
