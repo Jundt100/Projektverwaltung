@@ -4474,6 +4474,7 @@ function spRechnen(st) {
 function spAendern(pid, fn) {
   const p = findP(pid), x = spAktuell(p);
   if (!x) return;
+  ui.spManAlt = null; // «Rückgängig» gilt nur direkt nach dem Aktualisieren
   fn(x.st, x, p);
   // neue Fläche bei manueller Auslegung: Plan bleibt gültig (Fläche ist einfach noch nicht verstringt)
   if (x.st.man && x.st.man.ng < x.st.groups.length) x.st.man.ng = x.st.groups.length;
@@ -4509,6 +4510,56 @@ function spManSet(pid, wi, mi, feld, wert) {
     } else if (a[mi] && v > 0) a[mi][feld] = v;
   });
 }
+// Manuelle Auslegung an Module, Flächen und Wechselrichter anpassen: Fläche je MPPT bleibt, Module je String (nötigenfalls Anzahl Strings) werden
+// so wenig wie möglich geändert, bis die Modulzahl aufgeht und die Spannung passt. Reicht das nicht, kommen freie MPPT dazu.
+function spManFit(st) {
+  const ctx = spRechnen(st).ctx, G = ctx.G, neu = st.wrs.map((w, i) => ((st.man.wr[i] || []).slice())), slots = [];
+  ctx.wr.filter(w => w.active && w.ok).forEach(w => {
+    neu[w.i] = w.ks.map(() => null);
+    w.ks.forEach((K, mi) => { const e = (st.man.wr[w.i] || [])[mi]; slots.push({ w, mi, K, e: e && G[e.g] && G[e.g].N > 0 ? e : null }); });
+  });
+  // beste Verteilung von höchstens N Modulen auf die MPPT in L: zuerst möglichst viele Module, dann möglichst wenig Änderung
+  const loese = (L, k) => {
+    const N = G[k].N; let kosten = new Array(N + 1).fill(Infinity); kosten[0] = 0; const weg = [];
+    L.forEach(x => {
+      const lo = x.w.lo, hi = Math.min(x.w.hi[k], 99), O = [{ m: 0, c: x.e ? 1e6 : 0, v: null }];
+      for (let s = 1; s <= x.K; s++) for (let l = lo; l <= hi && s * l <= N; l++)
+        O.push({ m: s * l, c: x.e ? Math.abs(s - Math.min(x.K, x.e.s)) * 1000 + (l - x.e.L) ** 2 : 2000 + hi - l, v: { g: k, s, L: l } });
+      const n = new Array(N + 1).fill(Infinity), z = new Array(N + 1).fill(null);
+      for (let a = 0; a <= N; a++) if (kosten[a] < Infinity) for (const o of O) if (a + o.m <= N && kosten[a] + o.c < n[a + o.m]) { n[a + o.m] = kosten[a] + o.c; z[a + o.m] = o; }
+      kosten = n; weg.push(z);
+    });
+    let a = N; while (a > 0 && kosten[a] === Infinity) a--;
+    const rest = N - a, wahl = [];
+    for (let i = L.length - 1; i >= 0; i--) { const o = weg[i][a]; wahl[i] = o.v; a -= o.m; }
+    return { L, rest, wahl };
+  };
+  let frei = slots.filter(x => !x.e);
+  G.forEach((g, k) => {
+    if (!(g.N > 0) || !g.valid) { slots.forEach(x => { if (x.e && x.e.g === k) neu[x.w.i][x.mi] = x.e; }); return; }
+    let best = loese(slots.filter(x => x.e && x.e.g === k), k), L = best.L;
+    for (const x of frei) { if (!best.rest) break; if (x.w.hi[k] < x.w.lo) continue; L = [...L, x]; const v = loese(L, k); if (v.rest < best.rest) best = v; }
+    best.L.forEach((x, i) => { neu[x.w.i][x.mi] = best.wahl[i]; });
+    frei = frei.filter(x => !neu[x.w.i][x.mi]);
+  });
+  return neu;
+}
+function spManAktualisieren(pid) {
+  // Feld, in dem noch getippt wird, zuerst übernehmen
+  const akt = document.activeElement; if (akt && akt.matches('input,select,textarea')) akt.blur();
+  const x = spAktuell(findP(pid)); if (!x || !spIstMan(x.st)) return;
+  const alt = JSON.parse(JSON.stringify(x.st.man)), neu = spManFit(x.st), gl = (a, b) => (!a && !b) || !!(a && b && a.g === b.g && a.s === b.s && a.L === b.L);
+  let n = 0; neu.forEach((a, i) => { for (let m = 0; m < Math.max(a.length, (alt.wr[i] || []).length); m++) if (!gl(a[m], (alt.wr[i] || [])[m])) n++; });
+  if (n) { spAendern(pid, st => { st.man = { ng: st.groups.length, wr: neu }; }); ui.spManAlt = { id: x.id, man: alt }; render(); }
+  const r = spRechnen(x.st), teile = [n ? `Auslegung aktualisiert: ${n} MPPT angepasst.` : 'Keine Anpassung nötig oder möglich.'];
+  if (r.totals.unplaced) teile.push(`${r.totals.unplaced} Module haben keinen Platz.`);
+  r.wrs.filter(w => w.w.dcmax > 0 && w.ratio * 100 > w.w.dcmax + 1e-6).forEach(w => teile.push(`${w.name}: DC/AC ${spZahl(w.ratio * 100)} % ist über dem Limit von ${spZahl(w.w.dcmax)} %.`));
+  toast(teile.join(' '));
+}
+function spManZurueck(pid) {
+  const a = ui.spManAlt, x = spAktuell(findP(pid)); if (!a || !x || a.id !== x.id) return;
+  spAendern(pid, st => { st.man = a.man; }); toast('Deine vorherige Auslegung ist wieder da.');
+}
 function spManHtml(p, st, r) {
   const pid = p.id, man = !!(st.man && st.man.ng === st.groups.length), G = r.ctx.G;
   const seg = `<div class="seg"><button class="${man ? '' : 'on'}" onclick="spManModus('${pid}',false)">Automatisch</button><button class="${man ? 'on' : ''}" onclick="spManModus('${pid}',true)">Manuell</button></div>`;
@@ -4534,8 +4585,12 @@ function spManHtml(p, st, r) {
           <label class="sp-f"><span>Module je String</span><input type="number" min="1" inputmode="numeric" value="${on ? e.L : ''}" ${on ? '' : 'disabled'} onchange="spManSet('${pid}',${w.i},${mi},'L',this.value)"></label>
           <div class="sp-man-info">${info}</div></div>`; }).join('')}</div>`;
   }).join('');
-  return `<div class="card sp-karte"><div class="sp-man-kopf"><h3>4 · Auslegung · manuell</h3>${seg}</div>
-    <div class="muted klein" style="margin-bottom:10px">Pro MPPT Fläche, Anzahl Strings und Module je String wählen. Änderungen an Modulen oder Wechselrichtern ändern deine Strings nicht mehr.</div>
+  const offen = G.some((g, k) => strung[k] !== g.N) || spZuHoch(r).length > 0, zurueck = ui.spManAlt && ui.spManAlt.id === spAktuell(p).id;
+  // mousedown: ein gerade getipptes Feld zeichnet beim Verlassen neu, ein normaler Klick ginge dabei verloren (onclick bleibt für die Tastatur)
+  return `<div class="card sp-karte"><div class="sp-man-kopf"><h3>4 · Auslegung · manuell</h3><div class="row">
+      ${zurueck ? `<button class="sec sm" onclick="spManZurueck('${pid}')">Rückgängig</button>` : ''}
+      <button class="${offen ? '' : 'sec '}sm" onmousedown="if(event.button===0){event.preventDefault();spManAktualisieren('${pid}')}" onclick="if(!event.detail)spManAktualisieren('${pid}')">↻ Auslegung aktualisieren</button>${seg}</div></div>
+    <div class="muted klein" style="margin-bottom:10px">Pro MPPT Fläche, Anzahl Strings und Module je String wählen. Hast du Module, Flächen oder Wechselrichter geändert, passt «Auslegung aktualisieren» deine Strings an. Die Flächen je MPPT bleiben dabei.</div>
     <div class="sp-zaehl">${zaehl}</div>${wrs}</div>`;
 }
 const spNum = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : 0; };
