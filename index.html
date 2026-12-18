@@ -628,6 +628,17 @@
   .pv-code { background: #1f2328; color: #e6edf3; padding: 12px; border-radius: 8px; font-size: 11.5px; overflow: auto; max-height: 340px; white-space: pre; }
   @media (max-width: 900px) { .pv-ort { grid-template-columns: 1fr 1fr; } .pv-ort .pv-adr { grid-column: 1 / -1; } }
   @media (max-width: 520px) { .pv-mon span { font-size: 8.5px; } .pv-mon b { font-size: 9.5px; } }
+  .wr-eig { min-width: 1160px; } .wr-eig td:first-child { min-width: 210px; } .wr-eig input { min-width: 74px; }
+  .sp-el { margin-top: 2px; font-size: 12.5px; } .sp-el summary { cursor: pointer; color: var(--muted); } .sp-el[open] summary { margin-bottom: 8px; }
+  .jahr-leg { flex-wrap: wrap; } .jahr-leg span { white-space: nowrap; }
+  .dbv { overflow-x: auto; margin-top: 10px; direction: rtl; } .dbv-in { direction: ltr; position: relative; min-width: 560px; } .dbv svg { display: block; width: 100%; height: auto; } .dbv svg text { font-size: 12px; fill: var(--muted); } .dbv svg .dbv-end { fill: var(--text); font-weight: 600; }
+  .dbv-sp line { opacity: 0; } .dbv-sp:hover line, .dbv-sp:focus-within line { opacity: .7; } .dbv-sp rect { outline: none; } .dbv-r { text-align: right; white-space: nowrap; }
+  #dbv-tip { position: absolute; top: 8px; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 8px 12px; font-size: 12.5px; min-width: 130px; }
+  #dbv-tip div { display: flex; align-items: center; gap: 6px; margin-top: 3px; } #dbv-tip i { width: 10px; height: 10px; border-radius: 3px; } #dbv-tip span { margin-left: auto; font-weight: 600; } #dbv-tip small { color: var(--muted); }
+  .prod-erk { background: #eef4fb; } .mat-abw { color: #b45309; font-weight: 600; }
+  .cloud-warn { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .cloud-warn > span { flex: 1 1 300px; } .cloud-warn button { flex: none; }
+  .konflikt { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
   .prod-zeile { display: grid; gap: 4px; }
   .prod-zahl { display: inline-flex; align-items: center; gap: 3px; flex: none; }
   .prod-zahl input { width: 64px; text-align: right; }
@@ -990,12 +1001,14 @@
   .kt-nt label { font-size: 11px; margin-bottom: 2px; }
   .kt-pcman { display: flex; gap: 6px; }
   .kt-pcman .kt-pcnr { width: 58px; flex: none; }
-  table.kt-ct.kt-pc { min-width: 860px; }
+  table.kt-ct.kt-pc { min-width: 660px; table-layout: fixed; }
+  table.kt-pc th { white-space: normal; vertical-align: bottom; }
   .kt-gwz { display: flex; gap: 6px; align-items: center; }
   .kt-gwz > span, .kt-gwz > input { flex: 1; min-width: 0; }
   select.kt-pcsel { flex: none; width: 76px; padding: 4px 6px; font-size: 12px; color: var(--muted); }
   select.kt-pcsel.anders { color: var(--ink); font-weight: 600; background: #fff4e0; }
-  table.kt-pc col.kt-pc-name { width: 36%; }
+  table.kt-pc col.kt-pc-name { width: 26%; }
+  .kt-pcpz { display: block; font-size: 11.5px; font-weight: 500; opacity: .85; }
   table.kt-ct tbody tr.kt-pc-mein td { background: #eaf4e8; }
   .kt-pc-calc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--muted); }
   .kt-pc-calc b { color: var(--ink); font-weight: 600; }
@@ -1227,6 +1240,8 @@
   .sp-reihe > .sp-f { flex: 1 1 110px; }
   .sp-reihe > .sp-breit { flex: 3 1 240px; }
   .sp-klein > .sp-f { flex: 1 1 100px; }
+  .sp-el .sp-klein > .sp-f, .sp-wr .sp-klein > .sp-f { flex-basis: 84px; }
+
   .sp-f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
   .sp-f > span:first-child { font-weight: 600; }
   .sp-f select, .sp-f input { width: 100%; }
@@ -1237,6 +1252,7 @@
   .sp-zaehler input { text-align: center; }
   .sp-flaeche { border-left: 4px solid var(--oc); padding-left: 10px; flex-wrap: nowrap; }
   .sp-flaeche > .sp-f { min-width: 0; }
+  .sp-flaeche:has(> .sp-typ) { flex-wrap: wrap; } .sp-flaeche > .sp-typ { order: 2; flex: 1 1 100%; } .sp-flaeche:has(> .sp-typ) > .sp-f:not(.sp-typ) { flex: 1 1 90px; }
   .sp-x { align-self: flex-end; margin-bottom: 6px; flex: 0 0 auto; }
   .sp-summe { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; }
   .sp-wr { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; background: #fcfcfa; }
@@ -2473,10 +2489,11 @@ function render(opt = {}) {
   // alte Seite blendet kurz aus (bevor nach oben gescrollt wird, damit sie an ihrem Platz bleibt)
   // (früher blendete die alte Seite als Kopie aus – zwei Bewegungen gleichzeitig wirkten unruhig; jetzt federt nur die neue Seite herein)
   if (opt.nachOben) scrollTo(0, 0);
-  if (neueSeite) { app.innerHTML = subMobil + html; einblenden(app, 'gestaffelt'); zaehlerStarten(app); }
+  const warn = cloudWarnHtml();
+  if (neueSeite) { app.innerHTML = subMobil + warn + html; einblenden(app, 'gestaffelt'); zaehlerStarten(app); }
   else {
     const vorher = wechsel ? aktiverReiter(app) : -1;
-    morphHtml(app, subMobil + html);
+    morphHtml(app, subMobil + warn + html);
     const inhalt = wechsel && app.querySelector('.tab-inhalt');
     // Reiter nach rechts: Inhalt kommt von rechts, nach links: von links
     const nachher = aktiverReiter(app);
@@ -2802,8 +2819,8 @@ function dashProjekte(today) {
     let ct = gauge(0, modulAn(p, 'controlling') ? 'kein Controlling' : 'Controlling aus', { mini: true, wert: '–', farbe: DP_FARBE.n, icon: 'db' }), prog, progL;
     if (ktMitDaten(p) && modulAn(p, 'controlling')) {
       const i = ktInfo(p), c = i.c;
-      const fill = c.dbProgPct == null || !c.dbPlanPct ? 0 : Math.max(0, Math.min(100, Math.round(c.dbProgPct / c.dbPlanPct * 100)));
-      ct = gauge(fill, 'DB · ' + i.st.lbl, { mini: true, wert: c.dbProgPct == null ? '–' : ktPct(c.dbProgPct), farbe: DP_FARBE[i.st.cls], icon: 'db' });
+      const fill = c.dbProgPct == null || !c.dbPlanPct || c.unvoll ? 0 : Math.max(0, Math.min(100, Math.round(c.dbProgPct / c.dbPlanPct * 100)));
+      ct = gauge(fill, 'DB · ' + i.st.lbl, { mini: true, wert: c.dbProgPct == null || c.unvoll ? '–' : ktPct(c.dbProgPct), farbe: DP_FARBE[i.st.cls], icon: 'db' });
       prog = c.prog; progL = 'Leistung';
     } else {
       prog = vorbei ? 100 : lauf ? Math.round((diffDays(s.start, today) + 1) / (diffDays(s.start, s.ende) + 1) * 100) : 0; progL = 'Bauzeit';
@@ -2894,19 +2911,79 @@ function dbDaten() {
   const act = state.projects.filter(ktAktiv).map(ktInfo).filter(x => x.c.vk > 0);
   const zu = state.projects.filter(p => p.abschluss && p.abschluss.vk > 0).map(p => ({ p, a: p.abschluss, db: p.abschluss.vk - p.abschluss.cost }));
   act.forEach(x => x.pc = dbPcWerte(x.p, x)); zu.forEach(x => x.pc = dbPcWerte(x.p));
-  const vk = act.reduce((s, x) => s + x.c.vk, 0), prog = act.reduce((s, x) => s + x.c.dbProg, 0), plan = act.reduce((s, x) => s + x.c.dbPlan, 0);
+  const voll = ktVoll(act), vk = voll.reduce((s, x) => s + x.c.vk, 0), prog = voll.reduce((s, x) => s + x.c.dbProg, 0), plan = voll.reduce((s, x) => s + x.c.dbPlan, 0);
   const zVk = zu.reduce((s, x) => s + x.a.vk, 0), zDb = zu.reduce((s, x) => s + x.db, 0);
-  return { act, zu, vk, prog, plan, zVk, zDb, pProg: vk ? prog / vk * 100 : null, pPlan: vk ? plan / vk * 100 : null, pZu: zVk ? zDb / zVk * 100 : null };
+  return { act, zu, vk, prog, plan, zVk, zDb, unvoll: act.length - voll.length, pProg: vk ? prog / vk * 100 : null, pPlan: vk ? plan / vk * 100 : null, pZu: zVk ? zDb / zVk * 100 : null };
 }
 // VK und Kosten pro Profitcenter: laufend = Prognose der letzten Erfassung, abgeschlossen = effektiv (Aufteilung der anderen PCs aus der letzten Erfassung)
-function dbPcWerte(p, x) {
-  const k = p.ktr, w = k && k.weeks && k.weeks.length ? ktLatest(k) : null, r = k ? ktPcCalc(k, w) : null, a = p.abschluss;
+// damals = frühere Erfassung, als das Projekt noch lief (für den Monatsverlauf)
+function dbPcWerte(p, x, damals) {
+  const k = p.ktr, w = damals || (k && k.weeks && k.weeks.length ? ktLatest(k) : null), r = k ? ktPcCalc(k, w) : null, a = damals ? null : p.abschluss;
   const vk = a ? ktNum(a.vk) : r.vk, kosten = a ? ktNum(a.cost) : x ? x.c.eac : r.eac;
   const pcs = {}, add = (nr, v, ko) => { const s = pcs[nr] || (pcs[nr] = { vk: 0, kosten: 0 }); s.vk += v; s.kosten += ko; };
   let oVk = 0, oKo = 0;
   (r ? r.andere : []).forEach(o => { if (o.leer) return; add(o.nr || '?', o.vk, o.kosten); oVk += o.vk; oKo += o.kosten; });
   add(KT_PC_MEIN.nr, vk - oVk, kosten - oKo);
   return { vk, kosten, db: vk - kosten, pcs };
+}
+// Verlauf: Stand am Ende jedes Monats. Laufend = letzte Erfassung bis dahin, abgeschlossen = alle Abschlüsse bis dahin.
+// Der laufende Monat rechnet mit den gleichen Projekten und Werten wie die Kennzahlen oben.
+const DB_REIHEN = [['g', 'Gesamt', '#257de0'], ['m', 'PC 71', '#f47230'], ['z', 'PC 72', '#00b894']];
+function dbVerlauf(F) {
+  const jetzt = todayIso().slice(0, 7), mitKt = state.projects.filter(p => ktMitDaten(p) && (p.abschluss || ktAktiv(p)));
+  const tage = [...(F !== 'zu' ? mitKt.flatMap(p => p.ktr.weeks.map(w => w.date)) : []), ...(F !== 'lauf' ? state.projects.filter(p => p.abschluss && p.abschluss.vk > 0).map(p => p.abschluss.date) : [])]
+    .filter(t => t && t.slice(0, 7) <= jetzt).sort();
+  if (!tage.length) return [];
+  const M = []; for (let m = tage[0].slice(0, 7); m <= jetzt; m = monatSchieben(m, 1)) M.push(m);
+  return M.slice(-12).map(mon => {
+    const R = { mon, n: 0, fehlt: 0, g: { vk: 0, db: 0 }, m: { vk: 0, db: 0 }, z: { vk: 0, db: 0 } };
+    const dazu = w => { R.n++; R.g.vk += w.vk; R.g.db += w.db; const a = w.pcs[KT_PC_MEIN.nr], b = w.pcs['72']; R.m.vk += a.vk; R.m.db += a.vk - a.kosten; if (b) { R.z.vk += b.vk; R.z.db += b.vk - b.kosten; } };
+    state.projects.forEach(p => {
+      const a = p.abschluss;
+      if (a && a.date && a.date.slice(0, 7) <= mon) { if (F !== 'lauf' && a.vk > 0) dazu(dbPcWerte(p)); return; }
+      if (F === 'zu' || !mitKt.includes(p)) return;
+      const w = mon === jetzt ? ktLatest(p.ktr) : ktSorted(p.ktr).filter(y => y.date.slice(0, 7) <= mon).pop(); if (!w) return;
+      const c = ktCalc(p.ktr, w); if (!(c.vk > 0)) return;
+      if (c.unvoll) { R.fehlt++; return; }
+      dazu(dbPcWerte(p, { c }, w));
+    });
+    DB_REIHEN.forEach(([k]) => { R[k].pct = R[k].vk > 0 && R[k].db < R[k].vk ? R[k].db / R[k].vk * 100 : null; });
+    return R;
+  });
+}
+const dbMonat = m => `${MONATE[+m.slice(5) - 1].slice(0, 3)} ${m.slice(2, 4)}`;
+function dbVerlaufHtml(F) {
+  const V = dbVerlauf(F), kopf = `<div class="ck-head"><h3 style="margin:0">DB-Verlauf pro Monat</h3><div class="jahr-leg">${DB_REIHEN.map(([, l, f]) => `<span><i style="background:${f}"></i>${l}</span>`).join('')}</div></div>`;
+  const werte = V.flatMap(r => DB_REIHEN.map(([k]) => r[k].pct)).filter(v => v != null);
+  if (V.length < 2 || !werte.length) return `<div class="card">${kopf}<div class="empty">Der Verlauf erscheint, sobald zwei Monate mit Daten vorhanden sind.</div></div>`;
+  const W = 900, H = 260, L = 46, Rr = 118, T = 14, B = 30, sch = [1, 2, 5, 10, 20, 50, 100].find(s => (Math.max(...werte) - Math.min(...werte)) / s <= 5) || 200;
+  const lo = Math.floor(Math.min(...werte) / sch) * sch, hi = Math.max(lo + sch, Math.ceil(Math.max(...werte) / sch) * sch);
+  const x = i => L + (W - L - Rr) * (V.length > 1 ? i / (V.length - 1) : 0), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo)), br = (W - L - Rr) / (V.length - 1);
+  let s = '';
+  for (let v = lo; v <= hi + 1e-9; v += sch) s += `<line x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v} %</text>`;
+  V.forEach((r, i) => { s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${dbMonat(r.mon)}</text>`; });
+  DB_REIHEN.forEach(([k, , f]) => { let d = '', auf = false; V.forEach((r, i) => { if (r[k].pct == null) { auf = false; return; } d += `${auf ? 'L' : 'M'}${x(i).toFixed(1)} ${y(r[k].pct).toFixed(1)}`; auf = true; });
+    s += `<path d="${d}" fill="none" stroke="${f}" stroke-width="2" stroke-linejoin="round"/>` + V.map((r, i) => r[k].pct == null ? '' : `<circle cx="${x(i)}" cy="${y(r[k].pct)}" r="4.5" fill="${f}" stroke="var(--card)" stroke-width="2"/>`).join(''); });
+  // Beschriftung am Ende, bei nahen Werten auseinandergezogen
+  const E = DB_REIHEN.map(([k, l]) => ({ l, v: V[V.length - 1][k].pct })).filter(e => e.v != null).map(e => ({ ...e, y: y(e.v) })).sort((a, b) => a.y - b.y);
+  E.forEach((e, i) => { if (i && e.y - E[i - 1].y < 16) e.y = E[i - 1].y + 16; }); const ueber = E.length ? E[E.length - 1].y - (H - B) : 0; if (ueber > 0) E.forEach(e => { e.y -= ueber; });
+  s += E.map(e => `<text class="dbv-end" x="${W - Rr + 12}" y="${e.y + 4}">${e.l} ${ktPct(e.v)}</text>`).join('');
+  s += V.map((r, i) => `<g class="dbv-sp"><line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-dasharray="3 3"/><rect x="${x(i) - br / 2}" y="0" width="${br}" height="${H}" fill="transparent" tabindex="0"
+    onmouseenter="dbvTip(this,${i})" onfocus="dbvTip(this,${i})" onclick="dbvTip(this,${i})" onmouseleave="dbvTip()" onblur="dbvTip()" aria-label="${dbMonat(r.mon)}: ${DB_REIHEN.map(([k, l]) => `${l} ${ktPct(r[k].pct)}`).join(', ')}"/></g>`).join('');
+  ui.dbv = V;
+  return `<div class="card">${kopf}
+    <div class="dbv"><div class="dbv-in"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="DB in Prozent pro Monat">${s}</svg><div id="dbv-tip" hidden></div></div></div>
+    <details class="sp-el"><summary>Zahlen als Tabelle</summary><div class="table-wrap"><table><tr><th>Monat</th><th class="dbv-r">Projekte</th>${DB_REIHEN.map(([, l]) => `<th class="dbv-r">${l} %</th><th class="dbv-r">${l} CHF</th>`).join('')}</tr>
+      ${V.map(r => `<tr><td>${dbMonat(r.mon)}</td><td class="dbv-r">${r.n}${r.fehlt ? ` <span class="muted">(+${r.fehlt} unvollständig)</span>` : ''}</td>${DB_REIHEN.map(([k]) => `<td class="dbv-r">${ktPct(r[k].pct)}</td><td class="dbv-r">${r[k].vk || r[k].db ? ktFmt(r[k].db) : '–'}</td>`).join('')}</tr>`).join('')}</table></div></details>
+    <div class="muted klein" style="margin-top:8px">Stand am Monatsende${F === 'zu' ? ', alle Abschlüsse bis dahin zusammen' : ': letzte Erfassung je Projekt' + (F === 'alle' ? ' und alle Abschlüsse bis dahin' : '')}. Gewichtet nach VK. Frühere Monate rechnen mit dem heutigen Verkaufspreis. Projekte mit unvollständigen Kosten zählen nicht mit, ein Profitcenter ganz ohne erfasste Kosten erscheint als «–».</div></div>`;
+}
+function dbvTip(el, i) {
+  const t = $('dbv-tip'); if (!t) return;
+  if (!el) { t.hidden = true; return; }
+  const r = ui.dbv[i], a = el.getBoundingClientRect(), b = t.parentElement.getBoundingClientRect();
+  t.innerHTML = `<b>${MONATE[+r.mon.slice(5) - 1]} ${r.mon.slice(0, 4)}</b>${DB_REIHEN.map(([k, l, f]) => `<div><i style="background:${f}"></i>${l}<span>${ktPct(r[k].pct)}</span></div>`).join('')}<small>${r.n} ${r.n === 1 ? 'Projekt' : 'Projekte'}</small>`;
+  t.hidden = false;
+  const mitte = a.left + a.width / 2 - b.left; t.style.left = (mitte + 14 + t.offsetWidth > b.width ? mitte - 14 - t.offsetWidth : mitte + 14) + 'px';
 }
 const DB_FILTER = { lauf: 'Laufend', zu: 'Abgeschlossen', alle: 'Alle' };
 const dbFilter = dash => ui.dbF || (dash ? 'alle' : 'lauf');
@@ -2915,11 +2992,13 @@ function dbAuswahl(F) {
   const L = [...(F !== 'zu' ? d.act.map(x => ({ p: x.p, lauf: true, x, w: x.pc })) : []), ...(F !== 'lauf' ? d.zu.map(x => ({ p: x.p, lauf: false, x, w: x.pc })) : [])];
   const neu = () => ({ vk: 0, db: 0, n: 0 }), g = neu(), m = neu(), z = neu();
   L.forEach(e => {
+    e.unvoll = e.lauf && e.x.c.unvoll;
+    if (e.unvoll) return;
     g.vk += e.w.vk; g.db += e.w.db; g.n++;
     const a = e.w.pcs[KT_PC_MEIN.nr]; m.vk += a.vk; m.db += a.vk - a.kosten; m.n++;
     const b = e.w.pcs['72']; if (b) { z.vk += b.vk; z.db += b.vk - b.kosten; z.n++; }
   });
-  return { d, L, g, m, z };
+  return { d, L, g, m, z, fehlt: ktUnvollText(L.filter(e => e.unvoll).length) };
 }
 const dbPctVon = s => s.vk ? s.db / s.vk * 100 : null;
 const dbPcText = w => { const a = w.pcs[KT_PC_MEIN.nr], b = w.pcs['72'], pc = s => s.vk ? ktPct((s.vk - s.kosten) / s.vk * 100) : ktChf(s.vk - s.kosten);
@@ -2932,24 +3011,26 @@ function dbBalken(pct, plan, cls) {
 function viewDb(ktx) {
   const dash = ktx === 'dashboard', F = dbFilter(dash), A = dbAuswahl(F), d = A.d;
   const zeileLauf = x => `<div class="li db-li" onclick="ktKontrollieren('${x.p.id}')"><span class="kt-dot ${x.st.cls}"></span>
-      <div class="db-name"><b>${esc(x.p.nummer)}</b> ${esc(x.p.name)}<div class="muted">${x.st.lbl} · Leistung ${x.c.prog}% · VK ${ktChf(x.c.vk)} · ${dbPcText(x.pc)}</div></div>
-      ${dbBalken(x.c.dbProgPct, x.c.dbPlanPct, 'k' + (x.st.cls || 'g'))}
-      <div class="kt-v"><div class="${KT_TXT[x.st.cls]}">${ktPct(x.c.dbProgPct)}</div><div class="muted">Verkauf ${ktPct(x.c.dbPlanPct)}</div></div></div>`;
+      <div class="db-name"><b>${esc(x.p.nummer)}</b> ${esc(x.p.name)}<div class="muted">${x.st.lbl} · Leistung ${x.c.prog}% · VK ${ktChf(x.c.vk)}${x.c.unvoll ? ` · erst ${ktPct(x.c.eac / x.c.ek * 100, 0)} der EK erfasst` : ' · ' + dbPcText(x.pc)}</div></div>
+      ${dbBalken(x.c.unvoll ? 0 : x.c.dbProgPct, x.c.dbPlanPct, 'k' + (x.st.cls || 'g'))}
+      <div class="kt-v"><div class="${KT_TXT[x.st.cls]}">${x.c.unvoll ? '–' : ktPct(x.c.dbProgPct)}</div><div class="muted">Verkauf ${ktPct(x.c.dbPlanPct)}</div></div></div>`;
   const zeileZu = x => `<div class="li db-li" onclick="nav('projekt/${x.p.id}')"><span class="kt-dot ${x.db >= 0 ? 'g' : 'x'}"></span>
       <div class="db-name"><b>${esc(x.p.nummer)}</b> ${esc(x.p.name)}<div class="muted">abgeschlossen ${fmt(x.a.date)} · Erlös ${ktChf(x.a.vk)} · ${dbPcText(x.pc)}</div></div>
       ${dbBalken(x.a.dbPct, null, x.db >= 0 ? 'kg' : 'kx')}
       <div class="kt-v"><div class="${x.db >= 0 ? 'kt-pos' : 'kt-neg'}">${ktPct(x.a.dbPct)}</div><div class="muted">${ktChf(x.db)}</div></div></div>`;
-  const lauf = d.act.slice().sort(dash ? (a, b) => (b.c.dbProgPct || 0) - (a.c.dbProgPct || 0) : (a, b) => KT_RANK[a.st.cls] - KT_RANK[b.st.cls] || a.c.deltaChf - b.c.deltaChf);
+  const lauf = d.act.slice().sort(dash ? (a, b) => a.c.unvoll - b.c.unvoll || (b.c.dbProgPct || 0) - (a.c.dbProgPct || 0) : (a, b) => KT_RANK[a.st.cls] - KT_RANK[b.st.cls] || a.c.deltaChf - b.c.deltaChf);
   const kl = s => s.db >= 0 ? 'kt-pos' : 'kt-neg', art = F === 'lauf' ? 'Prognose' : F === 'zu' ? 'effektiv' : 'Prognose und effektiv';
   const filter = `<div class="seg">${Object.entries(DB_FILTER).map(([k, l]) => `<button class="${F === k ? 'on' : ''}" onclick="ui.dbF='${k}';render()">${l} (${k === 'lauf' ? d.act.length : k === 'zu' ? d.zu.length : d.act.length + d.zu.length})</button>`).join('')}</div>`;
   return seitenKopf('DB-Übersicht', `Durchschnittlicher Deckungsbeitrag · ${DB_FILTER[F]} · ${art}`, `<button class="sec" onclick="dbPdf(${dash})">PDF erstellen</button>`)
   + `<div style="margin-bottom:14px">${filter}</div>
+  ${A.fehlt ? `<div class="note">${A.fehlt}: weniger als die Hälfte der EK-Kosten ist erfasst, die Prognose wäre zu gut. Im Controlling die noch erwarteten Kosten eintragen.</div>` : ''}
   <div class="kpis">
     <div class="kpi"><b class="${kl(A.g)}">${ktPct(dbPctVon(A.g))}</b><span>Ø DB gesamt</span><span class="kt-kpi-s">${A.g.n} Projekte · ${ktChf(A.g.db)}${F === 'lauf' && d.act.length ? ' · Verkauf ' + ktPct(d.pPlan) : ''}</span></div>
     <div class="kpi"><b class="${kl(A.m)}">${ktPct(dbPctVon(A.m))}</b><span>Ø DB PC ${KT_PC_MEIN.nr} (eigen)</span><span class="kt-kpi-s">${ktChf(A.m.db)} von VK ${ktChf(A.m.vk)}</span></div>
     <div class="kpi"><b class="${A.z.n ? kl(A.z) : ''}">${A.z.vk ? ktPct(dbPctVon(A.z)) : A.z.n ? ktChf(A.z.db) : '–'}</b><span>Ø DB PC 72</span><span class="kt-kpi-s">${A.z.n ? `${A.z.n} Projekte · ${ktChf(A.z.db)}` : 'kein Projekt mit PC 72'}</span></div>
     <div class="kpi"><b style="font-size:24px">${ktChf(A.g.vk)}</b><span>Volumen VK</span><span class="kt-kpi-s">${DB_FILTER[F]}</span></div>
   </div>
+  ${dbVerlaufHtml(F)}
   ${F !== 'zu' ? `<div class="card"><div class="ck-head"><h3 style="margin:0">Laufende Projekte <span class="muted" style="font-weight:400">· ${lauf.length}</span></h3>
       <span class="muted klein">Balken = DB-Prognose (Skala bis 40 %) · Strich = DB aus dem Verkauf</span></div>
     ${lauf.map(zeileLauf).join('') || '<div class="empty">Noch kein laufendes Controlling mit Verkaufspreis.</div>'}</div>` : ''}
@@ -2963,7 +3044,8 @@ function dbPdfHTML(F) {
     return z(a) + z(b); };
   const L = A.L.slice().sort((a, b) => (b.lauf - a.lauf) || String(a.p.nummer).localeCompare(String(b.p.nummer)));
   const rows = L.map(e => `<tr><td>${e.lauf ? 'laufend' : 'abgeschl. ' + fmt(e.x.a.date)}</td><td>${esc(e.p.nummer)}</td><td>${esc(e.p.name)}</td>
-    <td class="r">${ktFmt(e.w.vk)}</td><td class="r">${ktFmt(e.w.kosten)}</td><td class="r" style="color:${col(e.w.db)}"><b>${ktFmt(e.w.db)}</b></td><td class="r" style="color:${col(e.w.db)}">${e.w.vk ? ktPct(e.w.db / e.w.vk * 100) : '–'}</td>${pcZ(e.w)}</tr>`).join('')
+    <td class="r">${ktFmt(e.w.vk)}</td><td class="r">${ktFmt(e.w.kosten)}</td>${e.unvoll ? '<td class="m" colspan="6">Kosten unvollständig – nicht mitgezählt</td>'
+      : `<td class="r" style="color:${col(e.w.db)}"><b>${ktFmt(e.w.db)}</b></td><td class="r" style="color:${col(e.w.db)}">${e.w.vk ? ktPct(e.w.db / e.w.vk * 100) : '–'}</td>${pcZ(e.w)}`}</tr>`).join('')
     || '<tr><td colspan="11" class="m">Keine Projekte.</td></tr>';
   return `<div class="rp"><style>
   .rp{font-family:Inter,Arial,sans-serif;color:#222;font-size:11px;width:1080px;padding:4px 2px;background:#fff;line-height:1.35}
@@ -2981,7 +3063,7 @@ function dbPdfHTML(F) {
   .rp .ft{margin-top:8px;color:#999;font-size:9.5px;border-top:1px solid #eee;padding-top:5px;display:flex;justify-content:space-between}
   </style>
   <div class="hd"><div><div class="lab">Projektcontrolling · DB-Übersicht</div><h1>${DB_FILTER[F]} · Deckungsbeitrag nach Profitcenter</h1>
-    <div class="sub">Projektleiter: ${esc(S().name || '–')} · ${A.g.n} Projekte</div></div>
+    <div class="sub">Projektleiter: ${esc(S().name || '–')} · ${A.g.n} Projekte${A.fehlt ? ' · ' + A.fehlt : ''}</div></div>
     <div class="meta"><b>KW ${kw(toDate(todayIso()))} · ${fmt(todayIso())}</b>Erstellt: ${fmt(todayIso())}</div></div>
   <div class="tiles">
     <div class="tile"><div class="tl">Ø DB gesamt</div><div class="tv" style="color:${col(A.g.db)}">${pz(A.g)}</div><div class="ts">${ktChf(A.g.db)} von VK ${ktChf(A.g.vk)}</div></div>
@@ -3008,7 +3090,7 @@ function jahrEintraege() {
   offenP().filter(p => p.ktr).forEach(p => {
     const s = span(p), c = ktMitDaten(p) ? ktInfo(p).c : ktCalc(p.ktr, null);
     if (!s || !(c.vk > 0)) return;
-    E.push({ p, d: s.ende < heute ? heute : s.ende, vk: c.vk, db: ktMitDaten(p) ? c.dbProg : c.dbPlan, prog: true });
+    E.push({ p, d: s.ende < heute ? heute : s.ende, vk: c.vk, db: ktMitDaten(p) && !c.unvoll ? c.dbProg : c.dbPlan, prog: true });
   });
   return E;
 }
@@ -3053,7 +3135,7 @@ function viewJahr() {
       || '<tr><td colspan="6" class="muted">In diesem Jahr gibt es keine abgeschlossenen oder geplanten Projekte mit Verkaufspreis.</td></tr>'}
     ${imJahr.length ? `<tr class="jahr-total"><td><b>Total</b></td><td>${eff.length} + ${prg.length}*</td><td style="text-align:right"><b>${ktChf(eVk)}</b></td><td style="text-align:right" class="${eDb >= 0 ? 'kt-pos' : 'kt-neg'}"><b>${ktChf(eDb)}</b></td>
       <td style="text-align:right"><b>${eVk ? ktPct(eDb / eVk * 100) : '–'}</b></td><td style="text-align:right" class="muted">${pVk ? ktChf(pVk) : '–'}</td></tr>` : ''}
-  </table></div><div class="muted klein" style="margin-top:6px">* Prognose: offenes Projekt, VK und DB-Prognose aus dem Controlling (ohne Controlling: DB aus dem Verkauf)</div></div>
+  </table></div><div class="muted klein" style="margin-top:6px">* Prognose: offenes Projekt, VK und DB-Prognose aus dem Controlling (ohne Controlling oder mit unvollständigen Kosten: DB aus dem Verkauf)</div></div>
   <div class="card"><h3 style="margin-top:0">Jahre im Vergleich</h3><div class="table-wrap"><table>
     <tr><th>Jahr</th><th style="text-align:right">Projekte</th><th style="text-align:right">Umsatz</th><th style="text-align:right">Gewinn (DB)</th><th style="text-align:right">DB %</th><th style="text-align:right">Prognose</th></tr>${vergleich}</table></div></div>`;
 }
@@ -3673,6 +3755,7 @@ function neuesProjekt() {
     p.kundeId = k.id; o.projektId = p.id; o.status = 'auftrag'; o.geaendert = todayIso(); kNeu = vorher ? null : k;
     ui.npOf = null;
   }
+  if (o) prodAusOfferte(p, o);
   state.projects.push(p); save(); $('dlg').close(); openProjekt(p.id);
   if (o) toast(kNeu ? `Projekt erstellt, Kunde «${kontaktName(kNeu)}» angelegt.` : 'Projekt erstellt und mit dem Kunden verknüpft.');
 }
@@ -3683,7 +3766,7 @@ function projektKpis(p) {
   const sp = span(p), heute = todayIso(), ck = chkStats(p), dk = dokStand(p);
   // Controlling-Kennzahl: abgeschlossen = End-DB, sonst DB-Prognose der letzten Woche
   const ct = p.abschluss ? ['End-DB ' + ktPct(p.abschluss.dbPct), 'Erlös ' + ktChf(p.abschluss.vk), p.abschluss.vk - p.abschluss.cost < 0]
-    : ktMitDaten(p) ? (i => [i.c.dbProgPct == null ? '–' : ktPct(i.c.dbProgPct), 'DB-Prognose · ' + i.st.lbl, i.st.cls === 'b' || i.st.cls === 'x'])(ktInfo(p))
+    : ktMitDaten(p) ? (i => [i.c.dbProgPct == null || i.c.unvoll ? '–' : ktPct(i.c.dbProgPct), 'DB-Prognose · ' + i.st.lbl, i.st.cls === 'b' || i.st.cls === 'x'])(ktInfo(p))
     : ['–', 'noch kein Controlling', false];
   const bau = !sp ? ['nicht geplant', 'noch keine Termine']
     : sp.start > heute ? [relTage(sp.start), fmtLong(sp.start)]
@@ -3789,7 +3872,8 @@ function produkteSpiegeln(p) {
     const a = p[k];
     if (!a) return;
     const alt = a.gegenstand || [];
-    a.gegenstand = produkte(p).map((x, i) => ({ ...x, ok: !!(alt.find(y => gleicherText(y, x)) || alt[i] || {}).ok }));
+    // mehrere Zeilen mit gleichem Namen (z.B. zwei Wechselrichter): zuerst die gleiche Zeile, dann die gleiche Stelle
+    a.gegenstand = produkte(p).map((x, i) => ({ ...x, ok: !!((x.pid && alt.find(y => y.pid === x.pid)) || (alt[i] && gleicherText(alt[i], x) && alt[i]) || alt.find(y => gleicherText(y, x)) || alt[i] || {}).ok }));
   });
 }
 // Art des Bauteils aus dem Namen: Wechselrichter (kVA + Anzahl), Batterie (kWh), Module (Anzahl)
@@ -3813,48 +3897,147 @@ function prodZusatz(x) {
 }
 const prodDetail = x => [String(x.detail || '').trim(), ...prodZusatz(x)].filter(Boolean).join(' · ');
 const produkteGefuellt = p => produkte(p).filter(x => x.text.trim() && prodDetail(x));
-// Wechselrichter aus den Produkten in den Stringplan übernehmen (legt bei Bedarf einen Stringplan an)
-function prodWrSync(p) {
-  const L = produkte(p).filter(x => prodTyp(x) === 'wr' && spBibFind(x.wrId));
-  if (!L.length) return false;
-  const soll = L.flatMap(x => Array.from({ length: Math.max(1, Math.min(30, Math.round(prodZahl(x.anzahl)) || 1)) }, () => spBibFind(x.wrId)));
+const prodAnz = x => Math.round(prodZahl(x.anzahl));
+const spWrText = m => (m.b === 'Meine Wechselrichter' ? '' : m.b + ' ') + m.m;
+// Module und Wechselrichter aus den Produkten in den Stringplan übernehmen (legt bei Bedarf einen Stringplan an).
+// Auch mehrere verschiedene: jedes Modul wird ein Modultyp, jeder Wechselrichter (× Anzahl) ein WR. Flächen, Namen und Handauslegung bleiben.
+// opt.alt = bisheriges Modul dieser Zeile (wird ersetzt statt daneben gestellt) · opt.anz = Modulzahl aus den Produkten gilt
+function prodSync(p, opt = {}) {
+  // opt.nur = 'mod' / 'wr': nur das Geänderte nachführen, das andere im Stringplan nicht anrühren
+  const P = produkte(p), WR = P.filter(x => opt.nur !== 'mod' && prodTyp(x) === 'wr' && spBibFind(x.wrId)), MO = P.filter(x => opt.nur !== 'wr' && prodTyp(x) === 'mod' && spModFind(x.modId));
+  const nurAnz = P.find(x => prodTyp(x) === 'mod' && prodAnz(x));
+  if (!WR.length && !MO.length && !(nurAnz && spAktuell(p))) return false;
   let sp = spAktuell(p);
   if (!sp) { sp = { id: uid(), name: 'Stringplan 1', datum: todayIso(), st: spLeer() }; spListe(p).push(sp); p.spAktiv = sp.id; }
   const st = sp.st;
-  while (st.wrs.length > soll.length) spWrWeg(st, st.wrs.length - 1);
-  soll.forEach((m, i) => {
-    const w = st.wrs[i] || (st.wrs[i] = { name: 'WR ' + (i + 1), ac: 0, mppt: 0, inputs: 0, umax: 0, dcmax: 0, model: '' });
-    if (w.model !== m.id) Object.assign(w, { model: m.id, ac: m.ac, mppt: m.mppt, inputs: m.inp, umax: m.umax, dcmax: m.dc });
-  });
-  // Anzahl Module: nur eintragen, wenn im Stringplan eine einzige, noch leere Fläche besteht
-  const mod = produkte(p).find(x => prodTyp(x) === 'mod' && prodZahl(x.anzahl));
-  if (mod && st.groups.length === 1 && !(+st.groups[0].n)) st.groups[0].n = Math.round(prodZahl(mod.anzahl));
+  if (WR.length) {
+    // Zeilen ohne Modell aus der Liste: passende WR im Stringplan mit eigenen Werten nicht anrühren
+    const offen = P.some(x => prodTyp(x) === 'wr' && !spBibFind(x.wrId) && String(x.detail || '').trim()), eigen = w => offen && !w.model && w.ac > 0;
+    const frei = st.wrs.map((w, i) => i), rest = [];
+    const nimm = f => { const k = frei.findIndex(i => f(st.wrs[i])); return k < 0 ? null : st.wrs[frei.splice(k, 1)[0]]; };
+    WR.flatMap(x => Array.from({ length: Math.max(1, Math.min(30, prodAnz(x) || 1)) }, () => spBibFind(x.wrId))).forEach(m => { if (!nimm(w => w.model === m.id)) rest.push(m); });
+    rest.forEach(m => {
+      let w = nimm(y => !eigen(y));
+      if (!w) { w = { name: 'WR ' + (st.wrs.length + 1) }; st.wrs.push(w); }
+      else if (st.man && (w.mppt !== m.mppt || String(w.inputs) !== String(m.inp))) st.man.wr[st.wrs.indexOf(w)] = [];
+      Object.assign(w, { model: m.id, ac: m.ac, mppt: m.mppt, inputs: m.inp, umax: m.umax, dcmax: m.dc }); delete w.el;
+    });
+    frei.slice().reverse().forEach(i => { if (st.wrs.length > 1 && !eigen(st.wrs[i])) spWrWeg(st, i); });
+  }
+  if (MO.length) {
+    const je = new Map(); MO.forEach(x => je.set(x.modId, (je.get(x.modId) || 0) + prodAnz(x)));
+    const T = st.types, leer = t => !t.model && !(t.pmax > 0) && !(t.uoc > 0);
+    const offen = P.some(x => prodTyp(x) === 'mod' && !spModFind(x.modId) && String(x.detail || '').trim());
+    je.forEach((n, id) => {
+      if (T.some(t => t.model === id)) return;
+      const m = spModFind(id);
+      let t = (opt.alt && !je.has(opt.alt) && T.find(y => y.model === opt.alt)) || T.find(leer) || T.find(y => !y.model && +y.pmax === m.pmax) || (je.size === 1 && T.length === 1 && !offen ? T[0] : null);
+      if (!t) { t = {}; T.push(t); }
+      spTypSetzen(t, m);
+    });
+    for (let i = T.length - 1; i >= 0 && T.length > 1; i--) if ((leer(T[i]) || (T[i].model && !je.has(T[i].model))) && !st.groups.some(g => g.t === i && +g.n > 0)) {
+      T.splice(i, 1); st.groups.forEach(g => { if (g.t === i) g.t = 0; else if (g.t > i) g.t--; }); }
+    je.forEach((n, id) => {
+      if (!n) return;
+      const ti = T.findIndex(t => t.model === id), gs = st.groups.filter(g => g.t === ti && +g.n > 0);
+      if (gs.length === 1) { if (opt.anz) gs[0].n = n; return; }
+      if (gs.length) return; // auf mehrere Flächen verteilt: das weiss nur der Stringplan
+      let g = st.groups.find(y => !(+y.n > 0)); if (!g) { g = { o: 2, tilt: 30 }; st.groups.push(g); }
+      g.t = ti; g.n = n;
+    });
+    if (st.man) st.man.ng = st.groups.length;
+  } else if (nurAnz && st.groups.length === 1 && !(+st.groups[0].n)) st.groups[0].n = prodAnz(nurAnz);
   sp.datum = todayIso(); ui.spCache = null;
   return true;
 }
+// nach jeder Änderung an den Produkten: Protokolle, Stringplan (nur wenn gefragt) und Materialliste nachführen
+function prodNachfuehren(p, sync) {
+  const ok = sync ? prodSync(p, sync) : false;
+  matAusProdukten(p); produkteSpiegeln(p); save();
+  return ok;
+}
+function prodNeuZeichnen(p) { const b = $('prod-liste'); if (b) b.innerHTML = produktZeilen(p); }
 function prodWr(pid, i, id) {
   const p = findP(pid), x = produkte(p)[i], m = spBibFind(id);
   x.wrId = id || '';
-  if (m) { x.detail = (m.b === 'Meine Wechselrichter' ? '' : m.b + ' ') + m.m; x.wert = m.ac; if (!prodZahl(x.anzahl)) x.anzahl = 1; }
-  produkteSpiegeln(p);
-  const ok = m && prodWrSync(p);
-  save();
-  $('prod-liste').innerHTML = produktZeilen(p);
-  if (ok) toast(`${x.detail} im Stringplan eingetragen (${Math.round(prodZahl(x.anzahl))} Stk.).`);
+  if (m) { x.detail = spWrText(m); x.wert = m.ac; if (!prodZahl(x.anzahl)) x.anzahl = 1; }
+  const ok = prodNachfuehren(p, m && { nur: 'wr' });
+  prodNeuZeichnen(p);
+  if (ok) toast(`${x.detail} im Stringplan eingetragen (${prodAnz(x)} Stk.).`);
+}
+function prodMod(pid, i, id) {
+  const p = findP(pid), x = produkte(p)[i], m = spModFind(id), alt = x.modId;
+  x.modId = id || '';
+  if (m) x.detail = spModText(m);
+  const ok = prodNachfuehren(p, m && { alt, nur: 'mod' });
+  prodNeuZeichnen(p);
+  if (ok) toast(`${x.detail}: Leistung, Uoc und Ströme im Stringplan eingetragen.`);
+}
+// Typen im freien Text erkennen («LONGi … LR7-54HVH-485M / LONGi … LR7-54HVB-465M»): je Teil ein Modell aus der Liste
+function prodErkennen(x) {
+  const typ = prodTyp(x); if (!['mod', 'wr'].includes(typ) || x.mat) return [];
+  const schon = typ === 'mod' ? spModFind(x.modId) : spBibFind(x.wrId);
+  const norm = s => String(s || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\b(sun2000|aiko)-/g, ''), worte = s => norm(s).split(/[\s,;]+/).filter(Boolean);
+  const B = (typ === 'mod' ? spModBib() : spBib()).map(m => ({ m, w: worte(m.code || m.m) })).sort((a, b) => b.w.length - a.w.length);
+  const T = String(x.detail || '').split(/\s+\/\s+|\s+\+\s+|\s+und\s+|\n/).map(t => t.trim()).filter(Boolean);
+  const F = T.map(t => { const W = worte(t), f = B.find(y => y.w.every(w => W.includes(w))); return f && f.m; });
+  return F.length > (schon ? 1 : 0) && F.every(Boolean) ? F : [];
+}
+function prodErkannt(pid, i) {
+  const p = findP(pid), L = produkte(p), x = L[i], F = prodErkennen(x); if (!F.length) return;
+  const typ = prodTyp(x), A = String(x.anzahl ?? '').split('/').map(prodZahl);
+  L.splice(i, 1, ...F.map((m, k) => { const y = { ...(k ? { text: x.text, hint: x.hint || '' } : x) };
+    if (typ === 'mod') Object.assign(y, { modId: m.id, detail: spModText(m) }); else Object.assign(y, { wrId: m.id, detail: spWrText(m), wert: m.ac });
+    y.anzahl = A.length === F.length ? A[k] || '' : F.length === 1 ? x.anzahl : typ === 'wr' ? 1 : ''; return y; }));
+  prodNachfuehren(p, { nur: typ }); prodNeuZeichnen(p);
+  toast(F.length > 1 ? `In ${F.length} Zeilen aufgeteilt.${A.length !== F.length && typ === 'mod' ? ' Bitte die Anzahl je Modul eintragen.' : ''}` : 'Aus der Liste übernommen.');
+}
+// Aus der verknüpften Offerte: Module, Wechselrichter und Batterie in die Produkte (nur leere Zeilen füllen oder neue anfügen)
+function ofProdukte(o) {
+  const d = o.d || {}, an = ofAktiv(o), L = [];
+  if (an.includes('module')) { const wp = d.mod_wp === 'andere' ? spNum(d.mod_wp_x) : spNum(d.mod_wp), n = Math.round(spNum(d.mod_anz));
+    if (wp || n) L.push({ typ: 'mod', detail: [wp ? `${wp} Wp` : '', { ss: 'schwarz / schwarz', ws: 'weiss / schwarz' }[d.mod_optik] || ''].filter(Boolean).join(', '), anzahl: n || '' }); }
+  const wr = v => { const m = spBibFind(v); if (m) L.push({ typ: 'wr', wrId: m.id, detail: spWrText(m), wert: m.ac, anzahl: 1 }); else if (String(v || '').trim() && !String(v).includes('|')) L.push({ typ: 'wr', detail: String(v).trim(), anzahl: 1 }); };
+  if (an.includes('wr')) wr(d.wr_modell);
+  if (ofIstEvo(d)) { d.awr.forEach(w => { if (w.ersetzen === 'ja') wr(w.neu_modell); }); if (an.includes('batEvo') && d.bat === 'ja' && !ofHybride(d).length && d.bat_kop === 'dc') wr(d.dc_wr_modell); }
+  if ((an.includes('bat') || an.includes('batEvo')) && d.bat === 'ja') { const b = ofBatAkt(d), k = spNum(d.bat_kwh), n = Math.min(+d.bat_anz || 1, ofBatPar(d));
+    if (b) L.push({ typ: 'bat', batId: `${b.id}|${k || ''}`, detail: `${b.b} ${b.m}${n > 1 ? ` (${n} Türme)` : ''}`, wert: k ? +(k * n).toFixed(2) : '' }); }
+  return L;
+}
+function prodAusOfferte(p, o) {
+  const N = ofProdukte(o);
+  N.forEach(({ typ, ...neu }) => { const x = produkte(p).find(y => prodTyp(y) === typ && !y.mat && !String(y.detail || '').trim() && !prodZahl(y.anzahl)); Object.assign(x || prodEinfuegen(p, typ), neu); });
+  if (N.length) prodNachfuehren(p, {});
+  return N.length;
+}
+const prodOfferte = p => (state.offerten || []).find(o => o.projektId === p.id);
+const PROD_NAME = { mod: 'PV-Module', wr: 'Wechselrichter', bat: 'Batteriespeicher' };
+// neue Zeile direkt unter der letzten der gleichen Art
+function prodEinfuegen(p, typ) {
+  const L = produkte(p); let i = -1; L.forEach((x, j) => { if (prodTyp(x) === typ) i = j; });
+  const x = { text: i < 0 ? PROD_NAME[typ] || '' : L[i].text, hint: i < 0 ? '' : L[i].hint || '', detail: '' };
+  L.splice(i < 0 ? L.length : i + 1, 0, x);
+  return x;
+}
+function prodPlus(pid, typ) {
+  const p = findP(pid), x = prodEinfuegen(p, typ), i = produkte(p).indexOf(x);
+  prodNachfuehren(p); prodNeuZeichnen(p);
+  const z = $('prod-liste').querySelectorAll('.prod-zeile')[i]; if (z) (z.querySelector('.sw-in') || z.querySelector('.ab-detail')).focus();
 }
 // Batterie aus der Liste: Hersteller/Typ und Kapazität (eines Turms) übernehmen
 function prodBat(pid, i, id) {
   const p = findP(pid), x = produkte(p)[i], [bid, k] = String(id || '').split('|'), b = OF_BATTERIEN.find(y => y.id === bid);
   x.batId = b ? id : '';
   if (b) { x.detail = `${b.b} ${b.m}`; if (k) x.wert = +k; }
-  produkteSpiegeln(p); save();
-  $('prod-liste').innerHTML = produktZeilen(p);
+  prodNachfuehren(p); prodNeuZeichnen(p);
 }
 function viewProdukte(p) {
   return `<div class="card">
     <div class="ck-head"><h3 style="margin:0">Produkte der Anlage</h3>
       <span class="muted klein">erscheinen im ${rapportName(p)}, in der Zwischenabnahme und im Abnahmeprotokoll</span></div>
-    <div class="muted klein" style="margin-bottom:8px">Links das Bauteil, rechts Hersteller und Typ. Bei Wechselrichtern kVA und Anzahl, bei Batterien kWh, bei Modulen die Anzahl. Ein Wechselrichter aus der Liste wird direkt in den Stringplan übernommen. Leere Details bleiben im Protokoll eine Linie zum Ausfüllen.</div>
+    <div class="muted klein" style="margin-bottom:8px">Module, Wechselrichter und Batterien nur hier erfassen: Stringplan, Materialliste und Protokolle übernehmen sie. Für jedes andere Modul und jeden anderen Wechselrichter eine eigene Zeile. Leere Details bleiben im Protokoll eine Linie zum Ausfüllen.</div>
+    ${(o => o && ofProdukte(o).length && !produkte(p).some(x => ['mod', 'wr', 'bat'].includes(prodTyp(x)) && String(x.detail || '').trim())
+      ? `<div class="note cloud-warn"><span>In der Offerte zu diesem Projekt sind Module, Wechselrichter oder Batterie schon gewählt.</span><button class="sm" onclick="prodAusOfferte(findP('${p.id}'),prodOfferte(findP('${p.id}')));render()">Aus Offerte übernehmen</button></div>` : '')(prodOfferte(p))}
     <div class="ab-liste" id="prod-liste">${produktZeilen(p)}</div>
   </div>`;
 }
@@ -3870,37 +4053,39 @@ function produktZeilen(p) {
       <button class="ck-btn" title="Produkt entfernen" onclick="prodSet('${p.id}',${i},'del')">✕</button></div>
       ${typ === 'wr' ? `<div class="prod-wr"><span>Modell aus der Liste</span>${suchWahl(`prodwr-${p.id}-${i}`, { items: swWrItems, wahl: id => prodWr(p.id, i, id), wert: swWrName(x.wrId), ph: 'Tippen, z.B. «fronius 15 plus» oder «sh10»', leer: '– nicht gewählt –' })}
         <span class="muted klein">${spBibFind(x.wrId) ? '→ im Stringplan eingetragen' : 'wird in den Stringplan übernommen'}</span></div>` : ''}
+      ${typ === 'mod' && !x.mat ? `<div class="prod-wr"><span>Modul aus der Liste</span>${suchWahl(`prodmod-${p.id}-${i}`, { items: swModItems, wahl: id => prodMod(p.id, i, id), wert: swModName(x.modId), ph: 'Tippen, z.B. «longi 490» oder «aiko 495»', leer: '– nicht gewählt –' })}
+        <span class="muted klein">${spModFind(x.modId) ? '→ im Stringplan eingetragen' : 'Leistung, Uoc und Ströme kommen in den Stringplan'}</span></div>` : ''}
+      ${(F => F.length ? `<div class="prod-wr prod-erk"><span>Erkannt</span><div style="flex:1">${F.map(m => esc(m.code ? spModText(m) : spWrText(m))).join(' und ')}</div><button class="sec sm" onclick="prodErkannt('${p.id}',${i})">${F.length > 1 ? `In ${F.length} Zeilen aufteilen` : 'Übernehmen'}</button></div>` : '')(prodErkennen(x))}
       ${typ === 'bat' && !x.mat ? `<div class="prod-wr"><span>Batterie aus der Liste</span>${suchWahl(`prodbat-${p.id}-${i}`, { items: swBatItems, wahl: id => prodBat(p.id, i, id), wert: swBatName(x.batId), ph: 'Tippen, z.B. «byd hvs 10» oder «reserva»', leer: '– nicht gewählt –' })}
         <span class="muted klein">Grösse eines Turms – bei mehreren Türmen die Kapazität total eintragen</span></div>` : ''}</div>`; }).join('')
-    + `<button class="sec sm" onclick="prodSet('${p.id}',0,'add')">+ Produkt</button>`;
+    + `<div class="row" style="margin-top:4px">${[['mod', 'Modul'], ['wr', 'Wechselrichter'], ['bat', 'Batterie']].map(([k, l]) => `<button class="sec sm" onclick="prodPlus('${p.id}','${k}')">+ ${l}</button>`).join('')}
+      <button class="sec sm" onclick="prodSet('${p.id}',0,'add')">+ anderes Produkt</button></div>`;
 }
 function prodSet(pid, i, op, v) {
   const p = findP(pid), L = produkte(p), typAlt = L[i] ? prodTyp(L[i]) : '';
   // Produkt aus der Materialliste entfernt: dort das Häkchen «→ Protokolle» ebenfalls wegnehmen
   if (op === 'del' && L[i].mat) { const z = (p.material?.zeilen || []).find(x => x.id === L[i].mat); if (z) z.prot = false; }
+  // Anzahl geändert oder Modul/Wechselrichter entfernt: Stringplan nachführen
+  const ding = L[i], wichtig = op !== 'add' && (op === 'anzahl' ? ding.wrId || prodTyp(ding) === 'mod' : op === 'del' && (ding.wrId || ding.modId));
   if (op === 'del') L.splice(i, 1);
   else if (op === 'add') L.push({ text: '', hint: '', detail: '' });
   else L[i][op] = v;
-  produkteSpiegeln(p);
-  // Anzahl Wechselrichter/Module geändert: Stringplan nachführen
-  const sync = op === 'anzahl' && (L[i].wrId || prodTyp(L[i]) === 'mod') && prodWrSync(p);
-  save();
+  const sync = prodNachfuehren(p, wichtig && { anz: op === 'anzahl' && typAlt === 'mod', nur: typAlt });
   if (sync) toast('Stringplan nachgeführt.');
   // neue Bauteil-Art (z.B. «Wechselrichter» getippt): Zeile mit den passenden Feldern neu zeichnen, Cursor bleibt
   const neuTyp = op === 'text' && prodTyp(L[i]) !== typAlt;
   if (op !== 'del' && op !== 'add' && !neuTyp) return;
   const box = $('prod-liste');
-  box.innerHTML = produktZeilen(p);
+  prodNeuZeichnen(p);
   if (op === 'add') { const t = box.querySelectorAll('.ab-text'); t[t.length - 1].focus(); }
   if (neuTyp) { const t = box.querySelectorAll('.ab-text')[i]; t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
 }
-// ---------- Stringplaner: Rechenkern (unverändert aus «PV Stringplaner» übernommen, gekapselt als SP) ----------
+// ---------- Stringplaner: Rechenkern (aus «PV Stringplaner», gekapselt als SP; Verteilung ab v73 neu) ----------
 // Modell: jeder MPPT trägt genau eine Fläche mit gleich langen Strings; geprüft wird Uoc × Kältefaktor gegen die max. DC-Spannung.
 const SP = (() => {
 // ==SOLVER-START==
 // Modell: Jeder MPPT bekommt genau EINE Ausrichtung und lauter gleich lange Strings.
-// Gesucht wird, welche MPPT zu welcher Ausrichtung gehören (Suche), danach wird je Ausrichtung
-// exakt verteilt (gleich lange Strings, ein MPPT darf weniger Eingänge belegen, damit die Summe aufgeht).
+// Die automatische Verteilung macht verteilen() (Zufallssuche mit festem Startwert: gleiche Eingaben ergeben immer dieselbe Auslegung).
 const ORI=[
   {k:'N',name:'Norden',y:0.6,v:'--o-n'},
   {k:'O',name:'Osten', y:0.85,v:'--o-o'},
@@ -3908,7 +4093,6 @@ const ORI=[
   {k:'W',name:'Westen',y:0.85,v:'--o-w'}
 ];
 const KF_OPTIONS=[1.15,1.2,1.25];
-const W_UNPL=1e7, W_YIELD=1e5, W_STR=5e4, W_UNUSED=3e5, W_SPREAD=300, W_BALWR=6e5,W_MIX=4e5,W_EVEN=300, W_BALM=2;
 // Neigung: grobe Ertragsabschätzung (30° = Optimum), dient nur dazu, bei Platzmangel die schwächste Fläche zuerst wegzulassen
 const TILT_FACTOR=t=>Math.max(0.5,1-0.00018*Math.pow(t-30,2));
 
@@ -3951,6 +4135,9 @@ function wrInputs(w){
   if(/[\/,;\s]/.test(s)){const a=s.split(/[\/,;\s]+/).map(x=>Math.floor(+x)||0).filter(x=>x>0);if(a.length)return a}
   const k=Math.floor(+s)||0;return (k>0&&n>0)?new Array(n).fill(k):[];
 }
+// Datenblattwert je MPPT: Zahl (alle gleich) oder Liste wie "32/32/16"
+const elWert=(v,mi)=>{const a=String(v??'').split('/').map(x=>parseFloat(x.replace(',','.'))).filter(x=>x>0);return a.length?a[Math.min(mi,a.length-1)]:0};
+const WARM=0.865; // Arbeitsspannung bei 70 °C Zelltemperatur gegenüber 25 °C (−0,3 % je °C)
 function buildCtx(st){
   const m=st.mod,types=st.types,kf=m.kf;
   const lo=Math.max(1,Math.floor(m.minStr)||1);
@@ -3960,7 +4147,7 @@ function buildCtx(st){
     if(st.useTilt)name+=' '+Math.round(+g.tilt||0)+'°';
     if(types.length>1)name+=' · '+t.name;
     return {k,o:g.o,name,N:Math.max(0,Math.floor(g.n)||0),y:ORI[g.o].y*(st.useTilt?TILT_FACTOR(+g.tilt||0):1),
-      pmax:t.pmax,uoc:t.uoc,uk:t.uoc*kf,tname:t.name,tilt:+g.tilt||0,valid:t.pmax>0&&t.uoc>0};
+      pmax:t.pmax,uoc:t.uoc,uk:t.uoc*kf,isc:+t.isc||0,imp:+t.imp||0,ump:+t.ump||0,tname:t.name,tilt:+g.tilt||0,valid:t.pmax>0&&t.uoc>0};
   });
   const seen={};G.forEach(g=>{seen[g.name]=(seen[g.name]||0)+1});
   const cnt={};G.forEach(g=>{if(seen[g.name]>1){cnt[g.name]=(cnt[g.name]||0)+1;g.name+=' #'+cnt[g.name]}});
@@ -3983,198 +4170,102 @@ function buildCtx(st){
   const capG=G.map(g=>Math.max(0,...vw.filter(v=>v.hi[g.k]>=v.lo).map(v=>v.K*v.hi[g.k])));
   const sumN=act.reduce((s,k)=>s+N[k],0);
   const pAvg=sumN?act.reduce((s,k)=>s+N[k]*G[k].pmax,0)/sumN:500;
-  return {m,G,N,act,wr,vw,Mtot,view,capG,pAvg:pAvg||500,cache:new Map()};
+  return {m,G,N,act,wr,vw,Mtot,view,capG,pAvg:pAvg||500};
 }
-const clampv=(L,lo,hi)=>L<lo?lo:(L>hi?hi:L);
-
-// Rest-MPPT (jeder mit K gleich langen Strings): Summe Nr exakt, möglichst gleiche Längen
-function fillRest(W,rest,Nr,sr){
-  const KK=w=>Math.min(sr,W[w].K);
-  if(!rest.length) return Nr===0?[]:null;
-  let sLo=0,sHi=0,maxHi=0;
-  for(const w of rest){sLo+=KK(w)*W[w].lo;sHi+=KK(w)*W[w].hi;if(W[w].hi>maxHi)maxHi=W[w].hi}
-  if(Nr<sLo||Nr>sHi) return null;
-  const f=L=>{let s=0;for(const w of rest)s+=KK(w)*clampv(L,W[w].lo,W[w].hi);return s};
-  let lo=0,hi=maxHi;
-  while(lo<hi){const mid=(lo+hi+1)>>1;if(f(mid)<=Nr)lo=mid;else hi=mid-1}
-  const L=lo,Ls=rest.map(w=>clampv(L,W[w].lo,W[w].hi));
-  const R=Nr-f(L); if(R===0) return Ls;
-  const el=[];rest.forEach((w,i)=>{if(W[w].lo<=L&&L<W[w].hi)el.push(i)});
-  const n=el.length,tab=new Uint8Array((n+1)*(R+1));tab[0]=1;
-  for(let i=0;i<n;i++){const wt=KK(rest[el[i]]);
-    for(let s=0;s<=R;s++){const idx=i*(R+1)+s; if(tab[idx]){tab[(i+1)*(R+1)+s]=1;if(s+wt<=R)tab[(i+1)*(R+1)+s+wt]=1}}}
-  if(!tab[n*(R+1)+R]) return null;
-  let s=R;
-  for(let i=n-1;i>=0;i--){
-    if(tab[i*(R+1)+s]) continue;
-    Ls[el[i]]++;s-=KK(rest[el[i]]);
-  }
-  return Ls;
-}
-// Exakte Verteilung von Nt Modulen auf die MPPT (counts je WR). Ein MPPT darf weniger Eingänge belegen.
-function bestExact(W,counts,Nt){
-  let best=null;
-  const types=[];counts.forEach((c,w)=>{if(c>0)types.push(w)});
-  for(const wp of types){
-    const Kp=W[wp].K,lop=W[wp].lo,hip=W[wp].hi;
-    const rest=[];counts.forEach((c,w)=>{const n=w===wp?c-1:c;for(let i=0;i<n;i++)rest.push(w)});
-    for(let sr=Math.max(...W.map(w=>w.K));sr>=1;sr--){
-      const KK=w=>Math.min(sr,W[w].K);
-      const restK=rest.reduce((s,w)=>s+KK(w),0);
-      for(let sp=1;sp<=Kp;sp++){
-        const ideal=Nt/(restK+sp);
-        for(let pass=0;pass<2;pass++){
-          const a=pass?lop:Math.max(lop,Math.floor(ideal)-4),b=pass?hip:Math.min(hip,Math.ceil(ideal)+4);
-          let found=false;
-          for(let Lp=a;Lp<=b;Lp++){
-            const Ls=fillRest(W,rest,Nt-sp*Lp,sr); if(!Ls) continue;
-            found=true;
-            let mn=Lp,mx=Lp,nstr=sp;const mods=[sp*Lp];
-            rest.forEach((w,i)=>{const L=Ls[i];if(L<mn)mn=L;if(L>mx)mx=L;mods.push(KK(w)*L);nstr+=KK(w)});
-            const mean=Nt/mods.length;let imb=0;for(const x of mods)imb+=(x-mean)*(x-mean);
-            const score=nstr*1e8+(mx-mn)*1e5+imb*10;
-            if(!best||score<best.score){
-              const m=[{w:wp,s:sp,L:Lp}];rest.forEach((w,i)=>m.push({w,s:KK(w),L:Ls[i]}));
-              best={score,spread:mx-mn,m};
-            }
-          }
-          if(found) break;
-        }
-      }
-    }
-    if(best) {/* weitere Typen als Teil-MPPT ebenfalls prüfen */}
-  }
-  return best;
-}
-function distribute(ctx,o,cnt){
-  const key=o+'|'+cnt.join(',');
-  let r=ctx.cache.get(key);if(r)return r;
-  r=distCompute(ctx,o,cnt);ctx.cache.set(key,r);return r;
-}
-function distCompute(ctx,o,cnt){
-  const N=ctx.N[o],W=ctx.view[o],counts=cnt.slice();
-  let dropped=0;
-  counts.forEach((c,w)=>{if(c>0&&W[w].hi<W[w].lo){dropped+=c;counts[w]=0}});
-  let total=counts.reduce((a,b)=>a+b,0);
-  if(!total) return {placed:0,m:[],spread:0,dropped};
-  const minNeed=()=>counts.reduce((s,c,w)=>s+c*W[w].lo,0);
-  while(total>0&&minNeed()>N){
-    let wb=-1;for(let w=0;w<counts.length;w++)if(counts[w]>0&&(wb<0||W[w].lo>W[wb].lo))wb=w;
-    counts[wb]--;total--;dropped++;
-  }
-  if(!total) return {placed:0,m:[],spread:0,dropped};
-  let cap=0;counts.forEach((c,w)=>cap+=c*W[w].K*W[w].hi);
-  if(N>=cap){
-    const m=[];counts.forEach((c,w)=>{for(let i=0;i<c;i++)m.push({w,s:W[w].K,L:W[w].hi})});
-    let mn=1e9,mx=0;m.forEach(e=>{mn=Math.min(mn,e.L);mx=Math.max(mx,e.L)});
-    return {placed:cap,m,spread:mx-mn,dropped};
-  }
-  for(let t=0;t<=40&&N-t>0;t++){
-    const b=bestExact(W,counts,N-t);
-    if(b) return {placed:N-t,m:b.m,spread:b.spread,dropped};
-  }
-  const w0=counts.findIndex(c=>c>0);
-  if(N>=W[w0].lo) return {placed:Math.min(N,W[w0].hi),m:[{w:w0,s:1,L:Math.min(N,W[w0].hi)}],spread:0,dropped:total-1+dropped};
-  return {placed:0,m:[],spread:0,dropped:total+dropped};
-}
-function evalState(ctx,c){
-  const N=ctx.N,W=ctx.wr,G=ctx.G;let cost=0;
-  const wrKW=new Array(W.length).fill(0);const mm=[];let used=0,nstr=0;const gKW=[],gM=[],gMod=[];
-  ctx.act.forEach((o,k)=>{
-    const cnt=c.map(row=>row[k]);
-    const r=distribute(ctx,o,cnt);
-    cost+=(N[o]-r.placed)*(W_UNPL+W_YIELD*G[o].y)+r.spread*W_SPREAD;
-    const gk=new Array(W.length).fill(0);gKW.push(gk);gM.push(r.m.length);const gmod=new Array(W.length).fill(0);gMod.push(gmod);
-    for(const e of r.m){const x=e.s*e.L;wrKW[ctx.vw[e.w].p]+=x*G[o].pmax/1000;gk[ctx.vw[e.w].p]+=x*G[o].pmax/1000;gmod[ctx.vw[e.w].p]+=x;mm.push(x);used++;nstr+=e.s}
-  });
-  cost+=(ctx.Mtot-used)*W_UNUSED+(nstr-used)*W_STR;
-  let tot=0;for(const x of mm)tot+=x;
-  const mean=ctx.Mtot?tot/ctx.Mtot:0;let v=0;for(const x of mm)v+=(x-mean)*(x-mean);v+=(ctx.Mtot-used)*mean*mean;
-  cost+=W_BALM*v;
-  let rs=0,rn=0;const ratio=[];
-  for(const w of W){if(!w.ok)continue;const ex=wrKW[w.i]-w.capKW;if(ex>1e-9)cost+=(ex*1000/ctx.pAvg)*(W_UNPL+W_YIELD*0.85);
-    const r=wrKW[w.i]/w.w.ac;ratio.push(r);rs+=r;rn++;if(r>1.2)cost+=1e6*(r-1.2)*(r-1.2)}
-  if(rn>1){ // gleichmäßig: jede Fläche anteilig zur AC-Leistung auf alle WR
-    let acs=0;for(const w of W)if(w.ok)acs+=w.w.ac;
-    gMod.forEach((gm,k)=>{const Ng=N[ctx.act[k]];for(const w of W){if(!w.ok)continue;const d=gm[w.i]-Ng*w.w.ac/acs;cost+=W_EVEN*d*d}});
-  }
-  if(rn>1){ // Mischung: jede Ausrichtung soll sich auf möglichst viele WR verteilen
-    gKW.forEach((gk,k)=>{let used=0;for(const w of W)if(w.ok&&gk[w.i]>0)used++;
-      const mp=gM[k],spread=Math.min(rn,mp);if(spread>1)cost+=W_MIX*(spread-used)/spread});
-  }
-  if(rn>1){const me=rs/rn;let q=0;for(const r of ratio)q+=(r-me)*(r-me);cost+=W_BALWR*q}
-  return cost;
-}
-function compositions(M,A){ // alle Vektoren der Länge A+1 mit Summe M
-  const out=[];const rec=(i,left,cur)=>{
-    if(i===A){out.push([...cur,left]);return}
-    for(let x=0;x<=left;x++){cur.push(x);rec(i+1,left-x,cur);cur.pop()}
-  };rec(0,M,[]);return out;
-}
-function search(ctx){
-  const A=ctx.act.length,W=ctx.vw.filter(w=>w.M>0);
-  const opts=ctx.vw.map(w=>w.M>0?compositions(w.M,A):[new Array(A+1).fill(0)]);
-  let prod=1;for(const o of opts){prod*=o.length;if(prod>1e9)break}
-  let best=null,bestC=Infinity;
-  if(prod<=120000){
-    const cur=new Array(ctx.vw.length);
-    const rec=i=>{
-      if(i===ctx.vw.length){const c=evalState(ctx,cur);if(c<bestC-1e-9){bestC=c;best=cur.map(r=>r.slice())}return}
-      for(const o of opts[i]){cur[i]=o;rec(i+1)}
-    };rec(0);return best;
-  }
-  // Simulated Annealing über die Zähler
-  const rng=mulberry32(20240607),idxW=ctx.vw.filter(w=>w.M>0).map(w=>w.i);
-  const init=()=>{
-    const c=ctx.vw.map(w=>{const r=new Array(A+1).fill(0);r[A]=w.M;return r});
-    const order=ctx.act.map((o,k)=>k).sort((a,b)=>ctx.N[ctx.act[b]]-ctx.N[ctx.act[a]]);
-    let wi=0;
-    for(const k of order){let need=Math.ceil(ctx.N[ctx.act[k]]/Math.max(1,ctx.capG[ctx.act[k]]));
-      while(need>0&&wi<idxW.length){const w=idxW[wi];if(c[w][A]>0){c[w][A]--;c[w][k]++;need--}else wi++}}
+// Automatische Auslegung: verteilt direkt auf die echten MPPT. Reihenfolge der Ziele: 1. möglichst alle Module, 2. gleiche Auslastung (DC/AC) der Wechselrichter,
+// 3. jede Fläche anteilig auf alle Wechselrichter, 4. wenige, lange und ähnlich lange Strings, 5. MPPT ausnutzen statt Strings parallel schalten.
+// DC/AC-Grenze, Spannung und Mindestlänge sind fest und werden nie verletzt.
+function verteilen(ctx){
+  const G=ctx.G,W=ctx.wr.filter(w=>w.ok),nW=W.length,S=[];
+  W.forEach((w,wi)=>w.ks.forEach((K,mi)=>S.push({w:wi,i:w.i,mi,K})));
+  const act=ctx.act.filter(o=>G[o].valid&&W.some(w=>w.hi[o]>=w.lo)),nA=act.length,n=S.length;
+  if(!n||!nA)return null;
+  const lo=W[0].lo,N=act.map(o=>G[o].N),kW=act.map(o=>G[o].pmax/1000),hi=W.map(w=>act.map(o=>w.hi[o]>=w.lo?Math.min(w.hi[o],999):0));
+  // Zielleistung je Wechselrichter: überall gleiches DC/AC, wer an seine Grenze kommt, gibt den Rest weiter
+  const P=Math.min(N.reduce((s,x,a)=>s+x*kW[a],0),W.reduce((s,w)=>s+w.capKW,0));
+  let t0=0,t1=100;for(let q=0;q<60;q++){const t=(t0+t1)/2;if(W.reduce((s,w)=>s+Math.min(w.capKW,t*w.w.ac),0)<P)t0=t;else t1=t}
+  const ziel=W.map(w=>Math.max(1e-6,Math.min(w.capKW,t1*w.w.ac)/(ctx.pAvg/1000))),zs=ziel.reduce((a,b)=>a+b,0);
+  const O=new Int32Array(n),Z=new Int32Array(n),L=new Int32Array(n); // Fläche (-1 frei), Strings, Module je String
+  // je MPPT und Fläche: höchstens so viele Strings, wie der Kurzschlussstrom erlaubt, und Länge, ab der die Mindestspannung auch bei Hitze reicht (0 = keine Werte)
+  const zm=new Int32Array(n*nA).fill(99),lm=new Int32Array(n*nA);
+  S.forEach((s,i)=>act.forEach((o,a)=>{const e=W[s.w].w.el||{},g=G[o],isc=elWert(e.isc,s.mi),um=+e.umin||0;
+    if(isc>0&&g.isc>0)zm[i*nA+a]=Math.floor(isc/g.isc+1e-9);if(um>0&&g.ump>0)lm[i*nA+a]=Math.ceil(um/(g.ump*WARM)-1e-9)}));
+  const wk=new Float64Array(nW),sa=new Int32Array(nA),gm=new Int32Array(nA*nW),mn=new Int32Array(nA),mx=new Int32Array(nA);
+  const kosten=()=>{
+    wk.fill(0);sa.fill(0);gm.fill(0);mn.fill(9999);mx.fill(0);let c=0;
+    for(let i=0;i<n;i++){const a=O[i];if(a<0){c+=45;continue}
+      const m=Z[i]*L[i],w=S[i].w,q=i*nA+a;if(Z[i]>zm[q])return Infinity;if(L[i]<lm[q])c+=3000*(lm[q]-L[i])*Z[i];wk[w]+=m*kW[a];sa[a]+=m;gm[a*nW+w]+=m;if(L[i]<mn[a])mn[a]=L[i];if(L[i]>mx[a])mx[a]=L[i];
+      c+=40*Z[i]+8*(Z[i]-1);const h=hi[w][a]/2;if(L[i]<h)c+=10*(h-L[i])*Z[i]}
+    for(let a=0;a<nA;a++){if(sa[a]>N[a])return Infinity;c+=(N[a]-sa[a])*1e5*(0.8+0.2*G[act[a]].y)*kW[a]*1000/ctx.pAvg;if(mx[a])c+=8*(mx[a]-mn[a])}
+    for(let w=0;w<nW;w++){if(wk[w]>W[w].capKW+1e-9)return Infinity;
+      if(nW>1){const d=wk[w]*1000/ctx.pAvg-ziel[w];c+=250*d*d/ziel[w];
+        for(let a=0;a<nA;a++){const e=N[a]*ziel[w]/zs,f=gm[a*nW+w]-e;c+=4*f*f/e}}}
     return c;
   };
-  const initProp=()=>{
-    const c=ctx.vw.map(w=>{const r=new Array(A+1).fill(0);r[A]=w.M;return r});
-    ctx.vw.forEach(v=>{if(v.M<=0)return;
-      const wts=ctx.act.map((o,k)=>(v.hi[o]>=v.lo)?ctx.N[o]*ctx.G[o].pmax:0),tot=wts.reduce((a,b)=>a+b,0);if(!tot)return;
-      const raw=wts.map(x=>x/tot*v.M),fl=raw.map(Math.floor);let left=v.M-fl.reduce((a,b)=>a+b,0);
-      const ord=raw.map((x,k)=>[x-fl[k],k]).sort((a,b)=>b[0]-a[0]);
-      for(let i=0;left>0&&i<ord.length;i++,left--)fl[ord[i][1]]++;
-      fl.forEach((n,k)=>{c[v.i][k]=n;c[v.i][A]-=n});
-    });
-    return c;
+  const rng=mulberry32(20261218),R=k=>Math.floor(rng()*k);
+  // Fläche a neu und gleichmässig füllen: alle Strings gleich lang, Rest auf einzelne MPPT, Platz und Leistung beachten
+  const idx=[];
+  const ausgleich=a=>{
+    idx.length=0;let st=0;for(let i=0;i<n;i++)if(O[i]===a){idx.push(i);st+=Z[i]}
+    if(!st)return;
+    for(let i=idx.length-1;i>0;i--){const j=R(i+1),x=idx[i];idx[i]=idx[j];idx[j]=x}
+    const frei=W.map(w=>w.capKW);for(let i=0;i<n;i++)if(O[i]>=0&&O[i]!==a)frei[S[i].w]-=Z[i]*L[i]*kW[O[i]];
+    let rest=N[a];const base=Math.max(lo,Math.floor(N[a]/st));
+    for(const i of idx){const w=S[i].w;let l=Math.min(base,hi[w][a]);
+      l=Math.min(l,Math.floor(rest/Z[i]),Math.floor((frei[w]+1e-9)/kW[a]/Z[i]));
+      if(l<lo){O[i]=-1;Z[i]=0;L[i]=0;continue}
+      L[i]=l;rest-=l*Z[i];frei[w]-=l*Z[i]*kW[a]}
+    for(let g=0;g<40&&rest>0;g++){let ok=false;
+      for(const i of idx)if(O[i]===a&&Z[i]<=rest&&L[i]<hi[S[i].w][a]&&frei[S[i].w]+1e-9>=Z[i]*kW[a]){L[i]++;rest-=Z[i];frei[S[i].w]-=Z[i]*kW[a];ok=true}
+      if(!ok)break}
   };
-  const iters=Math.min(120000,20000+ctx.Mtot*4000),R=4;
-  for(let r=0;r<R;r++){
-    let c=r===1?init():initProp();
-    if(r>1)for(let q=0;q<ctx.Mtot*2;q++){const w=idxW[Math.floor(rng()*idxW.length)];const f=Math.floor(rng()*(A+1)),t=Math.floor(rng()*(A+1));if(c[w][f]>0&&f!==t){c[w][f]--;c[w][t]++}}
-    let cost=evalState(ctx,c);
+  const bO=new Int32Array(n),bZ=new Int32Array(n),bL=new Int32Array(n),sO=new Int32Array(n),sZ=new Int32Array(n),sL=new Int32Array(n);let best=Infinity;
+  const lauf=(iters,T0)=>{
+    let c=kosten();if(c===Infinity){O.fill(-1);Z.fill(0);L.fill(0);c=kosten()}
+    const merk=()=>{if(c<best-1e-9){best=c;bO.set(O);bZ.set(Z);bL.set(L)}};merk();
     for(let it=0;it<iters;it++){
-      const T=3000*Math.pow(20/3000,it/iters);
-      const w=idxW[Math.floor(rng()*idxW.length)];const f=Math.floor(rng()*(A+1)),t=Math.floor(rng()*(A+1));
-      if(f===t||c[w][f]<=0)continue;
-      if(idxW.length>1&&rng()<0.4){ // Tausch zwischen zwei Wechselrichtern: w gibt f ab und nimmt t, w2 umgekehrt
-        const w2=idxW[Math.floor(rng()*idxW.length)];
-        if(w2===w||c[w2][t]<=0||f===A||t===A)continue;
-        c[w][f]--;c[w][t]++;c[w2][t]--;c[w2][f]++;
-        const c3=evalState(ctx,c);
-        if(c3<=cost||rng()<Math.exp((cost-c3)/T))cost=c3;else{c[w][f]++;c[w][t]--;c[w2][t]++;c[w2][f]--}
-        continue;
+      const T=T0*Math.pow(2/T0,it/iters),i=R(n),j=R(n),u=rng(),wi=S[i].w,wj=S[j].w;
+      const voll=u>=0.9;if(voll){sO.set(O);sZ.set(Z);sL.set(L)}
+      const a=O[i],z=Z[i],l=L[i],a2=O[j],z2=Z[j],l2=L[j];
+      if(u<0.35){ // Module zwischen zwei MPPT derselben Fläche verschieben
+        if(i===j||a<0||a!==a2)continue;const d=1+R(3),q=z*d;
+        if(q%z2)continue;L[i]=l+d;L[j]=l2-q/z2;if(L[i]>hi[wi][a]||L[j]<lo)  {L[i]=l;L[j]=l2;continue}
+      }else if(u<0.45){ // ein MPPT etwas länger oder kürzer
+        if(a<0)continue;L[i]=l+(rng()<0.6?1:-1);if(L[i]<lo||L[i]>hi[wi][a]){L[i]=l;continue}
+      }else if(u<0.6){ // zwei MPPT tauschen
+        if(i===j||a===a2&&z===z2&&l===l2)continue;
+        if(a2>=0&&(z2>S[i].K||l2>hi[wi][a2])||a>=0&&(z>S[j].K||l>hi[wj][a]))continue;
+        O[i]=a2;Z[i]=z2;L[i]=l2;O[j]=a;Z[j]=z;L[j]=l;
+      }else if(u<0.75){ // einen String auf einen anderen MPPT legen
+        if(i===j||a<0||l>hi[wj][a])continue;
+        if(a2<0){O[j]=a;Z[j]=1;L[j]=l}else if(a2===a&&l2===l&&z2<S[j].K)Z[j]++;else continue;
+        if(z===1){O[i]=-1;Z[i]=0;L[i]=0}else Z[i]--;
+      }else if(u<0.9){ // MPPT neu belegen, so viel wie noch übrig ist
+        const b=R(nA),k=1+R(S[i].K),h=hi[wi][b];if(!h)continue;
+        let r=N[b]-sumA(b)+(a===b?z*l:0);const x=Math.min(h,Math.floor(r/k));
+        if(x<lo){if(a<0||rng()<0.7)continue;O[i]=-1;Z[i]=0;L[i]=0}else{O[i]=b;Z[i]=k;L[i]=x}
+      }else{ // Aufteilung ändern und die betroffenen Flächen neu ausgleichen
+        const b=R(nA+1)-1;
+        if(b>=0&&hi[wi][b]){O[i]=b;Z[i]=1+R(S[i].K);L[i]=lo}else{O[i]=-1;Z[i]=0;L[i]=0}
+        if(a>=0&&a!==b)ausgleich(a);if(b>=0&&hi[wi][b])ausgleich(b);
       }
-      c[w][f]--;c[w][t]++;
-      const c2=evalState(ctx,c);
-      if(c2<=cost||rng()<Math.exp((cost-c2)/T))cost=c2;else{c[w][f]++;c[w][t]--}
+      const c2=kosten();
+      if(c2<=c||rng()<Math.exp((c-c2)/T)){c=c2;merk()}
+      else if(voll){O.set(sO);Z.set(sZ);L.set(sL)}
+      else{O[i]=a;Z[i]=z;L[i]=l;if(i!==j){O[j]=a2;Z[j]=z2;L[j]=l2}}
     }
-    // Feinschliff
-    let imp=true,g=0;
-    while(imp&&g++<30){imp=false;
-      for(const w of idxW)for(let f=0;f<=A;f++)for(let t=0;t<=A;t++){
-        if(f===t||c[w][f]<=0)continue;c[w][f]--;c[w][t]++;
-        const c2=evalState(ctx,c);if(c2<cost-1e-9){cost=c2;imp=true}else{c[w][f]++;c[w][t]--}
-      }}
-    if(cost<bestC){bestC=cost;best=c.map(r=>r.slice())}
-  }
-  return best;
+  };
+  function sumA(b){let s=0;for(let i=0;i<n;i++)if(O[i]===b)s+=Z[i]*L[i];return s}
+  const iters=Math.min(60000,15000+n*2000);
+  for(const T0 of [20000,3000]){O.fill(-1);Z.fill(0);L.fill(0);lauf(iters,T0)}
+  O.set(bO);Z.set(bZ);L.set(bL);lauf(iters,150);
+  // Ausgabe geordnet: je Wechselrichter nach Fläche, dann nach Strings und Länge (nur unter MPPT mit gleich vielen Eingängen)
+  const aus=ctx.wr.map(w=>w.ks.map(()=>null));
+  W.forEach((w,wi)=>[...new Set(w.ks)].forEach(K=>{
+    const p=S.map((x,i)=>i).filter(i=>S[i].w===wi&&S[i].K===K),e=p.filter(i=>bO[i]>=0).sort((x,y)=>bO[x]-bO[y]||bZ[y]-bZ[x]||bL[y]-bL[x]);
+    e.forEach((i,q)=>{aus[w.i][S[p[q]].mi]={o:act[bO[i]],s:bZ[i],L:bL[i]}});
+  }));
+  return aus;
 }
 
 // Manuelle Auslegung: st.man.wr[wrIndex][mpptIndex] = {g:Fläche, s:Strings, L:Module je String} oder null
@@ -4182,59 +4273,31 @@ function manOk(st){return !!(st.man&&st.man.wr&&st.man.ng===st.groups.length)}
 function plan(st){
   const ctx=buildCtx(st),G=ctx.G;
   const man=manOk(st);
-  const best=(!man&&ctx.act.length&&ctx.Mtot>0)?search(ctx):null;
-  const mp=ctx.vw.map(v=>new Array(v.M).fill(null));
-  const fit=G.map(()=>0),trimmed=G.map(()=>0);
-  if(best){
-    const nx=ctx.vw.map(()=>0);
-    ctx.act.forEach((o,k)=>{
-      const r=distribute(ctx,o,best.map(row=>row[k]));fit[o]=r.placed;
-      for(const e of r.m) mp[e.w][nx[e.w]++]={o,s:e.s,L:e.L};
-    });
-  }
-  if(man){ // von Hand ausgelegte Strings
-    for(const w of ctx.wr){
-      if(!w.ok)continue;const cnt={};
-      for(let mi=0;mi<w.ks.length;mi++){
-        const K=w.ks[mi],v=w.vs.find(v=>ctx.vw[v].K===K),pos=cnt[v]||0;cnt[v]=pos+1;
-        const e=(st.man.wr[w.i]||[])[mi];
-        if(!e||!(e.g>=0)||!G[e.g]||!G[e.g].valid)continue;
-        const ss=Math.max(0,Math.min(K,e.s|0)),LL=Math.max(0,e.L|0);
-        if(ss&&LL)mp[v][pos]={o:e.g,s:ss,L:LL,man:true};
-      }
+  const fit=G.map(()=>0),trimmed=G.map(()=>0),capHits=[];
+  // bel[wr][mppt] = {o,s,L} oder null
+  let bel=ctx.wr.map(w=>w.ks.map(()=>null));
+  if(man)ctx.wr.forEach(w=>{if(w.ok)w.ks.forEach((K,mi)=>{ // von Hand ausgelegte Strings: nie kürzen, nur warnen
+    const e=(st.man.wr[w.i]||[])[mi];
+    if(!e||!(e.g>=0)||!G[e.g]||!G[e.g].valid)return;
+    const ss=Math.max(0,Math.min(K,e.s|0)),LL=Math.max(0,e.L|0);
+    if(ss&&LL)bel[w.i][mi]={o:e.g,s:ss,L:LL,man:true};
+  })});
+  else if(ctx.act.length&&ctx.Mtot>0)bel=verteilen(ctx)||bel;
+  const wrKW=ctx.wr.map(()=>0);
+  bel.forEach((a,wi)=>a.forEach(e=>{if(e){fit[e.o]+=e.s*e.L;wrKW[wi]+=e.s*e.L*G[e.o].pmax/1000}}));
+  if(!man){ // bleibt etwas übrig: welche Wechselrichter sind an der DC/AC-Grenze?
+    const offen=G.filter(g=>g.valid&&g.N>fit[g.k]),okW=ctx.wr.filter(w=>w.ok);
+    if(offen.length){
+      const p=Math.min(...offen.map(g=>g.pmax))/1000;
+      okW.forEach(w=>{if(w.capKW-wrKW[w.i]<p-1e-9)capHits.push({wr:w})});
+      if(capHits.length===okW.length)offen.forEach(g=>{trimmed[g.k]=g.N-fit[g.k];fit[g.k]=g.N});
     }
-    for(const a of mp)for(const e of a)if(e)fit[e.o]+=e.s*e.L;
-  }
-  // DC/AC-Grenze (in kW): überzählige Module entfernen, ertragsschwächste Fläche zuerst
-  const capHits=[];
-  for(const w of ctx.wr){
-    if(man||!w.ok||!isFinite(w.capKW))continue; // von Hand eingegebene Strings werden nie gekürzt, nur gewarnt
-    const slots=[];w.vs.forEach(v=>{for(let k=0;k<mp[v].length;k++)slots.push([v,k])});
-    const get=sl=>mp[sl[0]][sl[1]];
-    const kwOf=()=>slots.reduce((s,sl)=>{const e=get(sl);return s+(e?e.s*e.L*G[e.o].pmax/1000:0)},0);
-    const modsOf=()=>slots.reduce((s,sl)=>{const e=get(sl);return s+(e?e.s*e.L:0)},0);
-    let kw=kwOf();const before=modsOf(),rm=G.map(()=>0);
-    while(kw>w.capKW+1e-9){
-      const ex=kw-w.capKW,cands=[];
-      slots.forEach((sl,i)=>{const e=get(sl);if(!e)return;const p=G[e.o].pmax/1000,y=G[e.o].y;
-        if(e.L>w.lo)cands.push({i,rem:e.s,kind:'L',p,y});
-        else if(e.s>1)cands.push({i,rem:e.L,kind:'s',p,y});
-        else cands.push({i,rem:e.L,kind:'x',p,y});});
-      if(!cands.length)break;
-      cands.sort((a,b)=>(Math.max(0,a.rem*a.p-ex)-Math.max(0,b.rem*b.p-ex))||(a.y-b.y));
-      const c=cands[0],sl=slots[c.i],e=get(sl);
-      if(c.kind==='L')e.L--;else if(c.kind==='s')e.s--;else mp[sl[0]][sl[1]]=null;
-      kw-=c.rem*c.p;trimmed[e.o]+=c.rem;rm[e.o]+=c.rem;
-    }
-    const after=modsOf();
-    if(before>after)capHits.push({wr:w,removed:before-after,by:rm});
   }
   const rows=[];
   const wrs=ctx.wr.filter(w=>w.active).map(w=>{
-    const mps=[],nxt={};
+    const mps=[];
     for(let mi=0;mi<w.ks.length;mi++){
-      const K=w.ks[mi];let e=null;
-      if(w.ok){const v=w.vs.find(v=>ctx.vw[v].K===K);const sl=nxt[v]||0;nxt[v]=sl+1;e=sl<mp[v].length?mp[v][sl]:null}
+      const K=w.ks[mi],e=bel[w.i][mi];
       const r=[];
       for(let ii=0;ii<K;ii++){
         const n=e&&ii<e.s?e.L:0;
@@ -4329,8 +4392,7 @@ function diagnose(r){
     push('err',o.name+': '+o.unplaced+' von '+o.N+' Modulen passen nicht',o.reason);
   }
   for(const c of r.capHits){
-    const parts=c.by.map((n,k)=>n?n+'× '+G[k].name:'').filter(Boolean).join(', ');
-    push('err',c.wr.name+': DC/AC-Grenze überschritten','Erlaubt sind '+fmt(c.wr.w.dcmax)+' % von '+fmt(c.wr.w.ac)+' kW, also höchstens '+fmt(c.wr.capKW,1)+' kWp. Entfernt wurden '+c.removed+' Module ('+parts+'). Mehr geht nur mit höherer AC-Leistung oder höherem DC/AC-Limit.');
+    push('err',c.wr.name+': DC/AC-Grenze erreicht','Erlaubt sind '+fmt(c.wr.w.dcmax)+' % von '+fmt(c.wr.w.ac)+' kW, also höchstens '+fmt(c.wr.capKW,1)+' kWp. Mehr geht nur mit höherer AC-Leistung oder höherem DC/AC-Limit.');
   }
   const part=[],free=[];
   for(const w of r.wrs)for(const p of w.mp){
@@ -4396,7 +4458,7 @@ const LIB=[];
   add('Fronius','Verto 33.3 Plus',33.3,3,2,1000,150);
 })();
 // ==LIB-END==
-return { ORI, KF_OPTIONS, defaults, migrate, plan, wrInputs, LIB, cloneSt };
+return { ORI, KF_OPTIONS, defaults, migrate, plan, wrInputs, LIB, cloneSt, elWert, WARM };
 })();
 
 // ---------- Stringplan (Reiter im Projekt) ----------
@@ -4449,6 +4511,73 @@ function spBibAbgleich(st) {
   if (mpptNeu && st.man) st.man = null; // andere MPPT-Zahl: manuelle Auslegung neu beginnen
   return neu;
 }
+// ---------- Modul-Bibliothek (Datenblattwerte bei STC, geprüft 12/2026): Leistung, Uoc, Isc, Umpp, Impp ----------
+const MOD_BIB = (() => {
+  const L = [], add = (b, reihe, code, note, W) => W.forEach(([pmax, uoc, isc, ump, imp]) => { const c = code(pmax); L.push({ id: `${b}|${c}`, b, m: `${reihe} ${c}`.trim(), code: c, pmax, uoc, isc, ump, imp, note }); });
+  const longi = [[465, 39.96, 14.83, 32.93, 14.13], [470, 40.07, 14.93, 33.05, 14.23], [475, 40.18, 15.03, 33.16, 14.33], [480, 40.29, 15.13, 33.28, 14.43], [485, 40.40, 15.23, 33.40, 14.53], [490, 40.52, 15.33, 33.51, 14.63], [495, 40.64, 15.43, 33.62, 14.73]];
+  add('LONGi', 'Hi-MO X10 Explorer', w => `LR7-54HVH-${w}M`, '', longi.filter(x => x[0] >= 475 && x[0] <= 490));
+  add('LONGi', 'EcoLife X10', w => `LR7-54HVB-${w}M`, '', longi);
+  add('LONGi', 'EcoLife S10 Doppelglas', w => `LR7-54HJD-${w}M`, 'Bifazial: mit Licht von hinten fliesst mehr Strom als hier gerechnet.', [[495, 41.25, 15.19, 34.07, 14.53], [500, 41.35, 15.30, 34.17, 14.63], [505, 41.45, 15.41, 34.27, 14.74], [510, 41.55, 15.52, 34.37, 14.84]]);
+  add('AIKO', 'Neostar 2P', w => `A${w}-MAH54Mw`, 'Werte der Ausführung V4.1 (2025). Ältere Ausführungen haben ein anderes Uoc.', [[450, 40.94, 14.12, 34.50, 13.05], [455, 41.00, 14.22, 34.56, 13.17], [460, 41.06, 14.25, 34.62, 13.29], [465, 41.12, 14.29, 34.68, 13.41], [470, 41.18, 14.32, 34.74, 13.54], [475, 41.24, 14.35, 34.80, 13.66], [480, 41.30, 14.38, 34.86, 13.78], [485, 41.36, 14.41, 34.92, 13.90]]);
+  add('AIKO', 'Neostar 3S54', w => `A${w}-MCE54Mb`, 'Ausführung prüfen: 2025 Uoc bis 41,2 V (hier gerechnet), 2026 (G4) rund 0,5 V tiefer.', [[480, 40.90, 14.80, 34.50, 13.92], [485, 41.00, 14.84, 34.60, 14.02], [490, 41.10, 14.88, 34.70, 14.13], [495, 41.20, 14.92, 34.80, 14.23]]);
+  return L;
+})();
+const MOD_EIGEN = 'Meine Module';
+const spModBib = () => [...(S().modEigene || []).map(x => ({ id: 'my:' + x.id, b: MOD_EIGEN, m: x.m, code: x.m, pmax: +x.pmax || 0, uoc: +x.uoc || 0, isc: +x.isc || 0, ump: +x.ump || 0, imp: +x.imp || 0, note: '' })), ...MOD_BIB];
+const spModFind = id => id ? spModBib().find(x => x.id === id) : null;
+const spModText = m => (m.b === MOD_EIGEN ? '' : m.b + ' ') + m.m;
+const swModItems = () => spModBib().map(m => ({ id: m.id, g: m.b, t: m.m, z: `${spZahl(m.pmax)} W · ${spZahl(m.uoc, 1)} V` }));
+const swModName = id => { const m = spModFind(id); return m ? `${spModText(m)} · ${spZahl(m.pmax)} W` : ''; };
+const spTypSetzen = (t, m) => Object.assign(t, { model: m.id, name: m.b === MOD_EIGEN ? m.m : `${m.b} ${m.code}`, pmax: m.pmax, uoc: m.uoc, isc: m.isc, ump: m.ump, imp: m.imp });
+// ---------- Strom und Mindestspannung der Wechselrichter (Datenblatt 12/2026) ----------
+// imax = nutzbarer Strom je MPPT, isc = höchster Kurzschlussstrom je MPPT, umin = Beginn MPP-Bereich, ustart = Startspannung. Was nicht bestätigt ist, fehlt hier.
+const SP_EL = [
+  [/^Fronius\|Symo GEN24 10\.0 Plus$/, { isc: '40/20', umin: 80, ustart: 80 }],
+  [/^Fronius\|Verto .* Plus$/, { imax: '28', isc: '50', umin: 150, ustart: 150 }],
+  [/^Sungrow\|SH(15|20|25)T /, { imax: '32/32/16', isc: '40/40/20', umin: 150, ustart: 180 }],
+  [/^Sungrow\|SH6T /, { imax: '32/16', isc: '40/20', umin: 150, ustart: 180 }],
+  [/^Sungrow\|SH5T /, { imax: '16', isc: '20', umin: 150, ustart: 180 }],
+  [/^Sungrow\|SG125CX-P2$/, { imax: '30', isc: '40', umin: 180, ustart: 200 }],
+  [/^Huawei\|SUN2000-\d+K-MAP0$/, { imax: '16', isc: '22', umin: 160, ustart: 160 }],
+  [/^Huawei\|SUN2000-\d+K-MC0$/, { imax: '27', isc: '40', umin: 180, ustart: 180 }],
+  [/^Huawei\|SUN2000-\d+K-MB0$/, { imax: '30', isc: '40', umin: 200, ustart: 200 }],
+  [/^SMA\|Sunny Tripower CORE2 STP 110-60$/, { imax: '26', isc: '40', umin: 200, ustart: 250 }],
+  [/^SMA\|Sunny Tripower CORE2 STP 125-70$/, { imax: '30', isc: '40', umin: 180, ustart: 200 }],
+  [/^SMA\|Sunny Tripower X (12|15|20|25)$/, { imax: '24', isc: '35', umin: 150, ustart: 188 }],
+  [/^Sunwoda\|.*KH3UT/, { imax: '15/30', isc: '19/38', umin: 180, ustart: 180 }]
+];
+const SP_EL_FELDER = [['imax', 'Strom je MPPT', 'A', 'Höchster nutzbarer Strom je MPPT (Imax). Zahl oder je MPPT, z.B. 32/32/16'], ['isc', 'Kurzschlussstrom je MPPT', 'A', 'Höchster erlaubter Kurzschlussstrom je MPPT (Isc max)'], ['umin', 'Min. MPP-Spannung', 'V', 'Beginn des MPP-Bereichs'], ['ustart', 'Startspannung', 'V', 'Spannung, ab der der Wechselrichter startet']];
+function spElBib(id) {
+  if (!id) return {};
+  if (id.startsWith('my:')) { const x = (S().wrEigene || []).find(y => 'my:' + y.id === id) || {}; return Object.fromEntries(SP_EL_FELDER.map(([k]) => [k, x[k]]).filter(y => y[1])); }
+  return (SP_EL.find(([r]) => r.test(id)) || [0, {}])[1];
+}
+const spEl = w => ({ ...spElBib(w.model), ...Object.fromEntries(Object.entries(w.el || {}).filter(x => x[1])) });
+const spElEin = v => { const t = String(v || '').trim().replace(/,/g, '.'); return /^\d+(\.\d+)?(\s*\/\s*\d+(\.\d+)?)*$/.test(t) ? t.replace(/\s/g, '') : ''; };
+// Stand mit den Datenblattwerten ergänzt an den Rechenkern geben
+const spMitEl = st => { const c = SP.cloneSt(st); c.wrs.forEach(w => { w.el = spEl(w); }); return c; };
+// Strom und Mindestspannung prüfen. err = geht nicht, warn = geht, kostet Ertrag oder ist knapp, info = nicht prüfbar
+function spElPruefen(r) {
+  const L = [], G = r.ctx.G, Z = (n, d = 1) => spZahl(n, d), add = (a, t, x) => L.push({ a, t, x }), ohneW = new Set(), ohneM = new Set();
+  r.wrs.forEach(w => {
+    const e = w.w.el || {}, F = {}, merk = (k, q, t) => { (F[k] = F[k] || { q: [], t }).q.push(q.mi + 1); };
+    const mp = w.mp.filter(q => q.s > 0); if (!mp.length) return;
+    if (!SP_EL_FELDER.every(([k]) => e[k])) ohneW.add(w.name);
+    mp.forEach(q => { const g = G[q.ori], isc = SP.elWert(e.isc, q.mi), imax = SP.elWert(e.imax, q.mi), ik = q.s * g.isc, im = q.s * g.imp, warm = q.L * g.ump * SP.WARM;
+      if (!g.isc || !g.ump || !g.imp) ohneM.add(g.tname);
+      if (isc && ik > isc) merk('isc', q, `${q.s} Strings ergeben ${Z(ik)} A Kurzschlussstrom, erlaubt sind ${Z(isc)} A. Weniger Strings parallel anschliessen.`);
+
+      if (imax && im > imax) merk('imax', q, `Die Module liefern bei voller Sonne ${Z(im)} A, der Wechselrichter nutzt höchstens ${Z(imax)} A. Er nimmt keinen Schaden, es geht etwas Ertrag verloren.`);
+      if (g.ump && e.ustart && q.L * g.uoc * (1 - .002 * 45) < e.ustart) merk('start', q, `${q.L} Module erreichen bei Hitze nur ${Z(q.L * g.uoc * .91, 0)} V Leerlaufspannung, der Wechselrichter startet erst ab ${Z(e.ustart, 0)} V.`);
+      else if (g.ump && e.umin && q.L * g.ump < e.umin) merk('umin', q, `${q.L} Module haben ${Z(q.L * g.ump, 0)} V Arbeitsspannung, der Wechselrichter braucht mindestens ${Z(e.umin, 0)} V. Mehr Module je String.`);
+      else if (g.ump && e.umin && warm < e.umin) merk('warm', q, `${q.L} Module haben bei Hitze (70 °C Zelltemperatur) nur ${Z(warm, 0)} V, nötig sind ${Z(e.umin, 0)} V. An heissen Tagen geht Ertrag verloren. Ab ${Math.ceil(e.umin / (g.ump * SP.WARM) - 1e-9)} Modulen je String passt es.`); });
+    const n = k => `${w.name} · MPPT ${F[k].q.join(', ')}`;
+    [['isc', 'err', 'Kurzschlussstrom zu hoch'], ['start', 'err', 'Startspannung nicht erreicht'], ['umin', 'err', 'String zu kurz für die Mindestspannung'], ['warm', 'warn', 'Spannung bei Hitze zu tief'], ['imax', 'warn', 'Strom wird begrenzt']].forEach(([k, a, t]) => { if (F[k]) add(a, `${n(k)}: ${t}`, F[k].t); });
+  });
+  if (ohneM.size || ohneW.size) add('info', 'Strom und Mindestspannung nicht vollständig geprüft', `Es fehlen Datenblattwerte${ohneM.size ? ` beim Modul ${[...ohneM].join(', ')}` : ''}${ohneM.size && ohneW.size ? ' und' : ''}${ohneW.size ? ` beim Wechselrichter ${[...ohneW].join(', ')}` : ''}. ${[ohneM.size ? 'Modul aus der Liste wählen oder Isc, Umpp und Impp eintragen.' : '', ohneW.size ? 'Werte aus dem Datenblatt beim Wechselrichter unter «Strom und Mindestspannung» eintragen.' : ''].filter(Boolean).join(' ')}`);
+  return L;
+}
+const spElErr = r => spElPruefen(r).filter(x => x.a === 'err');
 function spBib() {
   const eigene = (S().wrEigene || []).map(x => ({ id: 'my:' + x.id, b: 'Meine Wechselrichter', m: x.m, ac: +x.ac || 0, mppt: +x.mppt || 0, inp: x.inp, umax: +x.umax || 0, dc: +x.dc || 0, note: '' }));
   const ids = new Set(SP.LIB.map(x => x.id));
@@ -4467,9 +4596,9 @@ function spLeer() {
 }
 // Rechnen kostet etwas Zeit: Ergebnis je Stand zwischenspeichern
 function spRechnen(st) {
-  const key = JSON.stringify(st);
+  const voll = spMitEl(st), key = JSON.stringify(voll);
   if (ui.spCache && ui.spCache.key === key) return ui.spCache.r;
-  const r = SP.plan(SP.cloneSt(st));
+  const r = SP.plan(voll);
   ui.spCache = { key, r };
   return r;
 }
@@ -4507,7 +4636,7 @@ function spManFuellen(pid, auto) {
   const alt = JSON.parse(JSON.stringify(x.st.man));
   spAendern(pid, st => {
     if (!auto) { st.man = spManLeer(st); return; }
-    const r = SP.plan(SP.cloneSt({ ...st, man: null }));
+    const r = SP.plan(spMitEl({ ...st, man: null }));
     st.man = { ng: st.groups.length, wr: st.wrs.map((w, i) => { const lw = r.wrs.find(y => y.i === i); return lw ? lw.mp.map(q => q.s > 0 ? { g: q.ori, s: q.s, L: q.L } : null) : []; }) };
   });
   ui.spManAlt = { id: x.id, man: alt }; render();
@@ -4573,7 +4702,43 @@ function spManFit(st) {
     best.L.forEach((x, i) => { neu[x.w.i][x.mi] = best.wahl[i]; });
     frei = frei.filter(x => !neu[x.w.i][x.mi]);
   });
+  spManGrenze(ctx, neu);
   return neu;
+}
+// DC/AC-Grenze einhalten: auf überlasteten Wechselrichtern die längsten Strings kürzen (zuletzt einen String weglassen),
+// die frei gewordenen Module auf Wechselrichter mit Reserve legen (Strings verlängern, dann freie MPPT). Was nirgends Platz hat, bleibt übrig.
+function spManGrenze(ctx, neu) {
+  const G = ctx.G, W = ctx.wr.filter(w => w.active && w.ok), kW = g => G[g].pmax / 1000;
+  const last = w => neu[w.i].reduce((s, e) => s + (e && G[e.g] ? e.s * e.L * kW(e.g) : 0), 0), platz = w => w.capKW - last(w) + 1e-9;
+  if (!W.some(w => platz(w) < 0)) return;
+  W.forEach(w => { let halt = 500;
+    while (platz(w) < 0 && halt--) {
+      const E = neu[w.i].filter(e => e && G[e.g]), lang = E.filter(e => e.L > w.lo).sort((a, b) => b.L - a.L || a.s - b.s)[0];
+      if (lang) lang.L--;
+      else { const e = E.sort((a, b) => b.s - a.s)[0]; if (!e) break; if (e.s > 1) e.s--; else neu[w.i][neu[w.i].indexOf(e)] = null; }
+    } });
+  const summe = k => neu.reduce((s, a) => s + a.reduce((t, e) => t + (e && e.g === k ? e.s * e.L : 0), 0), 0);
+  G.forEach((g, k) => {
+    if (!(g.N > 0) || !g.valid) return;
+    let rest = g.N - summe(k), weiter = true;
+    while (rest > 0 && weiter) {
+      weiter = false;
+      const E = W.flatMap(w => neu[w.i].map(e => ({ w, e }))).filter(x => x.e && x.e.g === k);
+      // verlängern: zuerst der Wechselrichter mit der tiefsten Auslastung
+      const v = E.filter(x => x.e.L < Math.min(x.w.hi[k], 99) && x.e.s <= rest && platz(x.w) >= x.e.s * kW(k)).sort((a, b) => last(a.w) / a.w.w.ac - last(b.w) / b.w.w.ac || a.e.L - b.e.L)[0];
+      if (v) { v.e.L++; rest -= v.e.s; weiter = true; continue; }
+      for (const w of W) { if (w.hi[k] < w.lo) continue;
+        const mi = w.ks.findIndex((K, i) => !neu[w.i][i]), L = Math.min(rest, w.hi[k], Math.floor(platz(w) / kW(k)));
+        if (mi >= 0 && L >= w.lo) { const s = Math.max(1, Math.min(w.ks[mi], Math.floor(Math.min(rest, platz(w) / kW(k)) / L))); neu[w.i][mi] = { g: k, s, L }; rest -= s * L; weiter = true; break; } }
+      if (weiter) continue;
+      // geht nicht auf (z.B. 1 Modul übrig, aber 2 Strings je MPPT): einen MPPT verlängern und dafür einen anderen kürzen
+      such: for (const a of E) for (let d = 1; d <= 3; d++) { const b = E.find(y => y !== a && y.e.L - 1 >= y.w.lo && a.e.s * d - y.e.s > 0 && a.e.s * d - y.e.s <= rest);
+        if (!b || a.e.L + d > Math.min(a.w.hi[k], 99)) continue;
+        a.e.L += d; b.e.L--;
+        if (platz(a.w) >= 0 && platz(b.w) >= 0) { rest -= a.e.s * d - b.e.s; weiter = true; break such; }
+        a.e.L -= d; b.e.L++; }
+    }
+  });
 }
 function spManAktualisieren(pid) {
   // Feld, in dem noch getippt wird, zuerst übernehmen
@@ -4640,8 +4805,58 @@ function spWrModell(pid, i, id) {
   spAendern(pid, st => {
     const w = st.wrs[i], m = spBibFind(id);
     w.model = id;
-    if (m) Object.assign(w, { ac: m.ac, mppt: m.mppt, inputs: m.inp, umax: m.umax, dcmax: m.dc });
+    if (m) { Object.assign(w, { ac: m.ac, mppt: m.mppt, inputs: m.inp, umax: m.umax, dcmax: m.dc }); delete w.el; }
   });
+}
+function spModModell(pid, i, id) { spAendern(pid, st => { const t = st.types[i], m = spModFind(id); if (m) spTypSetzen(t, m); else t.model = ''; }); }
+function spModFeld(pid, i, k, v) { spAendern(pid, st => { st.types[i][k] = spNum(v); st.types[i].model = ''; }); }
+function spElSet(pid, i, k, v) {
+  const t = spElEin(v); if (String(v).trim() && !t) { toast('Bitte eine Zahl eintragen oder je MPPT, z.B. 32/32/16.'); return render(); }
+  spAendern(pid, st => { const w = st.wrs[i]; w.el = { ...(w.el || {}) }; if (t && t !== String(spElBib(w.model)[k] || '')) w.el[k] = t; else delete w.el[k]; if (!Object.keys(w.el).length) delete w.el; });
+}
+function spModEigen(pid, i) {
+  const x = spAktuell(findP(pid)), t = x && x.st.types[i];
+  if (!t || !(t.pmax > 0 && t.uoc > 0)) return toast('Zuerst Leistung und Uoc eintragen.');
+  const m = prompt('Name für deine Modul-Liste (Hersteller und Typ):', /^(PV-)?Modul( [A-Z])?$/.test(t.name) ? '' : t.name); if (!m || !m.trim()) return;
+  const id = uid(); (S().modEigene = S().modEigene || []).push({ id, m: m.trim(), pmax: t.pmax, uoc: t.uoc, isc: t.isc || 0, ump: t.ump || 0, imp: t.imp || 0 });
+  spAendern(pid, st => { st.types[i].model = 'my:' + id; st.types[i].name = m.trim(); }); toast(`«${m.trim()}» in «Meine Module» gespeichert.`);
+}
+// Produkte und Stringplan vergleichen: Anzahl je Modul und je Wechselrichter
+function spProdVergleich(p, st) {
+  const P = produkte(p), zaehl = (L, f, n) => { const m = {}; L.forEach(x => { const k = f(x); if (k) m[k] = (m[k] || 0) + n(x); }); return m; };
+  const eins = (typ, a, b, name) => {
+    const mitText = P.filter(x => prodTyp(x) === typ && String(x.detail || '').trim());
+    if (!Object.keys(b).length) return null;
+    if (!mitText.length) return { typ, leer: true, t: `${{ mod: 'Module', wr: 'Wechselrichter' }[typ]} fehlen in den Produkten` };
+    if (mitText.some(x => !a[typ === 'mod' ? x.modId : x.wrId])) return null; // frei getippt: nicht vergleichbar
+    const D = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => (a[k] || 0) !== (b[k] || 0));
+    return D.length ? { typ, t: D.map(k => `${name(k)}: Produkte ${a[k] || 0}, Stringplan ${b[k] || 0}`).join(' · ') } : null;
+  };
+  return [eins('mod', zaehl(P.filter(x => prodTyp(x) === 'mod' && spModFind(x.modId)), x => x.modId, prodAnz), zaehl(st.groups.filter(g => +g.n > 0), g => (st.types[g.t] || {}).model, g => +g.n), k => (spModFind(k) || {}).code || 'Modul'),
+    eins('wr', zaehl(P.filter(x => prodTyp(x) === 'wr' && spBibFind(x.wrId)), x => x.wrId, x => prodAnz(x) || 1), zaehl(st.wrs, w => w.model, () => 1), k => (spBibFind(k) || {}).m || 'Wechselrichter')].filter(Boolean);
+}
+function spZuProdukte(pid) {
+  const p = findP(pid), st = spAktuell(p).st, V = spProdVergleich(p, st);
+  V.forEach(({ typ }) => {
+    const key = typ === 'mod' ? 'modId' : 'wrId', soll = new Map();
+    if (typ === 'mod') st.groups.forEach(g => { const k = (st.types[g.t] || {}).model; if (k && +g.n > 0) soll.set(k, (soll.get(k) || 0) + +g.n); });
+    else st.wrs.forEach(w => { if (w.model) soll.set(w.model, (soll.get(w.model) || 0) + 1); });
+    const L = produkte(p), alt = L.filter(x => prodTyp(x) === typ && !x.mat && (!String(x.detail || '').trim() || (x[key] && !soll.has(x[key]))));
+    soll.forEach((n, id) => {
+      let x = L.find(y => y[key] === id && !y.mat); L.filter(y => y !== x && y[key] === id && !y.mat).forEach(y => L.splice(L.indexOf(y), 1));
+      if (!x) x = alt.shift() || prodEinfuegen(p, typ);
+      const m = typ === 'mod' ? spModFind(id) : spBibFind(id);
+      Object.assign(x, { [key]: id, anzahl: n, detail: typ === 'mod' ? spModText(m) : spWrText(m) }, typ === 'wr' ? { wert: m.ac } : {});
+    });
+    alt.filter(x => x[key]).forEach(x => L.splice(L.indexOf(x), 1));
+  });
+  prodNachfuehren(p); render(); toast('Produkte und Materialliste nachgeführt.');
+}
+function spAusProdukten(pid) { const p = findP(pid); ui.spManAlt = null; prodSync(p, { anz: true }); save(); render(); toast('Stringplan nach den Produkten nachgeführt.'); }
+function spVergleichHtml(p, st) {
+  const V = spProdVergleich(p, st); if (!V.length) return '';
+  return `<div class="note cloud-warn"><span><b>Produkte und Stringplan sind verschieden.</b> ${esc(V.map(v => v.t).join(' · '))}</span><div class="row">
+    ${V.every(v => v.leer) ? '' : `<button class="sec sm" onclick="spAusProdukten('${p.id}')">Produkte gelten</button>`}<button class="sm" onclick="spZuProdukte('${p.id}')">${V.every(v => v.leer) ? 'In Produkte übernehmen' : 'Stringplan gilt'}</button></div></div>`;
 }
 function spWrEigen(pid, i) {
   const x = spAktuell(findP(pid)), w = x && x.st.wrs[i];
@@ -4649,8 +4864,8 @@ function spWrEigen(pid, i) {
   const m = prompt('Name für deine Wechselrichter-Liste (z.B. Hersteller und Typ):', w.name && !/^WR \d+$/.test(w.name) ? w.name : '');
   if (!m) return;
   const id = uid();
-  (S().wrEigene = S().wrEigene || []).push({ id, m: m.trim(), ac: w.ac, mppt: w.mppt, inp: w.inputs, umax: w.umax, dc: w.dcmax });
-  spAendern(pid, st => { st.wrs[i].model = 'my:' + id; });
+  (S().wrEigene = S().wrEigene || []).push({ id, m: m.trim(), ac: w.ac, mppt: w.mppt, inp: w.inputs, umax: w.umax, dc: w.dcmax, ...(w.el || {}) });
+  spAendern(pid, st => { st.wrs[i].model = 'my:' + id; delete st.wrs[i].el; });
   toast(`«${m.trim()}» in «Meine Wechselrichter» gespeichert.`);
 }
 // ---------- Suchauswahl: tippen filtert, alle Wörter müssen vorkommen (Reihenfolge egal), z.B. «fronius 15 plus» oder «plus 15»
@@ -4721,10 +4936,15 @@ function viewStringplan(p) {
       <button class="sec sm" onclick="spLoeschen('${pid}')">Löschen</button><button class="sm" onclick="spPdf('${pid}')">📄 PDF</button></div></div>`;
   // Eingaben
   const modul = `<div class="card sp-karte"><h3>1 · Modul</h3>
-    ${st.types.map((t, i) => `<div class="sp-reihe">${feld('Modultyp', t.name, `spAendern('${pid}',s=>s.types[${i}].name=this.value.trim()||'Modul')`, '', 'inputmode="text"')}
-      ${feld('Leistung', t.pmax || '', `spAendern('${pid}',s=>s.types[${i}].pmax=spNum(this.value))`, 'W', 'placeholder="z.B. 500"')}
-      ${feld('Uoc', t.uoc || '', `spAendern('${pid}',s=>s.types[${i}].uoc=spNum(this.value))`, 'V', 'placeholder="z.B. 40.4"')}
-      ${st.types.length > 1 ? `<button class="ck-btn sp-x" title="Modultyp entfernen" onclick="spAendern('${pid}',s=>{s.types.splice(${i},1);s.groups.forEach(g=>{if(g.t>=${i})g.t=Math.max(0,g.t-1)})})">✕</button>` : ''}</div>`).join('')}
+    ${st.types.map((t, i) => `<div class="sp-wr"><div class="sp-reihe"><div class="sp-f sp-breit"><span>Modul aus der Liste</span>${suchWahl(`spmod-${pid}-${i}`, { items: swModItems, wahl: id => spModModell(pid, i, id), wert: swModName(t.model), ph: 'Tippen, z.B. «longi 490»', leer: '– Eigene Werte –' })}</div>
+      ${st.types.length > 1 ? `<button class="ck-btn sp-x" title="Modultyp entfernen" onclick="spAendern('${pid}',s=>{s.types.splice(${i},1);s.groups.forEach(g=>{if(g.t>=${i})g.t=Math.max(0,g.t-1)})})">✕</button>` : ''}</div>
+      <div class="sp-reihe sp-klein">${feld('Bezeichnung', t.name, `spAendern('${pid}',s=>s.types[${i}].name=this.value.trim()||'Modul')`, '', 'inputmode="text"')}
+      ${feld('Leistung', t.pmax || '', `spModFeld('${pid}',${i},'pmax',this.value)`, 'W', 'placeholder="z.B. 500"')}
+      ${feld('Uoc', t.uoc || '', `spModFeld('${pid}',${i},'uoc',this.value)`, 'V', 'placeholder="z.B. 40.4"')}</div>
+      <details class="sp-el"><summary>Strom und Arbeitsspannung${t.isc && t.ump && t.imp ? `: Isc ${spZahl(t.isc, 2)} A · Umpp ${spZahl(t.ump, 2)} V · Impp ${spZahl(t.imp, 2)} A` : ': fehlt noch'}</summary>
+        <div class="sp-reihe sp-klein">${feld('Isc', t.isc || '', `spModFeld('${pid}',${i},'isc',this.value)`, 'A')}${feld('Umpp', t.ump || '', `spModFeld('${pid}',${i},'ump',this.value)`, 'V')}${feld('Impp', t.imp || '', `spModFeld('${pid}',${i},'imp',this.value)`, 'A')}</div></details>
+      ${(m => m && m.note ? `<div class="muted klein">ℹ ${esc(m.note)}</div>` : '')(spModFind(t.model))}
+      ${!t.model && t.pmax > 0 && t.uoc > 0 ? `<button class="sec sm" style="margin-top:6px" onclick="spModEigen('${pid}',${i})">In «Meine Module» speichern</button>` : ''}</div>`).join('')}
     <button class="sec sm" onclick="spAendern('${pid}',s=>s.types.push({name:'Modul '+String.fromCharCode(65+s.types.length),pmax:0,uoc:0}))">＋ Modultyp</button>
     <div class="sp-reihe sp-klein">
       <label class="sp-f"><span>Kältefaktor</span><select onchange="spAendern('${pid}',s=>s.mod.kf=+this.value)">${SP.KF_OPTIONS.map(k => `<option value="${k}" ${k === +st.mod.kf ? 'selected' : ''}>${k.toFixed(2)}</option>`).join('')}</select></label>
@@ -4737,7 +4957,7 @@ function viewStringplan(p) {
         <input value="${g.n || 0}" inputmode="numeric" onchange="spAendern('${pid}',s=>s.groups[${i}].n=Math.max(0,Math.round(spNum(this.value))))">
         <button type="button" onclick="spAendern('${pid}',s=>s.groups[${i}].n=(+s.groups[${i}].n||0)+1)">+</button></span></label>
       ${st.useTilt ? feld('Neigung', g.tilt, `spAendern('${pid}',s=>s.groups[${i}].tilt=spNum(this.value))`, '°') : ''}
-      ${st.types.length > 1 ? `<label class="sp-f"><span>Modultyp</span><select onchange="spAendern('${pid}',s=>s.groups[${i}].t=+this.value)">${st.types.map((t, k) => `<option value="${k}" ${k === g.t ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></label>` : ''}
+      ${st.types.length > 1 ? `<label class="sp-f sp-typ"><span>Modultyp</span><select onchange="spAendern('${pid}',s=>s.groups[${i}].t=+this.value)">${st.types.map((t, k) => `<option value="${k}" ${k === g.t ? 'selected' : ''}>${esc(t.name)}${t.pmax > 0 ? ` · ${spZahl(t.pmax)} W` : ''}</option>`).join('')}</select></label>` : ''}
       ${st.groups.length > 1 ? `<button class="ck-btn sp-x" title="Fläche entfernen" onclick="spAendern('${pid}',s=>spFlaecheWeg(s,${i}))">✕</button>` : ''}</div>`).join('')}
     <div class="row" style="justify-content:space-between;margin-top:4px">
       <button class="sec sm" onclick="spAendern('${pid}',s=>s.groups.push({o:[2,1,3,0].find(o=>!s.groups.some(g=>g.o===o))??2,n:0,tilt:30,t:0}))">＋ Fläche</button>
@@ -4755,10 +4975,12 @@ function viewStringplan(p) {
         ${feld('max. DC-Spannung', w.umax || '', `spAendern('${pid}',s=>{s.wrs[${i}].umax=spNum(this.value);s.wrs[${i}].model=''})`, 'V')}
         ${feld('DC/AC max.', w.dcmax || '', `spAendern('${pid}',s=>{s.wrs[${i}].dcmax=spNum(this.value);s.wrs[${i}].model=''})`, '%')}
       </div>
+      ${(e => `<details class="sp-el"><summary>Strom und Mindestspannung${SP_EL_FELDER.every(([k]) => e[k]) ? `: ${esc(e.imax)} A · Isc ${esc(e.isc)} A · ab ${esc(e.umin)} V` : SP_EL_FELDER.some(([k]) => e[k]) ? ': unvollständig' : ': fehlt noch'}</summary>
+        <div class="sp-reihe sp-klein">${SP_EL_FELDER.map(([k, l, ein, tip]) => feld(l, e[k] || '', `spElSet('${pid}',${i},'${k}',this.value)`, ein, `inputmode="text" title="${tip}"`)).join('')}</div></details>`)(spEl(w))}
       ${m && m.note ? `<div class="muted klein">ℹ ${esc(m.note)}</div>` : ''}
       ${!w.model && w.ac > 0 ? `<button class="sec sm" style="margin-top:6px" onclick="spWrEigen('${pid}',${i})">In «Meine Wechselrichter» speichern</button>` : ''}</div>`; }).join('')}
     <button class="sec sm" onclick="spAendern('${pid}',s=>{const v=s.wrs[s.wrs.length-1]||{};s.wrs.push({...v,name:'WR '+(s.wrs.length+1)})})">＋ Wechselrichter</button></div>`;
-  return kopf + `<div class="sp-eingaben">${modul}${flaechen}${wrs}</div>` + spManHtml(p, st, r) + `<div id="sp-erg">${spErgebnisHtml(r, st)}</div>` + spErtragHtml(p, x);
+  return kopf + spVergleichHtml(p, st) + `<div class="sp-eingaben">${modul}${flaechen}${wrs}</div>` + spManHtml(p, st, r) + `<div id="sp-erg">${spErgebnisHtml(r, st)}</div>` + spErtragHtml(p, x);
 }
 // Ergebnis: Status, Kennzahlen, je Wechselrichter die MPPT-Kacheln, Dachskizze, Hinweise, Strings im Detail
 const spFehlen = r => r.oriStats.filter(o => o.N > 0 && o.unplaced > 0);
@@ -4769,15 +4991,15 @@ const spZuHoch = r => r.wrs.flatMap(w => w.mp.filter(q => q.s > 0 && w.w.umax > 
 // DC/AC über dem Limit (manuell wird nichts gekürzt, nur gewarnt)
 const spDcZuHoch = r => r.wrs.filter(w => w.w.dcmax > 0 && w.ratio * 100 > w.w.dcmax + 1e-6);
 function spKurz(r, man) {
-  const F = spFehlen(r);
+  const F = spFehlen(r), E = spElPruefen(r), el = E.filter(x => x.a === 'err').map(x => x.t), alles = E.some(x => x.a === 'info') ? 'alle geprüften Grenzwerte eingehalten.' : 'alle Grenzwerte eingehalten.';
   if (r.status === 'empty') return 'Modul, Anzahl Module je Fläche und Wechselrichter eintragen.';
   if (man) {
     const zu = spZuHoch(r), mehr = r.oriStats.filter(o => o.placed > o.N);
-    return [...F.map(o => `${o.name}: noch ${o.unplaced} von ${o.N} nicht verstringt`), ...mehr.map(o => `${o.name}: ${o.placed - o.N} zu viel`), ...zu.map(t => `${t}: Spannung zu hoch`), ...spDcZuHoch(r).map(w => `${w.name}: DC/AC ${spZahl(w.ratio * 100)} %, erlaubt ${spZahl(w.w.dcmax)} %`)].join(' · ') || 'Manuelle Auslegung · alle Grenzwerte eingehalten.';
+    return [...F.map(o => `${o.name}: noch ${o.unplaced} von ${o.N} nicht verstringt`), ...mehr.map(o => `${o.name}: ${o.placed - o.N} zu viel`), ...zu.map(t => `${t}: Spannung zu hoch`), ...spDcZuHoch(r).map(w => `${w.name}: DC/AC ${spZahl(w.ratio * 100)} %, erlaubt ${spZahl(w.w.dcmax)} %`), ...el].join(' · ') || 'Manuelle Auslegung · ' + alles;
   }
   if (F.length && r.totals.placed > 0) return F.map(o => `${o.name}: ${o.unplaced} von ${o.N} passen nicht`).join(' · ');
   if (r.status === 'fail' || !r.totals.placed) return r.headline || 'Mit diesen Werten lassen sich keine Strings bilden.';
-  return 'Alle Grenzwerte eingehalten.';
+  return el.join(' · ') || alles[0].toUpperCase() + alles.slice(1);
 }
 // Farbe gehört fest zum MPPT: sie bleibt gleich, auch wenn andere MPPT frei werden oder dazukommen
 function spFarben(r) { const c = {}; let i = 0; r.wrs.forEach(w => w.mp.forEach(p => { c[w.i + '.' + p.mi] = SP_PAL[i++ % SP_PAL.length]; })); return c; }
@@ -4817,17 +5039,19 @@ function spGruende(r, st) {
     r.oriStats.forEach(o => { if (o.placed > o.N) push('warn', `${o.name}: zu viele Module verstringt`, `${Z(o.placed)} in den Strings, eingetragen sind ${Z(o.N)}.`);
       else if (o.unplaced > 0 && T.placed > 0 && !kurz.has(o.k)) push('err', `${o.name}: noch nicht fertig verstringt`, `Noch keinem MPPT zugeteilt: ${mod(o.unplaced)}. ${T.mpptTotal > T.mpptUsed ? `Freie MPPT: ${T.mpptTotal - T.mpptUsed}.` : 'Alle MPPT sind schon belegt.'}`); });
   } else {
-    if (!zuKlein) r.capHits.forEach(c => push('err', `${c.wr.name}: überlastet`, `Mehr als ${Z(c.wr.capKW, 1)} kWp (DC/AC ${Z(c.wr.w.dcmax)} %) sind nicht erlaubt. Kein Platz für ${mod(c.removed)}.`));
+    if (!zuKlein) r.capHits.forEach(c => push('err', `${c.wr.name}: voll belegt`, `Mehr als ${Z(c.wr.capKW, 1)} kWp (DC/AC ${Z(c.wr.w.dcmax)} %) sind nicht erlaubt.`));
     if (!mppt && !eng.length) r.oriStats.forEach(o => { if (o.unplacedSlots > 0 && o.valid && !kurz.has(o.k) && platz(o.k) > 0) {
       // reichen die zugeteilten MPPT der Menge nach, liegt es an den gleich langen Strings
       const reicht = r.wrs.reduce((s, w) => s + w.mp.filter(q => q.ori === o.k).reduce((a, q) => a + q.K * w.hi[o.k], 0), 0) >= o.N;
-      if (reicht || T.mpptTotal > T.mpptUsed) push('err', `${o.name}: Modulzahl geht nicht auf`, `Am selben MPPT müssen alle Strings gleich lang sein. Das geht mit ${o.N} auf ${o.mppt} MPPT nicht auf, übrig: ${mod(o.unplacedSlots)}.`);
+      if ((reicht && !r.capHits.length) || T.mpptTotal > T.mpptUsed) push('err', `${o.name}: Modulzahl geht nicht auf`, `Am selben MPPT müssen alle Strings gleich lang sein. Das geht mit ${o.N} auf ${o.mppt} MPPT nicht auf, übrig: ${mod(o.unplacedSlots)}.`);
       else push('err', `${o.name}: zu wenig MPPT`, `Alle ${T.mpptTotal} MPPT sind vergeben, kein Platz für ${mod(o.unplacedSlots)}.${used.length > 1 ? ' Jede Fläche braucht eigene MPPT.' : ''}`); } });
   }
+  L.push(...spElPruefen(r));
   // Auslastung zu gering: erst beurteilen, wenn alles verteilt ist
   if (!T.unplaced && T.placed > 0) r.wrs.forEach(w => { if (w.ratio * 100 < SP_TIEF) push('warn', w.mods ? `${w.name}: Auslastung zu gering` : `${w.name}: nicht belegt`,
     w.mods ? `Nur ${Z(w.kwp, 1)} kWp auf ${Z(w.w.ac, w.w.ac % 1 ? 1 : 0)} kW, DC/AC ${Z(w.ratio * 100)} %. Unter ${SP_TIEF} % ist der Wechselrichter eher zu gross.` : 'Alle Module haben auf den anderen Wechselrichtern Platz.'); });
-  return L;
+  const rang = { err: 0, warn: 1, info: 2 };
+  return L.map((x, i) => [x, i]).sort((a, b) => rang[a[0].a] - rang[b[0].a] || a[1] - b[1]).map(x => x[0]);
 }
 function spGruendeHtml(r, st) {
   const L = spGruende(r, st); if (!L.length) return '';
@@ -4836,7 +5060,7 @@ function spGruendeHtml(r, st) {
 function spErgebnisHtml(r, st) {
   const T = r.totals, G = r.ctx.G, oc = k => SP_OC[G[k].o];
   const man = spIstMan(st), zuHoch = man ? spZuHoch(r).length : 0;
-  const bm = man && r.status !== 'empty'
+  const bm = r.status !== 'empty' && !T.unplaced && !zuHoch && !spDcZuHoch(r).length && spElErr(r).length ? ['err', 'Strom oder Mindestspannung passt nicht'] : man && r.status !== 'empty'
     ? (T.unplaced ? ['err', `${T.unplaced} von ${T.N} Modulen noch nicht verstringt`] : zuHoch ? ['err', 'Spannung zu hoch'] : spDcZuHoch(r).length ? ['err', 'DC/AC-Grenze überschritten'] : r.oriStats.some(o => o.placed > o.N) ? ['warn', 'Mehr Module verstringt als eingetragen'] : r.status === 'ok' || r.status === 'notes' ? ['ok', 'Alle Module sind verstringt'] : ['warn', 'Bitte Strings prüfen'])
     : { ok: ['ok', 'Alle Module sind ausgelegt'], notes: ['ok', 'Alle Module sind ausgelegt'], partial: ['err', `${T.unplaced} von ${T.N} Modulen passen nicht`],
     fail: ['err', 'Auslegung nicht möglich'], empty: ['info', 'Noch keine Module eingetragen'] }[r.status] || ['info', ''];
@@ -4861,6 +5085,7 @@ function spErgebnisHtml(r, st) {
           <div class="sp-gross">${p.s} × ${p.L} <small>Module</small></div><div class="muted">${p.mods} Module · ${spZahl(p.kwp, 1)} kWp</div>
           <div class="sp-ids">${Array.from({ length: p.s }, (_, k) => `${w.i + 1}.${p.mi + 1}.${k + 1}`).join(' · ')}</div>
           <div class="muted klein">Uoc kalt ${spZahl(uoc)} V · Reserve ${spZahl(w.w.umax - uoc)} V</div>
+          ${g.isc && g.ump ? `<div class="muted klein">Isc ${spZahl(p.s * g.isc, 1)} A${(l => l ? ` von ${spZahl(l, l % 1 ? 1 : 0)} A` : '')(SP.elWert((w.w.el || {}).isc, p.mi))} · bei Hitze ${spZahl(p.L * g.ump * SP.WARM)} V</div>` : ''}
           ${p.s < p.K ? `<div class="sp-teil">${p.s} von ${p.K} Eingängen belegt</div>` : ''}</div>`;
       }).join('')}</div></div>`;
   }
@@ -4903,7 +5128,11 @@ function spPdf(pid) {
   y += 19;
   const stFarbe = { ok: [31, 157, 85], notes: [200, 120, 0], partial: [200, 40, 40], fail: [200, 40, 40] }[r.status] || [90, 90, 90];
   doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...stFarbe);
-  const hl = doc.splitTextToSize((spIstMan(st) ? 'Manuelle Auslegung · ' : '') + spKurz(r, spIstMan(st)), B); doc.text(hl, M, y); y += hl.length * 4.4 + 3;
+  const hl = doc.splitTextToSize(spKurz(r, spIstMan(st)), B); doc.text(hl, M, y); y += hl.length * 4.4 + 3;
+  // Strom und Mindestspannung: Hinweise und was nicht geprüft werden konnte
+  const el = spElPruefen(r);
+  if (el.length) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
+    el.forEach(e => { const tl = doc.splitTextToSize(`${e.t}. ${e.x}`, B); doc.setTextColor(...({ err: [200, 40, 40], warn: [170, 100, 0] }[e.a] || [110, 110, 110])); platz(tl.length * 3.8 + 1); doc.text(tl, M, y); y += tl.length * 3.8 + 1; }); y += 2; }
   // je Wechselrichter
   for (const w of r.wrs) {
     const m = spBibFind(w.w.model);
@@ -4967,13 +5196,24 @@ function viewWrEigene() {
   return `<div class="card"><h3 style="margin-top:0">Meine Wechselrichter</h3>
     <p class="muted" style="margin-top:0">Erscheinen im Stringplan zuoberst in der Modell-Auswahl. Dazu kommen ${spBib().length - L.length} Modelle aus der Bibliothek (Sungrow, Huawei, SMA, Fronius, GoodWe, Sunwoda).
       Eingänge je MPPT: eine Zahl (alle gleich) oder je MPPT, z.B. <code>2/1/1</code>.</p>
-    ${L.length ? `<div class="table-wrap"><table><tr><th>Bezeichnung</th><th>AC kW</th><th>MPPT</th><th>Eingänge je MPPT</th><th>max. DC V</th><th>DC/AC %</th><th></th></tr>
-      ${L.map((x, i) => `<tr>${z(x, i, 'm', 'z.B. Kostal Plenticore 10')}${z(x, i, 'ac', '10')}${z(x, i, 'mppt', '2')}${z(x, i, 'inp', '1 oder 2/1')}${z(x, i, 'umax', '1000')}${z(x, i, 'dc', '150')}
+    ${L.length ? `<div class="table-wrap"><table class="wr-eig"><tr><th>Bezeichnung</th><th>AC kW</th><th>MPPT</th><th>Eingänge je MPPT</th><th>max. DC V</th><th>DC/AC %</th><th title="Höchster nutzbarer Strom je MPPT">Imax A</th><th title="Höchster Kurzschlussstrom je MPPT">Isc max A</th><th title="Beginn MPP-Bereich">Umpp min V</th><th>Start V</th><th></th></tr>
+      ${L.map((x, i) => `<tr>${z(x, i, 'm', 'z.B. Kostal Plenticore 10')}${z(x, i, 'ac', '10')}${z(x, i, 'mppt', '2')}${z(x, i, 'inp', '1 oder 2/1')}${z(x, i, 'umax', '1000')}${z(x, i, 'dc', '150')}${z(x, i, 'imax', '32/16')}${z(x, i, 'isc', '40/20')}${z(x, i, 'umin', '150')}${z(x, i, 'ustart', '180')}
         <td><button class="ck-btn" title="Löschen" onclick="if(confirm('Wechselrichter löschen?')){S().wrEigene.splice(${i},1);save();render()}">✕</button></td></tr>`).join('')}</table></div>`
       : '<div class="empty" style="padding:14px">Noch keine eigenen Wechselrichter. Im Stringplan bei «Eigene Werte» auf «In «Meine Wechselrichter» speichern» klicken oder hier anlegen.</div>'}
-    <button class="sec sm" style="margin-top:10px" onclick="(S().wrEigene=S().wrEigene||[]).push({id:uid(),m:'Neuer Wechselrichter',ac:10,mppt:2,inp:1,umax:1000,dc:150});save();render()">＋ Wechselrichter</button></div>`;
+    <button class="sec sm" style="margin-top:10px" onclick="(S().wrEigene=S().wrEigene||[]).push({id:uid(),m:'Neuer Wechselrichter',ac:10,mppt:2,inp:1,umax:1000,dc:150});save();render()">＋ Wechselrichter</button></div>${viewModEigene()}`;
 }
-function wrEigenSet(i, k, v) { const x = S().wrEigene[i]; x[k] = k === 'm' ? v.trim() : (k === 'inp' && /[\/,;\s]/.test(v.trim()) ? v.trim() : spNum(v)); save(); toast('Gespeichert.'); }
+// Einstellungen: eigene Module
+function viewModEigene() {
+  const L = S().modEigene || [], F = [['m', 'Bezeichnung', 'Hersteller und Typ'], ['pmax', 'Leistung W', '490'], ['uoc', 'Uoc V', '40.5'], ['isc', 'Isc A', '15.3'], ['ump', 'Umpp V', '33.5'], ['imp', 'Impp A', '14.6']];
+  return `<div class="card"><h3 style="margin-top:0">Meine Module</h3>
+    <p class="muted" style="margin-top:0">Erscheinen bei den Produkten und im Stringplan zuoberst in der Modul-Auswahl. Dazu kommen ${MOD_BIB.length} Module aus der Bibliothek (LONGi, AIKO). Werte bei Standardbedingungen (STC) aus dem Datenblatt.</p>
+    ${L.length ? `<div class="table-wrap"><table><tr>${F.map(f => `<th>${f[1]}</th>`).join('')}<th></th></tr>${L.map((x, i) => `<tr>${F.map(([k, , ph]) => `<td><input value="${esc(x[k] || '')}" placeholder="${ph}" onchange="modEigenSet(${i},'${k}',this.value)"></td>`).join('')}
+      <td><button class="ck-btn" title="Löschen" onclick="if(confirm('Modul löschen?')){S().modEigene.splice(${i},1);save();render()}">✕</button></td></tr>`).join('')}</table></div>` : '<div class="empty" style="padding:14px">Noch keine eigenen Module.</div>'}
+    <button class="sec sm" style="margin-top:10px" onclick="(S().modEigene=S().modEigene||[]).push({id:uid(),m:'Neues Modul',pmax:0,uoc:0,isc:0,ump:0,imp:0});save();render()">＋ Modul</button></div>`;
+}
+function modEigenSet(i, k, v) { const x = S().modEigene[i]; x[k] = k === 'm' ? v.trim() : spNum(v); save(); toast('Gespeichert.'); }
+function wrEigenSet(i, k, v) { const x = S().wrEigene[i];
+  if (SP_EL_FELDER.some(f => f[0] === k)) { x[k] = spElEin(v); save(); if (v.trim() && !x[k]) { toast('Bitte eine Zahl eintragen oder je MPPT, z.B. 32/32/16.'); render(); } else toast('Gespeichert.'); return; } x[k] = k === 'm' ? v.trim() : (k === 'inp' && /[\/,;\s]/.test(v.trim()) ? v.trim() : spNum(v)); save(); toast('Gespeichert.'); }
 
 // ---------- Ertragsberechnung mit PVGIS (EU-Kommission, JRC) ----------
 // Je Dachfläche des Stringplans eine Abfrage (Standort, kWp, Neigung, Azimut). PVGIS erlaubt keine direkten Abfragen aus dem Browser,
@@ -5270,7 +5510,7 @@ const matDetail = x => { const m = String(x.menge || '').trim(); return [x.text.
 // angehakte Artikel in die Produkte schreiben (je Artikel eine Zeile beim Bauteil; leere Bauteil-Zeile wird zuerst gefüllt)
 function materialSpiegeln(p) {
   const L = produkte(p), Z = matArtikel(p).filter(x => x.prot && x.text.trim()), ids = new Set(Z.map(x => x.id));
-  const loesen = e => { const i = L.indexOf(e); if (L.some(y => y !== e && gleicherText(y, e))) L.splice(i, 1); else { e.detail = ''; delete e.mat; } };
+  const loesen = e => { const i = L.indexOf(e); if (L.some(y => y !== e && gleicherText(y, e))) L.splice(i, 1); else { e.detail = ''; ['mat', 'wrId', 'modId', 'batId', 'anzahl', 'wert'].forEach(k => delete e[k]); } };
   L.filter(x => x.mat && !ids.has(x.mat)).forEach(loesen);
   Z.forEach(z => {
     const bt = z.bauteil || (z.bauteil = matBauteilVorschlag(p, matText(z)));
@@ -5281,8 +5521,66 @@ function materialSpiegeln(p) {
       if (!e) { e = { text: bt, hint: '', detail: '' }; let k = -1; L.forEach((y, j) => { if (gleicherText(y, e)) k = j; }); L.splice(k < 0 ? L.length : k + 1, 0, e); }
       e.mat = z.id;
     }
-    e.detail = matDetail(z);
+    if (z.art) matInProdukt(z, e); else e.detail = matDetail(z);
   });
+  if (Z.some(z => z.wrId || z.modId)) prodSync(p);
+  produkteSpiegeln(p);
+}
+// Modul, Wechselrichter, Batterie aus der Materialliste ins Produkt schreiben (Typ, Anzahl, Leistung)
+function matInProdukt(z, x) {
+  const w = z.art === 'wr' && spBibFind(z.wrId), m = z.art === 'mod' && spModFind(z.modId), [bid, k] = String(z.art === 'bat' && z.batId || '').split('|'), b = bid && OF_BATTERIEN.find(y => y.id === bid);
+  x.detail = w ? spWrText(w) : m ? spModText(m) : b ? `${b.b} ${b.m}` : z.text.trim();
+  [['wrId', w], ['modId', m], ['batId', b]].forEach(([f, da]) => { if (da) x[f] = z[f]; else delete x[f]; });
+  if (w) x.wert = w.ac; else if (b && k && !x.wert) x.wert = +k;
+  if (z.art !== 'bat') x.anzahl = prodZahl(z.menge) || '';
+}
+// Produkte → Materialliste: je Modul, Wechselrichter und Batterie eine verknüpfte Zeile (z.vonProd = x.pid).
+// Bestelltes bleibt stehen, von Hand erfasste Zeilen mit anderem Typ werden nicht angerührt.
+function matAusProdukten(p) {
+  const M = p.material; if (!M) return;
+  const Z = M.zeilen, P = produkte(p), ART = ['mod', 'wr', 'bat'];
+  const aktiv = P.filter(x => ART.includes(prodTyp(x)) && !x.mat && !x.ohneMat && String(x.detail || '').trim());
+  aktiv.forEach(x => {
+    const art = prodTyp(x), gl = z => swNorm(z.text).replace(/\s·?\s*\d+(\.\d+)? kwh?$/, '').trim() === swNorm(x.detail).trim();
+    if (!x.pid) x.pid = uid();
+    let z = Z.find(y => y.vonProd === x.pid);
+    if (!z) {
+      const F = Z.filter(y => y.art === art && !y.vonProd && !y.prot);
+      z = F.find(y => gl(y) || (x.wrId && y.wrId === x.wrId) || (x.modId && y.modId === x.modId)) || F.find(y => !y.text.trim());
+      if (!z) { if (F.length || !M.verb) return; // ältere Listen: nur auf Knopfdruck ergänzen, der Artikel kann dort schon als freier Text stehen
+        z = { ...matZeile({ art }), ergaenzt: M.vorlage ? todayIso() : '' };
+        let i = -1; Z.forEach((y, j) => { if (y.art === art) i = j; }); if (i < 0) Z.push(z); else Z.splice(i + 1, 0, z); }
+      z.vonProd = x.pid;
+    }
+    if ((z.status || 'offen') !== 'offen' && z.text.trim()) return; // schon reserviert / bestellt: Unterschied nur anzeigen (matAbweichung)
+    z.text = x.detail.trim(); ['wrId', 'modId', 'batId'].forEach(k => { if (x[k]) z[k] = x[k]; else delete z[k]; });
+    if (art !== 'bat') { if (prodAnz(x)) z.menge = String(prodAnz(x)); } else if (!String(z.menge).trim()) z.menge = '1';
+  });
+  Z.filter(z => z.vonProd && !aktiv.some(x => x.pid === z.vonProd)).forEach(z => {
+    delete z.vonProd;
+    if ((z.status || 'offen') !== 'offen') return;
+    if (z.ergaenzt || Z.some(y => y !== z && y.art === z.art)) Z.splice(Z.indexOf(z), 1); else { z.text = ''; z.menge = ''; ['wrId', 'modId', 'batId'].forEach(k => delete z[k]); }
+  });
+}
+const matFehlend = p => produkte(p).filter(x => ['mod', 'wr', 'bat'].includes(prodTyp(x)) && !x.mat && !x.ohneMat && String(x.detail || '').trim() && !p.material.zeilen.some(z => z.vonProd && z.vonProd === x.pid));
+function matProdHolen(ja) {
+  const p = findP(matPid);
+  if (ja) { p.material.verb = true; matFehlend(p).forEach(x => { const art = prodTyp(x), z = { ...matZeile({ art }), ergaenzt: p.material.vorlage ? todayIso() : '', text: x.detail.trim(), vonProd: x.pid = x.pid || uid() };
+    let i = -1; p.material.zeilen.forEach((y, j) => { if (y.art === art) i = j; }); if (i < 0) p.material.zeilen.push(z); else p.material.zeilen.splice(i + 1, 0, z); }); matAusProdukten(p); matKatZuordnen(p); }
+  else matFehlend(p).forEach(x => { x.ohneMat = true; });
+  save(); matNeuZeichnen();
+}
+// bereits reservierte oder bestellte Zeile, bei der die Produkte inzwischen etwas anderes sagen
+function matAbweichung(p, z) {
+  const x = z.vonProd && produkte(p).find(y => y.pid === z.vonProd); if (!x) return '';
+  const typ = swNorm(x.detail).trim() !== swNorm(z.text).trim(), n = z.art !== 'bat' && prodAnz(x) && prodAnz(x) !== prodZahl(z.menge);
+  return typ || n ? [typ ? x.detail.trim() : '', n ? prodAnz(x) + ' Stk.' : ''].filter(Boolean).join(', ') : '';
+}
+// verknüpfte Zeile in der Materialliste geändert: zurück in die Produkte und den Stringplan
+function matZuProdukt(p, z) {
+  const x = produkte(p).find(y => y.pid === z.vonProd); if (!x) return;
+  const alt = x.modId; matInProdukt(z, x);
+  if (x.wrId || x.modId) prodSync(p, { alt, anz: z.art === 'mod', nur: z.art });
   produkteSpiegeln(p);
 }
 let matPid = null;
@@ -5293,7 +5591,7 @@ function materialDialog(pid) {
   matPid = pid; matSel = new Set(); ui.matNur = false;
   // frühere Schreibweise «Solar Markt»
   (p.material?.zeilen || []).forEach(z => { if (z.wo === 'Solar Markt') z.wo = 'Solarmarkt'; });
-  if (p.material) matKatZuordnen(p);
+  if (p.material) { const vorher = JSON.stringify(p.material); matAusProdukten(p); matKatZuordnen(p); if (JSON.stringify(p.material) !== vorher) save(); }
   d.style.width = 'min(1240px, calc(100vw - 24px))';
   d.innerHTML = `<div id="mat">${matInhalt(p)}</div>`;
   d.onkeydown = null;
@@ -5336,6 +5634,7 @@ function matInhalt(p) {
   return `${kopf(`<div class="muted">${p.material.vorlage ? 'Vorlage: ' + esc(p.material.vorlage) + ' · ' : ''}${st.total} von ${A.length} Artikeln mit Menge${prot ? ` · ${prot} in den Protokollen` : ''}</div>`)}
     <div class="row" style="margin:4px 0 10px">${chips}
       ${st.offen ? `<button class="sec sm" style="margin-left:auto" onclick="matAlleBestellt()" title="Alle offenen Artikel mit Menge auf «bestellt» (heute) setzen">Alle offenen als bestellt markieren</button>` : ''}</div>
+    ${(L => L.length ? `<div class="note cloud-warn"><span><b>Aus den Produkten noch nicht verbunden:</b> ${esc(L.map(x => `${prodAnz(x) ? prodAnz(x) + ' × ' : ''}${x.detail.trim()}`).join(' · '))}. Steht es unten schon als Artikel, nicht nochmals einfügen.</span><div class="row"><button class="sec sm" onclick="matProdHolen(false)">Steht schon drin</button><button class="sm" onclick="matProdHolen(true)">Einfügen</button></div></div>` : '')(matFehlend(p))}
     ${matMehrBar(p)}
     <div class="mat-scroll"><table class="mat-tab"><thead><tr><th style="width:34px"><input type="checkbox" class="mat-cb" title="Alle Artikel auswählen" ${alle ? 'checked' : ''} onchange="matWaehlen('alle',this.checked)"></th>
       <th style="width:84px">Art.-Nr.</th><th>Bezeichnung</th><th style="width:132px">Kategorie</th><th style="width:72px">Stk. / m</th><th style="width:122px">Wo?</th>
@@ -5348,6 +5647,7 @@ function matInhalt(p) {
     <div class="row" style="margin-top:10px">
       <input list="mat-kat" id="mat-suche" style="flex:1;min-width:220px" placeholder="+ Artikel hinzufügen: Art.-Nr. oder Bezeichnung suchen (oder eigenen Text) und Enter"
         onkeydown="if(event.key==='Enter'){event.preventDefault();matHinzu(this)}" onchange="if(this.value.includes(' | '))matHinzu(this)">
+      <datalist id="mat-mod">${spModBib().map(m => `<option value="${esc(spModText(m))}">`).join('')}</datalist>
       <datalist id="mat-kat">${matKatalog().map(k => `<option value="${esc(k.nr ? k.nr + ' | ' + k.text : k.text)}">`).join('')}</datalist>
       <select id="mat-neu-kat" style="width:auto" title="Kategorie für neue Artikel"><option value="">Kategorie: automatisch</option>${MAT_KAT.map(([k, l]) => `<option value="${k}" ${ui.matKat === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <button class="sec sm" onclick="matHinzu($('mat-suche'))">Hinzufügen</button>
@@ -5377,7 +5677,7 @@ function matZeileHtml(p, z) {
   const sel = matSel.has(z.id);
   const bez = z.art === 'wr' ? suchWahl(`matwr-${z.id}`, { items: swWrItems, wahl: id => matArtWahl(z.id, 'wrId', id, swWrName(id)), wert: z.text, ph: 'Tippen, z.B. «fronius 15 plus»', leer: '– nicht gewählt –' })
     : z.art === 'bat' ? suchWahl(`matbat-${z.id}`, { items: swBatItems, wahl: id => matArtWahl(z.id, 'batId', id, swBatName(id)), wert: z.text, ph: 'Tippen, z.B. «byd hvs 10»', leer: '– nicht gewählt –' })
-    : `<input value="${esc(z.text)}" placeholder="${z.art ? 'Hersteller und Typ eintragen' : 'Bezeichnung'}" oninput="matSet('${z.id}','text',this.value)">`;
+    : `<input value="${esc(z.text)}" ${z.art === 'mod' ? 'list="mat-mod"' : ''} placeholder="${z.art ? 'Hersteller und Typ, z.B. «longi 490»' : 'Bezeichnung'}" oninput="matSet('${z.id}','text',this.value)">`;
   return `<tr data-id="${z.id}" class="${String(z.menge).trim() ? '' : 'mat-leer'}${sel ? ' mat-sel' : ''}">
     <td><input type="checkbox" class="mat-cb" ${sel ? 'checked' : ''} title="Für Mehrfach-Änderung auswählen" onchange="matWaehlen('${z.id}',this.checked)"></td>
     <td><input value="${esc(z.nr)}" placeholder="–" oninput="matSet('${z.id}','nr',this.value)"></td>
@@ -5388,14 +5688,14 @@ function matZeileHtml(p, z) {
     <td><select class="mat-st-${st}" onchange="matSet('${z.id}','status',this.value)">${opt(MAT_STATUS, st)}</select></td>
     <td><input type="date" value="${esc(z.bestellt)}" onchange="matSet('${z.id}','bestellt',this.value)"></td>
     <td><input type="date" value="${esc(z.lieferung)}" onchange="matSet('${z.id}','lieferung',this.value)"></td>
-    <td><div class="mat-prot"><input type="checkbox" ${z.prot ? 'checked' : ''} title="In Zwischenabnahme, Abnahme und Rapport übernehmen" onchange="matSet('${z.id}','prot',this.checked)">
-      ${z.prot ? `<select title="Bei welchem Bauteil?" onchange="matSet('${z.id}','bauteil',this.value)">${opt(B, z.bauteil)}</select>` : ''}</div></td>
+    <td><div class="mat-prot">${z.vonProd ? (a => a ? `<span class="klein mat-abw" title="Schon ${st}: Die Zeile wird nicht automatisch geändert. Bitte beim Lieferanten anpassen und hier nachtragen.">⚠ Produkte: ${esc(a)}</span>` : '<span class="muted klein" title="Typ und Anzahl sind mit den Produkten des Projekts verbunden. Eine Änderung gilt an beiden Orten.">✓ aus den Produkten</span>')(matAbweichung(p, z)) : `<input type="checkbox" ${z.prot ? 'checked' : ''} title="In Zwischenabnahme, Abnahme und Rapport übernehmen" onchange="matSet('${z.id}','prot',this.checked)">
+      ${z.prot ? `<select title="Bei welchem Bauteil?" onchange="matSet('${z.id}','bauteil',this.value)">${opt(B, z.bauteil)}</select>` : ''}`}</div></td>
     ${del}</tr>`;
 }
 function matStart(vid) {
   const p = findP(matPid), v = matVorlagen().find(x => x.id === vid);
-  p.material = { vorlage: v ? v.name : '', erstellt: todayIso(), zeilen: v ? matParse(v.text).map(matZeile) : [] };
-  matKatZuordnen(p); save(); matNeuZeichnen();
+  p.material = { verb: true, vorlage: v ? v.name : '', erstellt: todayIso(), zeilen: v ? matParse(v.text).map(matZeile) : [] };
+  produkte(p).forEach(x => { delete x.ohneMat; }); matAusProdukten(p); matKatZuordnen(p); save(); matNeuZeichnen();
 }
 // einen Wert setzen, samt automatischen Daten: reserviert/bestellt → heute bestellt, geliefert → heute Lieferung; Lager → reserviert
 function matWert(p, z, k, v) {
@@ -5409,9 +5709,11 @@ function matSet(id, k, v) {
   const p = findP(matPid), Z = p.material.zeilen, i = Z.findIndex(x => x.id === id), z = Z[i];
   if (!z) return;
   let neu = true;
-  if (k === 'del') { Z.splice(i, 1); matSel.delete(id); }
-  else { matWert(p, z, k, v); neu = ['wo', 'status', 'prot', 'bauteil', 'kat'].includes(k); }
+  if (k === 'del') { Z.splice(i, 1); matSel.delete(id); const x = z.vonProd && produkte(p).find(y => y.pid === z.vonProd); if (x) x.ohneMat = true; }
+  else { matWert(p, z, k, v); neu = ['wo', 'status', 'prot', 'bauteil', 'kat'].includes(k);
+    if (k === 'text' && z.art === 'mod') { const m = spModBib().find(y => spModText(y) === v.trim()); if (m) z.modId = m.id; else delete z.modId; } }
   if (k === 'del' || k === 'prot' || k === 'bauteil' || z.prot) materialSpiegeln(p);
+  else if (z.vonProd && (k === 'text' || k === 'menge')) matZuProdukt(p, z);
   save();
   if (neu) matNeuZeichnen();
 }
@@ -5449,7 +5751,7 @@ function matArtWahl(id, feld, wahl, name) {
   if (!z) return;
   z[feld] = wahl || ''; z.text = wahl ? name : '';
   if (wahl && !String(z.menge).trim()) z.menge = '1';
-  if (z.prot) materialSpiegeln(p);
+  if (z.prot) materialSpiegeln(p); else if (z.vonProd) matZuProdukt(p, z);
   save(); matNeuZeichnen();
 }
 // weitere Modul-, Wechselrichter- oder Batterie-Zeile (z.B. zwei verschiedene Wechselrichter)
@@ -6560,7 +6862,8 @@ function abL(ctx, key, op, i, v) {
   if (ctx === 'r') {
     const p = findP(abPid);
     // Punkt 1 im Protokoll geändert: zurück in die Produkte des Projekts (und von dort ins andere Protokoll)
-    if (key === 'gegenstand') p.produkte = p[abArt].gegenstand.map(({ text, hint, detail, mat, wert, anzahl, wrId }) => ({ text: text || '', hint: hint || '', detail: detail || '', ...(mat ? { mat } : {}), ...(wert ? { wert } : {}), ...(anzahl ? { anzahl } : {}), ...(wrId ? { wrId } : {}) }));
+    if (key === 'gegenstand') p.produkte = p[abArt].gegenstand.map(({ ok, ...x }) => ({ ...x, text: x.text || '', hint: x.hint || '', detail: x.detail || '' }));
+    if (key === 'gegenstand') matAusProdukten(p);
     protokolleAbgleichen(p, abArt);
   }
   save();
@@ -8777,7 +9080,7 @@ function viewKalender() {
 // Einstellungen als getrennte Kacheln in drei Gruppen statt einer umbrechenden Reiterleiste
 const EINST_GRUPPEN = [
   ['Allgemein', [['firma', 'Projektleiter & Firma', 'Name, Adresse, Logo', 'kontakte'], ['backup', 'Backup', 'Sichern & wiederherstellen', 'backup'], ['app', 'App', 'Installieren, offline', 'app']]],
-  ['Vorlagen', [['gewerke', 'Standard-Gewerke', 'Firmen für neue Projekte', 'gewerke'], ['checkliste', 'Checkliste', 'Punkte je Projektart', 'checkliste'], ['rapport', 'Dokumente', 'Rapporte, Abnahme, Material, Sicherheit', 'dokumente'], ['mails', 'Mailvorlagen', 'Texte für Anfragen', 'mail'], ['wr', 'Wechselrichter', 'Eigene Modelle für Stringplan', 'wr'], ['pvgis', 'Ertrag (PVGIS)', 'Ertragsberechnung einrichten', 'sonne']]],
+  ['Vorlagen', [['gewerke', 'Standard-Gewerke', 'Firmen für neue Projekte', 'gewerke'], ['checkliste', 'Checkliste', 'Punkte je Projektart', 'checkliste'], ['rapport', 'Dokumente', 'Rapporte, Abnahme, Material, Sicherheit', 'dokumente'], ['mails', 'Mailvorlagen', 'Texte für Anfragen', 'mail'], ['wr', 'Wechselrichter & Module', 'Eigene Modelle für Produkte und Stringplan', 'wr'], ['pvgis', 'Ertrag (PVGIS)', 'Ertragsberechnung einrichten', 'sonne']]],
   ['Auswertung', [['controlling', 'Controlling', 'Stundensätze & Ampel', 'controlling']]]];
 const EINST_ICONS = {
   kontakte: ICONS.kontakte, controlling: ICONS.controlling,
@@ -9154,7 +9457,13 @@ function viewBackup() {
       <button onclick="exportJson()">Backup herunterladen</button>
       <button class="sec" onclick="$('importFile').click()">Backup importieren</button>
     </div>
+    ${vorImportInfo() ? (i => `<div class="row" style="margin-top:14px;justify-content:space-between"><span class="muted">Automatisch gesichert vor «${esc(i.grund)}»: ${new Date(i.wann).toLocaleString('de-CH', { dateStyle: 'short', timeStyle: 'short' })} · ${i.n} Projekte, ${i.o} Offerten</span>
+      <button class="sec sm" onclick="importRueckgaengig()">Diesen Stand zurückholen</button></div>`)(vorImportInfo()) : ''}
   </div>
+  ${versionenListe().length ? `<div class="card"><h3 style="margin-top:0">Aufbewahrte Versionen</h3>
+    <p class="muted" style="margin-top:0">Entstehen, wenn ein Projekt auf zwei Geräten geändert wurde. Nur auf diesem Gerät, die letzten 10.</p>
+    ${versionenListe().map(v => `<div class="li"><div style="flex:1;min-width:0"><b>${esc(v.name)}</b><div class="muted">${esc(v.art)} · ${new Date(v.wann).toLocaleString('de-CH', { dateStyle: 'short', timeStyle: 'short' })}</div></div>
+      <button class="sec sm" onclick="versionHolen('${v.key}')">Zurückholen</button></div>`).join('')}</div>` : ''}
   <div class="card">
     <h3>Automatisches Backup</h3>
     <p class="muted" style="margin-top:0">Speichert die Datei <b>projekte-backup-aktuell.json</b> automatisch in einen Ordner deiner Wahl, z.B. OneDrive oder ein Netzlaufwerk.</p>
@@ -9169,7 +9478,7 @@ function viewBackup() {
       <div><label>Umfang</label><b>${state.projects.length} Projekte · ${state.projects.reduce((n, p) => n + p.termine.length, 0)} Termine</b></div>
     </div>
     <div class="row" style="margin-top:14px">
-      <button class="sec" ${cloud.user ? '' : 'disabled'} onclick="cloudSchreiben(true).then(()=>{toast('Alles in die Cloud gespeichert.');render()}).catch(e=>toast('Fehler: '+e.message))">Jetzt alles synchronisieren</button>
+      <button class="sec" ${cloud.user ? '' : 'disabled'} onclick="cloudAlles().then(()=>{toast(cloud.status==='ok'?'Alles in die Cloud gespeichert.':'Cloud: '+cloudText());render()}).catch(e=>toast('Fehler: '+e.message))">Jetzt alles synchronisieren</button>
       <button class="sec" ${cloud.user ? '' : 'disabled'} onclick="abmelden()">Abmelden</button>
     </div>
   </div>`;
@@ -9188,24 +9497,44 @@ async function exportJson() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = `projekte-backup-${todayIso()}.json`; a.click(); URL.revokeObjectURL(a.href);
 }
+// Vor jedem Import den heutigen Stand sichern (IndexedDB, nur dieses Gerät), damit er sich zurückholen lässt
+const vorImportInfo = () => { try { return JSON.parse(localStorage.getItem(KEY + '-vorimport')); } catch (e) { return null; } };
+async function standSichern(grund) {
+  try {
+    const info = { wann: new Date().toISOString(), grund, n: state.projects.length, o: (state.offerten || []).length };
+    await idb.set('vorImport', JSON.stringify(state));
+    localStorage.setItem(KEY + '-vorimport', JSON.stringify(info));
+    return true;
+  } catch (e) { return confirm('Der heutige Stand konnte nicht gesichert werden, der Import lässt sich dann nicht rückgängig machen. Trotzdem weiterfahren?'); }
+}
+function standSetzen(d) {
+  const weg = { ...(S().geloescht || {}) };
+  state = migrate(d);
+  // Projekte aus dem Backup gelten wieder als vorhanden
+  [...state.projects, ...state.offerten].forEach(x => { delete weg[x.id]; }); S().geloescht = weg; wegSpeichern(wegLesen().filter(id => id in weg));
+  save();
+}
+async function importRueckgaengig() {
+  const i = vorImportInfo(), json = i && await idb.get('vorImport').catch(() => null);
+  if (!json) return toast('Kein gesicherter Stand vorhanden.');
+  if (!confirm(`Stand vom ${new Date(i.wann).toLocaleString('de-CH')} zurückholen (${i.n} Projekte)? Der heutige Stand wird dafür gesichert, du kannst also wieder zurück.`)) return;
+  if (!await standSichern('Rückgängig')) return;
+  standSetzen(JSON.parse(json)); render(); toast('Vorheriger Stand ist wieder da.');
+}
 function importJson(input) {
   const f = input.files[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => {
+  r.onload = async () => {
     try {
       const d = JSON.parse(r.result);
       if (!Array.isArray(d.projects)) throw 0;
       // Backup aus dem alten Projektkontrolling: Projekten zuordnen statt alles ersetzen
       if (d.projects.some(x => Array.isArray(x.weeks))) { input.value = ''; return ktImportStart(d); }
-      if (confirm(`${d.projects.length} Projekte importieren? Die aktuellen Daten werden ersetzt.`)) {
+      if (confirm(`${d.projects.length} Projekte importieren? Die aktuellen Daten werden ersetzt (vorher automatisch gesichert).`) && await standSichern('Backup-Import')) {
         const bilder = d.bilder || {};
         delete d.bilder;
         Object.entries(bilder).forEach(([id, data]) => { bildCache[id] = data; idb.set('bild:' + id, data).catch(() => {}); bildHochladen(id, data); });
-        const weg = { ...(S().geloescht || {}) };
-        state = migrate(d);
-        // Projekte aus dem Backup gelten wieder als vorhanden
-        [...state.projects, ...state.offerten].forEach(x => { delete weg[x.id]; }); S().geloescht = weg; wegSpeichern(wegLesen().filter(id => id in weg));
-        save(); nav('projekte'); toast('Backup importiert.');
+        standSetzen(d); nav('projekte'); toast('Backup importiert. Rückgängig: Einstellungen › Backup.');
       }
     } catch (e) { toast('Ungültige Backup-Datei.'); }
     input.value = '';
@@ -9662,8 +9991,13 @@ function ktCalc(k, w) {
   const dbProg = vk - eac, dbProgPct = vk ? dbProg / vk * 100 : null;
   const eacTrend = prog > 0 ? ist / (prog / 100) : null;
   const dbTrendPct = eacTrend != null && vk ? (vk - eacTrend) / vk * 100 : null;
-  return { vk, ek, dbPlan, dbPlanPct, restGw, restPe, rest, ist, prog, eac, dbProg, dbProgPct, eacTrend, dbTrendPct, deltaChf: dbProg - dbPlan };
+  // weniger als die Hälfte der kalkulierten Kosten erfasst: die Prognose wäre viel zu gut und zählt nirgends mit
+  const unvoll = !!w && ek > 0 && eac < ek * KT_MIN_KOSTEN;
+  return { vk, ek, dbPlan, dbPlanPct, restGw, restPe, rest, ist, prog, eac, dbProg, dbProgPct, eacTrend, dbTrendPct, unvoll, deltaChf: dbProg - dbPlan };
 }
+const KT_MIN_KOSTEN = 0.5;
+const ktVoll = L => L.filter(x => !x.c.unvoll); // Projekte, die in die Gesamtprognose zählen
+const ktUnvollText = n => n ? `${n} ${n === 1 ? 'Projekt' : 'Projekte'} mit unvollständigen Kosten nicht mitgezählt` : '';
 const KT_LBL = { '': 'Gut', w: 'Achtung', b: 'Kritisch', x: 'Verlust', n: 'Daten fehlen' };
 const KT_RANK = { x: 0, b: 1, w: 2, n: 3, '': 4 };
 const KT_TXT = { '': 'kt-pos', w: 'kt-wrn', b: 'kt-neg', x: 'kt-neg', n: '' };
@@ -9674,12 +10008,13 @@ function ktClassify(dbChf, planChf) {
 }
 function ktStatus(c) {
   if (c.dbProgPct == null || !c.ek) return { cls: 'n', lbl: KT_LBL.n, txt: 'VK und EK erfassen' };
+  if (c.unvoll) return { cls: 'n', lbl: 'Kosten unvollständig', txt: `Kosten unvollständig · erst ${ktChf(c.eac)} von ${ktChf(c.ek)} EK erfasst (${ktPct(c.eac / c.ek * 100, 0)}) – zählt nicht in die Gesamtprognose` };
   const cls = ktClassify(c.dbProg, c.dbPlan);
   return { cls, lbl: KT_LBL[cls], txt: `${KT_LBL[cls]} · DB ${ktPct(c.dbProgPct)} statt ${ktPct(c.dbPlanPct)} (${ktSgnChf(c.deltaChf)})` };
 }
 function ktInfo(p) { const k = p.ktr, w = ktLatest(k), c = ktCalc(k, w); return { p, k, w, c, st: ktStatus(c), due: ktDue(p) }; }
 const ktCount = xs => { const n = {}; xs.forEach(x => n[x.st.cls] = (n[x.st.cls] || 0) + 1); return n; };
-const ktRisk = n => [['x', 'Verlust'], ['b', 'kritisch'], ['w', 'Achtung']].filter(([k]) => n[k]).map(([k, l]) => `${n[k]} ${l}`).join(' · ');
+const ktRisk = n => [['x', 'Verlust'], ['b', 'kritisch'], ['w', 'Achtung'], ['n', 'unvollständig']].filter(([k]) => n[k]).map(([k, l]) => `${n[k]} ${l}`).join(' · ');
 const ktLetzte = w => { const d = diffDays(w.date, todayIso()); return d <= 0 ? 'heute' : d === 1 ? 'gestern' : `vor ${d} Tagen`; };
 
 // Farben: Bildschirm im Stil der App, PDF hell
@@ -9873,27 +10208,28 @@ function ktPcWeg(pid, key) {
 const ktPcName = x => `<b>${esc(x.nr || '–')}</b> ${esc(x.name || '')}`;
 function ktPcBlock(p, c, w) {
   const id = p.id, r = ktPcCalc(p.ktr, w), m = r.mein;
-  const dbZelle = v => `<td class="kt-num ${v >= 0 ? 'kt-pos' : 'kt-neg'}">${ktFmt(v)}</td>`;
+  const dbPz = (v, vk) => `<small class="kt-pcpz">${vk > 0 ? ktPct(v / vk * 100) : '–'}</small>`;
+  const dbZelle = (v, vk) => `<td class="kt-num ${v >= 0 ? 'kt-pos' : 'kt-neg'}">${ktFmt(v)}${dbPz(v, vk)}</td>`;
   const zeile = x => `<tr><td>${x.fest ? ktPcName(x) : `<div class="kt-pcman"><input class="kt-pcnr" value="${esc(x.nr)}" placeholder="Nr." oninput="ktPcSet('${id}','${x.id}','nr',this.value)"><input value="${esc(x.name)}" placeholder="Profitcenter / Firma" oninput="ktPcSet('${id}','${x.id}','name',this.value)"></div>`}</td>
       <td><input ${ktIn(x.vk, `ktPcSet('${id}','${x.id}','vk',this.value)`)}></td>
       <td><input ${ktIn(x.ek, `ktPcSet('${id}','${x.id}','ek',this.value)`)}></td>
       <td><input ${ktIn(x.ist, `ktPcSet('${id}','${x.id}','ist',this.value)`)}></td>
       <td class="kt-num muted">${x.rest ? ktFmt(x.rest) : '–'}</td>
-      ${x.leer ? '<td class="kt-num muted">–</td><td class="kt-num muted">–</td>' : dbZelle(x.db) + dbZelle(x.dbProg)}
+      ${x.leer ? '<td class="kt-num muted">–</td><td class="kt-num muted">–</td>' : dbZelle(x.db, x.vk) + dbZelle(x.dbProg, x.vk)}
       <td>${x.fest ? '' : `<button class="ck-btn" title="Profitcenter entfernen" onclick="ktPcWeg('${id}','${x.id}')">✕</button>`}</td></tr>`;
   const zuViel = m.vk < 0 || m.ek < 0 || m.ist < 0;
   const teile = [`PC ${KT_PC_MEIN.nr} eigen <b>${ktFmt(m.db)}</b>`, ...r.andere.filter(x => x.vk || x.ek).map(x => `${x.db < 0 ? '−' : '+'} PC ${esc(x.nr || x.name || '?')} <b>${ktFmt(Math.abs(x.db))}</b>`)];
   return `<div class="card">
     <div class="ck-head"><h3 style="margin:0">Profitcenter</h3><span class="muted" style="font-size:12px">Andere PCs eintragen · PC ${KT_PC_MEIN.nr} erhält den Rest · erwartete Kosten kommen aus «Noch erwartete Kosten»</span></div>
     <div class="table-wrap"><table class="kt-ct kt-pc">
-      <colgroup><col class="kt-pc-name"><col style="width:108px"><col style="width:108px"><col style="width:108px"><col style="width:90px"><col style="width:90px"><col style="width:96px"><col style="width:40px"></colgroup>
+      <colgroup><col class="kt-pc-name"><col style="width:12.5%"><col style="width:12.5%"><col style="width:12.5%"><col style="width:10%"><col style="width:10.5%"><col style="width:11%"><col style="width:5%"></colgroup>
       <thead><tr><th>Profitcenter</th><th class="kt-num">VK CHF</th><th class="kt-num">EK CHF</th><th class="kt-num" title="Aufgelaufene Kosten dieser Erfassung">Ist KW ${ktKw(w.date)}</th><th class="kt-num">+ erwartet</th><th class="kt-num">DB Verkauf</th><th class="kt-num">DB Prognose</th><th></th></tr></thead>
       <tbody><tr class="kt-pc-mein"><td>${ktPcName(m)}<div class="muted" style="font-size:12px">mein PC · Rest automatisch</div></td>
         <td class="kt-num">${ktFmt(m.vk)}</td><td class="kt-num">${ktFmt(m.ek)}</td><td class="kt-num ${m.ek && m.ist > m.ek ? 'kt-neg' : ''}">${ktFmt(m.ist)}</td>
-        <td class="kt-num muted">${ktFmt(m.rest)}</td>${dbZelle(m.db)}${dbZelle(m.dbProg)}<td></td></tr>
+        <td class="kt-num muted">${ktFmt(m.rest)}</td>${dbZelle(m.db, m.vk)}${dbZelle(m.dbProg, m.vk)}<td></td></tr>
       ${r.andere.map(zeile).join('')}</tbody>
       <tr class="kt-plain"><td colspan="8"><button class="sec sm" onclick="ktPcNeu('${id}')">+ eigenes Profitcenter</button></td></tr>
-      <tr class="kt-sum"><td>Total Projekt</td><td class="kt-num">${ktFmt(r.vk)}</td><td class="kt-num">${ktFmt(r.ek)}</td><td class="kt-num">${ktFmt(r.ist)}</td><td class="kt-num">${ktFmt(r.rest)}</td><td class="kt-num">${ktFmt(r.gewinn)}</td><td class="kt-num">${ktFmt(r.vk - r.eac)}</td><td></td></tr>
+      <tr class="kt-sum"><td>Total Projekt</td><td class="kt-num">${ktFmt(r.vk)}</td><td class="kt-num">${ktFmt(r.ek)}</td><td class="kt-num">${ktFmt(r.ist)}</td><td class="kt-num">${ktFmt(r.rest)}</td><td class="kt-num">${ktFmt(r.gewinn)}${dbPz(r.gewinn, r.vk)}</td><td class="kt-num">${ktFmt(r.vk - r.eac)}${dbPz(r.vk - r.eac, r.vk)}</td><td></td></tr>
     </table></div>
     ${zuViel ? `<div class="note" style="margin-top:10px"><span class="kt-neg">⚠</span> Den anderen PCs ist mehr ${m.vk < 0 ? 'VK' : m.ek < 0 ? 'EK' : 'Ist'} zugeteilt als das Projekt hat${m.ist < 0 ? ' (Ist oben im Feld «Aufgelaufene Kosten Ist» prüfen)' : ''}.</div>` : ''}
     <div class="kt-pc-calc">PC ${KT_PC_MEIN.nr} aufgelaufen: <b>${ktChf(m.ist)}</b> von EK ${ktFmt(m.ek)}${m.ek > 0 ? ` <span>· ${ktPct(m.ist / m.ek * 100, 0)} verbraucht, noch ${ktChf(m.ek - m.ist)} bis EK</span>` : ''}</div>
@@ -9906,16 +10242,19 @@ function ktPcBlock(p, c, w) {
 function ktPcUebersicht(infos) {
   if (!infos.length) return '';
   const s = { vk: 0, ek: 0, ist: 0 }, g = { vk: 0, ek: 0, ist: 0, prog: 0 };
-  infos.forEach(i => { const r = ktPcCalc(i.k, i.w); s.vk += r.mein.vk; s.ek += r.mein.ek; s.ist += r.mein.ist; g.vk += r.vk; g.ek += r.ek; g.ist += r.ist; g.prog += i.c.dbProg; });
-  const db = x => `<td class="${x.vk - x.ek >= 0 ? 'kt-pos' : 'kt-neg'}">${ktFmt(x.vk - x.ek)}</td>`;
+  const voll = ktVoll(infos), fehlt = ktUnvollText(infos.length - voll.length);
+  let vPlan = 0;
+  infos.forEach(i => { const r = ktPcCalc(i.k, i.w); s.vk += r.mein.vk; s.ek += r.mein.ek; s.ist += r.mein.ist; g.vk += r.vk; g.ek += r.ek; g.ist += r.ist; if (!i.c.unvoll) { g.prog += i.c.dbProg; vPlan += i.c.dbPlan; } });
+  const db = x => `<td class="${x.vk - x.ek >= 0 ? 'kt-pos' : 'kt-neg'}">${ktFmt(x.vk - x.ek)}</td><td>${x.vk > 0 ? ktPct((x.vk - x.ek) / x.vk * 100) : '–'}</td>`;
   return `<div class="card">
     <div class="ck-head"><h3 style="margin:0">Mein PC ${KT_PC_MEIN.nr} · laufende Projekte</h3><span class="muted" style="font-size:12px">${infos.length} Projekte · Ist aus der letzten Erfassung</span></div>
     <div class="table-wrap"><table class="kt-hist">
-      <thead><tr><th></th><th>VK CHF</th><th>EK CHF</th><th>Ist CHF</th><th>DB CHF</th></tr></thead>
+      <thead><tr><th></th><th>VK CHF</th><th>EK CHF</th><th>Ist CHF</th><th>DB CHF</th><th>DB %</th></tr></thead>
       <tbody><tr style="font-weight:600"><td>${ktPcName(KT_PC_MEIN)} · eigen</td><td>${ktFmt(s.vk)}</td><td>${ktFmt(s.ek)}</td><td>${ktFmt(s.ist)}</td>${db(s)}</tr>
         <tr><td>Gesamt alle PCs</td><td>${ktFmt(g.vk)}</td><td>${ktFmt(g.ek)}</td><td>${ktFmt(g.ist)}</td>${db(g)}</tr></tbody>
     </table></div>
-    <div class="kt-result"><span>Gewinn für mein PC ${KT_PC_MEIN.nr} = Gesamt-DB · Verkauf / Prognose</span><b>${ktChf(g.vk - g.ek)} / ${ktChf(g.prog)}</b></div>
+    <div class="kt-result"><span>Gewinn für mein PC ${KT_PC_MEIN.nr} = Gesamt-DB · Verkauf / Prognose</span><b>${ktChf(vPlan)} / ${ktChf(g.prog)}</b></div>
+    ${fehlt ? `<div class="muted klein" style="margin-top:6px">Verkauf / Prognose: ${fehlt}.</div>` : ''}
   </div>`;
 }
 function ktWoche(pid, wid) { findP(pid).ktr.wid = wid; save(); render(); }
@@ -10019,6 +10358,7 @@ function ktAbschluss(pid) {
 const ktTabTitel = p => p.ktr && ktDue(p) ? 'Controlling <span class="tag-warn" style="margin-left:2px">fällig</span>' : 'Controlling';
 function ktHint(c) {
   if (!c.vk || !c.ek) return 'Zuerst Verkauf (VK) und Kosten (EK) erfassen.';
+  if (c.unvoll) return `<span class="kt-wrn">⚠ Kosten unvollständig:</span> Ist und noch erwartete Kosten geben zusammen ${ktChf(c.eac)}, kalkuliert sind ${ktChf(c.ek)}. Trage die noch erwarteten Kosten ein, dann stimmt die Prognose und das Projekt zählt wieder mit.`;
   if (!c.prog) return 'Fortschritt setzen, damit der Trend berechnet wird.';
   const gap = c.dbProgPct - c.dbTrendPct;
   if (gap > 3) return `<span class="kt-wrn">⚠ Prüfen:</span> Nach Fortschritt (Ist ÷ ${c.prog}%) wären es nur ${ktPct(c.dbTrendPct)}. Sind alle kommenden Rechnungen erfasst?`;
@@ -10171,8 +10511,10 @@ function viewControlling() {
   // abgeschlossen = alle abgeschlossenen Projekte, auch solche ohne Controlling-Erfassungen
   const zu = state.projects.filter(p => p.abschluss).map(p => ({ p, a: p.abschluss, db: p.abschluss.vk - p.abschluss.cost, plan: ktMitDaten(p) ? ktCalc(p.ktr, null).dbPlan : null }));
   const ohne = offenP().filter(p => !ktMitDaten(p) && modulAn(p, 'controlling')), bereit = act.filter(x => ktAbschlussBereit(x.p));
-  const vk = act.reduce((s, x) => s + x.c.vk, 0), dbPlan = act.reduce((s, x) => s + x.c.dbPlan, 0), dbProg = act.reduce((s, x) => s + x.c.dbProg, 0);
-  const pp = vk ? dbProg / vk * 100 : null, pl = vk ? dbPlan / vk * 100 : null, pk = ktClassify(dbProg, dbPlan);
+  const vk = act.reduce((s, x) => s + x.c.vk, 0), dbPlan = act.reduce((s, x) => s + x.c.dbPlan, 0);
+  // Prognose nur über Projekte mit vollständigen Kosten, verglichen mit dem Verkauf derselben Projekte
+  const voll = ktVoll(act), vVk = voll.reduce((s, x) => s + x.c.vk, 0), vPlan = voll.reduce((s, x) => s + x.c.dbPlan, 0), dbProg = voll.reduce((s, x) => s + x.c.dbProg, 0);
+  const pp = vVk ? dbProg / vVk * 100 : null, pl = vVk ? vPlan / vVk * 100 : null, pk = ktClassify(dbProg, vPlan);
   const zErl = zu.reduce((s, x) => s + x.a.vk, 0), zKo = zu.reduce((s, x) => s + x.a.cost, 0), zDb = zErl - zKo;
   const mitPlan = zu.filter(x => x.plan != null), zDelta = mitPlan.reduce((s, x) => s + x.db - x.plan, 0);
   const zeileZu = x => { const kl = KT_TXT[x.plan == null ? (x.db >= 0 ? '' : 'x') : ktClassify(x.db, x.plan)];
@@ -10184,7 +10526,7 @@ function viewControlling() {
       <div style="flex:1;min-width:0"><b>${esc(x.p.nummer)}</b> ${esc(x.p.name)}
         <div class="muted">${x.due ? '<span class="rot-txt">fällig</span> · ' : ''}${x.st.lbl} · Leistung ${x.c.prog}% · Checkliste ${chkStats(x.p).pct}% · erfasst ${ktLetzte(x.w)}</div>
         <div class="progress kt-prog" title="Leistungsfortschritt (Controlling)"><div style="width:${x.c.prog}%"></div></div></div>
-      <div class="kt-v"><div class="${KT_TXT[x.st.cls]}">${ktPct(x.c.dbProgPct)}</div><div class="muted">${ktSgnChf(x.c.deltaChf)}</div></div></div>`;
+      <div class="kt-v">${x.c.unvoll ? `<div class="muted">–</div><div class="muted">${ktPct(x.c.eac / x.c.ek * 100, 0)} der EK erfasst</div>` : `<div class="${KT_TXT[x.st.cls]}">${ktPct(x.c.dbProgPct)}</div><div class="muted">${ktSgnChf(x.c.deltaChf)}</div>`}</div></div>`;
   };
   const sortRisk = (a, b) => KT_RANK[a.st.cls] - KT_RANK[b.st.cls] || a.c.deltaChf - b.c.deltaChf;
   // Karte «Zu kontrollieren»: im Controlling links, als Unterseite «Kontrollieren» allein
@@ -10219,7 +10561,7 @@ function viewControlling() {
   </div>` : `<div class="kpis">
     <div class="kpi"><b data-zahl="${act.length}">${act.length}</b><span>laufende Projekte</span><span class="kt-kpi-s ${n.x || n.b ? 'kt-neg' : n.w ? 'kt-wrn' : ''}">${ktRisk(n) || 'alle Projekte gut'}</span></div>
     <div class="kpi"><b style="font-size:24px">${ktChf(vk)}</b><span>Auftragsvolumen VK</span><span class="kt-kpi-s">DB Verkauf ${ktChf(dbPlan)}</span></div>
-    <div class="kpi"><b class="${pp == null ? '' : KT_TXT[pk]}">${ktPct(pp)}</b><span>Ø DB Prognose</span><span class="kt-kpi-s">Verkauf ${ktPct(pl)} · ${ktSgnChf(dbProg - dbPlan)}</span></div>
+    <div class="kpi"><b class="${pp == null ? '' : KT_TXT[pk]}">${ktPct(pp)}</b><span>Ø DB Prognose</span><span class="kt-kpi-s">Verkauf ${ktPct(pl)} · ${ktSgnChf(dbProg - vPlan)}${act.length > voll.length ? ` · <span class="kt-wrn">ohne ${act.length - voll.length} unvollständige</span>` : ''}</span></div>
     <div class="kpi" onclick="ui.ktF='run';render()"><b class="${due.length ? 'kt-wrn' : 'kt-pos'}" data-zahl="${due.length}">${due.length}</b><span>zu kontrollieren</span><span class="kt-kpi-s">${due.length ? 'Ist & kommende Rechnungen erfassen' : 'alles kontrolliert'}</span></div>
   </div>`}
   <div class="cols">
@@ -10313,7 +10655,8 @@ function ktImportStart(d) {
     </div>`;
   dl.showModal();
 }
-function ktImportOk() {
+async function ktImportOk() {
+  if (!await standSichern('Controlling-Übernahme')) return;
   const d = ktImp; let n = 0, neu = 0;
   d.projects.forEach((cp, i) => {
     const v = $('kt-imp-' + i).value; if (!v) return;
@@ -10339,6 +10682,23 @@ function ktImportOk() {
 }
 
 // ---------- Controlling: PDF (immer eine A4-Seite) ----------
+// Tabelle «Deckungsbeitrag nach Profitcenter» für die Berichte. R = Ergebnisse von ktPcCalc (ein Projekt oder mehrere zusammengezählt).
+// PC 71, 72 und das Total stehen immer da, alle übrigen PCs nur, wenn sie Beträge haben (damit die Summe aufgeht).
+function ktPcBericht(R) {
+  const Z = {}, add = (key, name, x) => { const z = Z[key] = Z[key] || { name, vk: 0, ek: 0, kosten: 0, leer: true }; z.vk += x.vk; z.ek += x.ek; z.kosten += x.kosten; if (!x.leer) z.leer = false; };
+  R.forEach(r => { add('71', ktPcName(KT_PC_MEIN), { ...r.mein, leer: false });
+    r.andere.forEach(x => add(x.fest ? x.nr : 'x' + (x.nr || x.name).trim().toLowerCase(), ktPcName(x), x)); });
+  Z['72'].leer = false;
+  const ganz = { name: `<b>${R.length > 1 ? 'Alle Projekte' : 'Ganzes Projekt'}</b>`, vk: 0, ek: 0, kosten: 0 };
+  R.forEach(r => { ganz.vk += r.vk; ganz.ek += r.ek; ganz.kosten += r.eac; });
+  const pz = (v, vk) => vk > 0 ? ktPct(v / vk * 100) : '–', col = v => v >= 0 ? '#3d7f37' : '#c9543c';
+  const zeile = (z, cls) => { const a = z.vk - z.ek, b = z.vk - z.kosten;
+    return `<tr${cls}><td>${z.name}</td><td class="r">${ktFmt(z.vk)}</td><td class="r">${ktFmt(z.ek)}</td><td class="r">${ktFmt(a)}</td><td class="r" style="color:${col(a)}"><b>${pz(a, z.vk)}</b></td><td class="r">${ktFmt(b)}</td><td class="r" style="color:${col(b)}"><b>${pz(b, z.vk)}</b></td></tr>`; };
+  const keys = ['71', '72', ...Object.keys(Z).filter(k => k !== '71' && k !== '72')].filter(k => !Z[k].leer);
+  return `<h2 style="font-size:12.5px;margin:10px 0 5px;font-weight:600">Deckungsbeitrag nach Profitcenter (CHF)</h2>
+    <table style="margin-bottom:10px"><tr><th>Profitcenter</th><th class="r">VK</th><th class="r">EK</th><th class="r">DB Verkauf</th><th class="r">DB %</th><th class="r">DB Prognose</th><th class="r">DB %</th></tr>
+    ${keys.map(k => zeile(Z[k], '')).join('')}${zeile(ganz, ' class="tot"')}</table>`;
+}
 function ktPdfName(p) {
   const n = (p.nummer || p.name || 'Projekt').trim().replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '-');
   return `Projektcontrolling_${n}_${todayIso().replace(/-/g, '').slice(2)}`; // Datum als JJMMTT
@@ -10380,6 +10740,7 @@ function ktReportHTML(p, w) {
   </div>
   ${ktNachtraege(k).length ? `<div style="margin:-4px 0 10px;color:#555">VK/EK inkl. Nachträge · Grundauftrag VK ${ktFmt(k.vk)} / EK ${ktFmt(k.ek)}${ktNachtraege(k).map((n, i) =>
     ` · ${esc(n.titel || 'Nachtrag ' + (i + 1))}${n.datum ? ' (' + fmt(n.datum) + ')' : ''}: VK ${ktFmt(n.vk)} / EK ${ktFmt(n.ek)}`).join('')}</div>` : ''}
+  ${ktPcBericht([ktPcCalc(k, w)])}
   <div class="two">
     <div><h2>Noch erwartete Kosten (CHF)</h2>
       <table><tr><th>Gewerke / Fremdleistungen</th><th></th><th class="r">CHF</th></tr>${gw}
@@ -10404,13 +10765,13 @@ function ktReportHTML(p, w) {
 // Gesamtübersicht aller laufenden Projekte (A4 quer), z. B. für die Besprechung mit dem Vorgesetzten
 function ktGesamtHTML() {
   const L = state.projects.filter(ktAktiv).map(ktInfo).sort((a, b) => KT_RANK[a.st.cls] - KT_RANK[b.st.cls] || a.c.deltaChf - b.c.deltaChf);
-  const sum = f => L.reduce((s, x) => s + f(x.c), 0);
+  const LV = ktVoll(L), fehlt = ktUnvollText(L.length - LV.length), sum = f => LV.reduce((s, x) => s + f(x.c), 0);
   const vk = sum(c => c.vk), ek = sum(c => c.ek), eac = sum(c => c.eac), dbPlan = vk - ek, dbProg = vk - eac;
   const pc = (a, b) => b ? ktPct(a / b * 100) : '–', kg = KT_PDF.st[ktClassify(dbProg, dbPlan)], n = ktCount(L);
   const rows = L.map(x => { const c = x.c, col = KT_PDF.st[x.st.cls], nt = ktNachtraege(x.k).length;
     return `<tr><td><span class="dot" style="background:${col}"></span></td><td>${esc(x.p.nummer)}</td><td>${esc(x.p.name)}${nt ? ` <span class="m">(+${nt} NT)</span>` : ''}</td>
       <td class="r">${ktFmt(c.vk)}</td><td class="r">${ktFmt(c.ek)}</td><td class="r">${ktPct(c.dbPlanPct)}</td><td class="r">${ktFmt(c.eac)}</td>
-      <td class="r" style="color:${col}"><b>${ktPct(c.dbProgPct)}</b></td><td class="r" style="color:${col}">${ktSgnChf(c.deltaChf)}</td><td class="r">${c.prog}%</td>
+      <td class="r" style="color:${col}"><b>${c.unvoll ? '–' : ktPct(c.dbProgPct)}</b></td><td class="r" style="color:${col}">${c.unvoll ? '–' : ktSgnChf(c.deltaChf)}</td><td class="r">${c.prog}%</td>
       <td style="color:${col}">${x.st.lbl}</td><td>KW ${ktKw(x.w.date)}${x.due ? ' <span style="color:#c9543c">fällig</span>' : ''}</td></tr>`; }).join('')
     || '<tr><td colspan="12" class="m">Kein laufendes Controlling.</td></tr>';
   return `<div class="rp"><style>
@@ -10440,7 +10801,9 @@ function ktGesamtHTML() {
   </div>
   <table><tr><th></th><th>Nr.</th><th>Projekt</th><th class="r">VK</th><th class="r">EK</th><th class="r">DB Verkauf</th><th class="r">Landung</th><th class="r">DB Prognose</th><th class="r">Δ zu Verkauf</th><th class="r">Fortschritt</th><th>Status</th><th>Erfasst</th></tr>
     ${rows}
-    <tr class="tot"><td></td><td></td><td>Total</td><td class="r">${ktFmt(vk)}</td><td class="r">${ktFmt(ek)}</td><td class="r">${pc(dbPlan, vk)}</td><td class="r">${ktFmt(eac)}</td><td class="r">${pc(dbProg, vk)}</td><td class="r">${ktSgnChf(dbProg - dbPlan)}</td><td></td><td></td><td></td></tr></table>
+    <tr class="tot"><td></td><td></td><td>Total${fehlt ? ` (${LV.length} von ${L.length})` : ''}</td><td class="r">${ktFmt(vk)}</td><td class="r">${ktFmt(ek)}</td><td class="r">${pc(dbPlan, vk)}</td><td class="r">${ktFmt(eac)}</td><td class="r">${pc(dbProg, vk)}</td><td class="r">${ktSgnChf(dbProg - dbPlan)}</td><td></td><td></td><td></td></tr></table>
+  ${fehlt ? `<div style="margin:6px 0;color:#777">Totale, Kacheln und Profitcenter: ${fehlt} (weniger als die Hälfte der EK-Kosten erfasst).</div>` : ''}
+  ${LV.length ? ktPcBericht(LV.map(x => ktPcCalc(x.k, x.w))) : ''}
   <div class="ft"><span>VK/EK inkl. Nachträge (NT) · Landung = Ist + noch erwartete Kosten · Beträge in CHF · sortiert nach Risiko</span><span>${esc(S().firma || '')} · ${esc(S().name || '')}</span></div>
   </div>`;
 }
@@ -10486,8 +10849,13 @@ const FIREBASE_CONFIG = {
 };
 const ERLAUBTE_MAIL = 'nicola.jundt@ckw.ch';
 // Firestore: nutzer/{uid}/daten/einstellungen und nutzer/{uid}/projekte/{projektId}, Inhalt jeweils als JSON-Text
-const cloud = { user: null, db: null, status: 'aus', fehler: '', zuletzt: null, synced: {}, timer: null, unsub: [] };
+// synced = Stand der Cloud je Eintrag · lokal = derselbe Eintrag, wie er danach auf diesem Gerät stand (nach migrate)
+// sendet = gerade unterwegs · konflikte = auf zwei Geräten geändert, wartet auf die Wahl · gross = passt nicht in die Cloud
+const cloud = { user: null, db: null, status: 'aus', fehler: '', zuletzt: null, synced: {}, timer: null, unsub: [],
+  lokal: {}, sendet: {}, konflikte: {}, gross: {}, geladen: false, laedt: false, laeuft: null, nochmal: false };
 const EINST = '__einstellungen';
+const CLOUD_MAX = 950000; // Zeichen; ein Firestore-Eintrag fasst höchstens 1 MB
+const cloudZuGross = json => json.length > CLOUD_MAX || (json.length > 450000 && new Blob([json]).size > 1030000);
 const nutzerRef = () => cloud.db.collection('nutzer').doc(cloud.user.uid);
 
 function cloudStart() {
@@ -10502,6 +10870,7 @@ function cloudStart() {
       return zeigeLogin(`Kein Zugriff für ${u.email}.`);
     }
     cloud.user = u;
+    cloud.lokal = cloudJson();
     $('login-info').textContent = 'Daten werden geladen …';
     try { await cloudLaden(); }
     catch (e) {
@@ -10512,6 +10881,7 @@ function cloudStart() {
     document.body.classList.remove('gesperrt');
     if (serviceTermineNachtragen()) save();
     render();
+    konfliktZeigen();
   });
 }
 function zeigeLogin(fehler = '', formular = true) {
@@ -10546,13 +10916,154 @@ async function passwortReset() {
 async function abmelden() {
   if (!confirm('Abmelden? Die Daten bleiben in der Cloud gespeichert, die Kopie auf diesem Gerät wird gelöscht.')) return;
   clearTimeout(cloud.timer);
-  try { await cloudSchreiben(); } catch (e) { /* Schreibvorgang wartet offline weiter */ }
+  cloud.timer = null;
+  try { await cloudSchreiben(); } catch (e) { /* wird unten geprüft */ }
+  // was noch nicht in der Cloud ist, ginge beim Abmelden verloren
+  cloudOffenMerken();
+  const offen = Object.keys(cloudMeta().offen);
+  if (offen.length && !confirm(`Noch nicht in der Cloud gespeichert: ${offen.map(cloudName).join(', ')}.\n\nBeim Abmelden gehen diese Änderungen verloren. Lade vorher unter Einstellungen › Backup eine Datei herunter.\n\nTrotzdem abmelden?`)) return;
   cloudStop();
   await firebase.auth().signOut();
-  try { localStorage.removeItem(KEY); } catch (e) {}
+  try { localStorage.removeItem(KEY); localStorage.removeItem(KEY + '-cloud'); } catch (e) {}
   state = migrate({}); render();
 }
-function cloudStop() { cloud.unsub.forEach(f => f()); cloud.unsub = []; cloud.user = null; cloud.synced = {}; cloudStatus('aus'); }
+function cloudStop() {
+  cloud.unsub.forEach(f => f()); clearTimeout(cloud.timer); clearTimeout(cloud.nochmalT);
+  Object.assign(cloud, { unsub: [], user: null, synced: {}, timer: null, lokal: {}, sendet: {}, konflikte: {}, gross: {}, geladen: false, nochmal: false });
+  cloudStatus('aus');
+}
+
+// ---------- Was ist auf diesem Gerät neuer als in der Cloud? ----------
+// KEY-cloud (nur dieses Gerät): stand = Prüfsumme der zuletzt abgeglichenen Cloud-Version je Eintrag,
+// offen = { id: Prüfsumme der Version, auf der die noch nicht gespeicherte Änderung aufbaut }.
+// Steht in der Cloud inzwischen etwas anderes als diese Grundlage, hat ein anderes Gerät ebenfalls geändert.
+function cloudHash(s) {
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+}
+function cloudMeta() { try { const m = JSON.parse(localStorage.getItem(KEY + '-cloud')); return { stand: m.stand || {}, offen: m.offen || {} }; } catch (e) { return { stand: {}, offen: {} }; } }
+function cloudMetaSetzen(m) { try { localStorage.setItem(KEY + '-cloud', JSON.stringify(m)); } catch (e) {} }
+// alle Einträge dieses Geräts als JSON-Text, so wie sie in der Cloud liegen
+function cloudJson() {
+  const n = { [EINST]: JSON.stringify(state.settings) };
+  state.projects.forEach(p => n[p.id] = JSON.stringify(p));
+  (state.offerten || []).forEach(o => n[o.id] = JSON.stringify(Object.assign(o, { _offerte: true })));
+  return n;
+}
+const cloudEintrag = id => id === EINST ? state.settings : state.projects.find(p => p.id === id) || (state.offerten || []).find(o => o.id === id);
+function cloudName(id) {
+  if (id === EINST) return 'Einstellungen';
+  let x = cloudEintrag(id);
+  if (!x && cloud.konflikte[id]) x = JSON.parse(cloud.konflikte[id].json);
+  if (!x) return 'gelöschter Eintrag';
+  return x._offerte ? 'Offerte ' + (x.name || x.titel || x.nummer || '') : [x.nummer, x.name].filter(Boolean).join(' ');
+}
+function cloudOffenMerken(neu = cloudJson()) {
+  const m = cloudMeta(), basis = cloud.geladen ? cloud.synced : cloud.lokal;
+  Object.entries(neu).forEach(([id, json]) => {
+    if (basis[id] === json) { if (cloud.geladen) delete m.offen[id]; return; }
+    m.offen[id] = cloud.geladen ? (id in cloud.synced ? cloudHash(cloud.synced[id]) : '') : m.offen[id] ?? m.stand[id] ?? '';
+  });
+  Object.keys(m.offen).forEach(id => { if (!(id in neu)) delete m.offen[id]; });
+  cloudMetaSetzen(m);
+}
+function cloudAbgeglichen(id, json) {
+  cloud.synced[id] = json;
+  const m = cloudMeta(); m.stand[id] = cloudHash(json);
+  if (JSON.stringify(cloudEintrag(id)) === json) delete m.offen[id];
+  cloudMetaSetzen(m);
+}
+// Einstellungen ändern fast immer an verschiedenen Stellen: pro Bereich die Seite nehmen, die geändert hat
+function einstZusammen(basis, hier, dort) {
+  const E = { ...dort }, gl = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  Object.keys({ ...basis, ...hier }).forEach(k => { if (k === 'geloescht' || gl(hier[k], basis[k])) return; if (hier[k] === undefined) delete E[k]; else E[k] = hier[k]; });
+  const bw = basis.geloescht || {}, hw = hier.geloescht || {}, w = { ...(dort.geloescht || {}) };
+  Object.keys(hw).forEach(id => { if (!(id in bw)) w[id] = hw[id]; });
+  Object.keys(bw).forEach(id => { if (!(id in hw)) delete w[id]; });
+  if (Object.keys(w).length || dort.geloescht) E.geloescht = w;
+  return E;
+}
+
+// ---------- Auf zwei Geräten geändert: Version wählen ----------
+function konfliktMelden(id, json, wann) {
+  if (!cloud.konflikte[id] || cloud.konflikte[id].json !== json) cloud.konfliktNeu = true;
+  cloud.konflikte[id] = { json, wann: wann && wann.toDate ? wann.toDate() : new Date() };
+  if (!document.body.classList.contains('gesperrt')) { if ($('dlg').open) cloud.spaeter = true; else { render(); konfliktZeigen(); } }
+}
+function konfliktZeigen() { if (cloud.konfliktNeu && Object.keys(cloud.konflikte).length && !$('dlg').open) konfliktDialog(); }
+const KONFLIKT_BEREICHE = [['Termine', ['termine']], ['Gewerke', ['gewerke']], ['Checkliste', ['chk', 'checkliste', 'chkDatum']], ['Controlling', ['ktr', 'abschluss']], ['Produkte', ['produkte']],
+  ['Stringplan', ['stringplaene', 'spAktiv']], ['Materialliste', ['material']], ['Kontakte', ['personen', 'kundeId']], ['Abnahmeprotokoll', ['abnahme']], ['Zwischenabnahme', ['zwischen']], ['Projektdaten', ['nummer', 'name', 'ort', 'adresse', 'bemerkung', 'projektleiter', 'sharepoint']]];
+function konfliktUnterschied(a, b) {
+  const anders = new Set([...Object.keys(a), ...Object.keys(b)].filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])));
+  const L = KONFLIKT_BEREICHE.filter(([, ks]) => ks.some(k => anders.delete(k) || false)).map(x => x[0]);
+  KONFLIKT_BEREICHE.forEach(([, ks]) => ks.forEach(k => anders.delete(k)));
+  if (anders.size) L.push('weitere Angaben');
+  return L.join(', ') || 'nur die Reihenfolge';
+}
+function konfliktDialog() {
+  const d = $('dlg'), ids = Object.keys(cloud.konflikte);
+  cloud.konfliktNeu = false;
+  if (!ids.length) { if (d.open) d.close(); return; }
+  d.innerHTML = `<h2>Auf zwei Geräten geändert</h2>
+    <p class="muted" style="margin-top:-6px">Diese Einträge wurden hier und auf einem anderen Gerät geändert. Wähle, welche Version gilt. Die andere bleibt unter Einstellungen › Backup gespeichert und lässt sich zurückholen.</p>
+    ${ids.map(id => { const k = cloud.konflikte[id]; return `<div class="konflikt"><b>${esc(cloudName(id))}</b>
+      <div class="muted klein">Anderes Gerät gespeichert am ${k.wann.toLocaleString('de-CH', { dateStyle: 'short', timeStyle: 'short' })} · unterschiedlich: ${esc(konfliktUnterschied(cloudEintrag(id) || {}, JSON.parse(k.json)))}</div>
+      <div class="row" style="margin-top:8px"><button class="sm" onclick="konfliktLoesen('${id}',true)">Meine Version behalten</button>
+        <button class="sec sm" onclick="konfliktLoesen('${id}',false)">Version vom anderen Gerät</button></div></div>`; }).join('')}
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="sec" onclick="$('dlg').close()">Später entscheiden</button></div>`;
+  if (!d.open) d.showModal();
+}
+async function konfliktLoesen(id, meine) {
+  const k = cloud.konflikte[id]; if (!k) return;
+  const hier = JSON.stringify(cloudEintrag(id) || null);
+  if (!await versionMerken(id, meine ? k.json : hier, meine ? 'Version vom anderen Gerät' : 'Version von diesem Gerät')) return;
+  delete cloud.konflikte[id];
+  cloudAbgeglichen(id, k.json);
+  if (!meine) { eintragSetzen(id, k.json); cloud.lokal[id] = JSON.stringify(cloudEintrag(id)); }
+  save(); render(); konfliktDialog();
+  toast(meine ? 'Deine Version gilt und wird in die Cloud gespeichert.' : 'Version vom anderen Gerät übernommen.');
+}
+function eintragSetzen(id, json) {
+  const x = JSON.parse(json);
+  if (id === EINST) state.settings = x;
+  else {
+    const L = x._offerte ? (state.offerten || (state.offerten = [])) : state.projects, i = L.findIndex(y => y.id === id);
+    if (i >= 0) L[i] = x; else L.push(x);
+  }
+  state = migrate(state);
+}
+// Verworfene Versionen (nur dieses Gerät): Inhalt in IndexedDB, Liste für die Anzeige im Browser-Speicher
+const versionenListe = () => { try { return JSON.parse(localStorage.getItem(KEY + '-versionen')) || []; } catch (e) { return []; } };
+async function versionMerken(id, json, art) {
+  const v = { key: uid(), id, name: cloudName(id), art, wann: new Date().toISOString() };
+  try {
+    await idb.set('version:' + v.key, json);
+    const L = [v, ...versionenListe()];
+    L.slice(10).forEach(x => idb.del('version:' + x.key).catch(() => {}));
+    localStorage.setItem(KEY + '-versionen', JSON.stringify(L.slice(0, 10)));
+    return true;
+  } catch (e) { return confirm('Die andere Version konnte nicht aufbewahrt werden. Trotzdem weiterfahren? Sie geht dann verloren.'); }
+}
+async function versionHolen(key) {
+  const v = versionenListe().find(x => x.key === key); if (!v) return;
+  const json = await idb.get('version:' + key).catch(() => null);
+  if (!json) return toast('Diese Version ist nicht mehr vorhanden.');
+  if (!confirm(`«${v.name}» auf diese Version zurücksetzen? Der heutige Stand wird ebenfalls aufbewahrt.`)) return;
+  const jetzt = cloudEintrag(v.id);
+  if (jetzt && !await versionMerken(v.id, JSON.stringify(jetzt), 'Stand vor dem Zurückholen')) return;
+  if (S().geloescht) delete S().geloescht[v.id];
+  wegSpeichern(wegLesen().filter(x => x !== v.id));
+  eintragSetzen(v.id, json); save(); render(); toast('Version zurückgeholt.');
+}
+// Hinweis zuoberst auf jeder Seite, solange etwas nicht in der Cloud ist
+function cloudWarnHtml() {
+  const k = Object.keys(cloud.konflikte), g = Object.keys(cloud.gross);
+  return (k.length ? `<div class="note cloud-warn"><span><b>Auf zwei Geräten geändert:</b> ${esc(k.map(cloudName).join(', '))}. Bis du wählst, wird hier nichts in die Cloud gespeichert.</span><button class="sm" onclick="konfliktDialog()">Version wählen</button></div>` : '')
+    + (g.length ? `<div class="note cloud-warn"><span><b>Nicht in der Cloud gespeichert:</b> ${g.map(id => `${esc(cloudName(id))} (${(cloud.gross[id] / 1e6).toFixed(2)} von höchstens ${(CLOUD_MAX / 1e6).toFixed(2)} MB)`).join(', ')}. ${g.length > 1 || g[0] !== EINST ? 'Die Änderungen sind nur auf diesem Gerät. Meist sind es Unterschriften oder Bilder in den Protokollen.' : 'Meist ist das Logo zu gross.'}</span><button class="sec sm" onclick="exportJson()">Backup herunterladen</button></div>` : '');
+}
 
 // ---------- Gelöschte Projekte und Offerten ----------
 // settings.geloescht = { id: Datum } wandert mit in die Cloud: andere Geräte laden ihre alte Kopie dann nicht wieder hoch.
@@ -10572,12 +11083,28 @@ async function cloudLaden() {
   const ref = nutzerRef();
   const [es, ps] = await Promise.all([ref.collection('daten').doc('einstellungen').get(), ref.collection('projekte').get()]);
   if (es.exists || !ps.empty) {
+    if (!cloud.geladen) cloudOffenMerken(); // seit dem Start ohne Verbindung geändert
+    const offen = cloudMeta().offen, hier = cloudJson(), behalten = {};
     // Offerten liegen in derselben Sammlung (markiert mit _offerte) – so braucht es keine neuen Firestore-Regeln
-    const einst = es.exists ? JSON.parse(es.data().json) : state.settings;
+    let einst = es.exists ? JSON.parse(es.data().json) : state.settings;
+    if (es.exists && EINST in offen && hier[EINST] !== es.data().json) {
+      behalten[EINST] = true;
+      const dort = einst; einst = state.settings;
+      if (cloudHash(es.data().json) !== offen[EINST]) { einst.geloescht = { ...(dort.geloescht || {}), ...(einst.geloescht || {}) }; konfliktMelden(EINST, es.data().json, es.data().geaendert); }
+    }
     wegLesen().forEach(id => wegMerken(einst, id));
     const weg = einst.geloescht || {};
     // gelöschte, die ein Gerät mit alter Kopie wieder hochgeladen hat, hier weglassen: cloudSchreiben unten löscht sie dann auch in der Cloud
-    const alle = ps.docs.map(x => JSON.parse(x.data().json)).filter(x => !(x.id in weg));
+    const alle = ps.docs.filter(x => !(x.id in weg)).map(x => {
+      const json = x.data().json;
+      // hier geändert und noch nicht gespeichert (offline, App geschlossen, zu gross): nicht mit der Cloud überschreiben
+      if (x.id in offen && x.id in hier && hier[x.id] !== json) {
+        behalten[x.id] = true;
+        if (cloudHash(json) !== offen[x.id]) konfliktMelden(x.id, json, x.data().geaendert);
+        return JSON.parse(hier[x.id]);
+      }
+      return JSON.parse(json);
+    });
     const projekte = alle.filter(x => !x._offerte), offs = alle.filter(x => x._offerte);
     // Projekte und Offerten, die nur auf diesem Gerät existieren (z.B. vor der Anmeldung erfasst), bleiben erhalten
     state.projects.forEach(p => { if (!(p.id in weg) && !projekte.some(x => x.id === p.id)) projekte.push(p); });
@@ -10587,72 +11114,142 @@ async function cloudLaden() {
     cloud.synced = {};
     if (es.exists) cloud.synced[EINST] = es.data().json;
     ps.docs.forEach(x => cloud.synced[x.id] = x.data().json);
+    cloud.lokal = cloudJson();
+    Object.keys(behalten).forEach(id => cloud.lokal[id] = cloud.synced[id]);
+    cloud.geladen = true;
+    cloudMetaSetzen({ stand: Object.fromEntries(Object.entries(cloud.synced).map(([id, j]) => [id, cloudHash(j)])), offen: Object.fromEntries(Object.keys(behalten).map(id => [id, offen[id]])) });
     speichereLokal();
     await cloudSchreiben();
   } else {
+    if (es.metadata && es.metadata.fromCache) throw new Error('Keine Verbindung zur Cloud.'); // leerer Zwischenspeicher heisst nicht leere Cloud
+    cloud.geladen = true;
     await cloudSchreiben(true); // erste Anmeldung: Daten dieses Geräts hochladen
   }
-  cloudStatus('ok');
 }
+// Beim Start war die Cloud nicht erreichbar: nachholen, sobald es geht
+async function cloudNachholen() {
+  if (!cloud.user || cloud.geladen || cloud.laedt) return;
+  cloudOffenMerken();
+  if (!navigator.onLine) return cloudStatus('offline');
+  cloud.laedt = true;
+  try { await cloudLaden(); if ($('dlg').open) cloud.spaeter = true; else { render(); konfliktZeigen(); } }
+  catch (e) { cloudStatus('fehler', e.message); }
+  finally { cloud.laedt = false; }
+}
+const cloudAlles = () => cloud.geladen ? cloudSchreiben(true) : cloudNachholen();
 function cloudPlanen() {
   if (!cloud.user) return;
   clearTimeout(cloud.timer);
   cloudStatus('speichert');
   cloud.timer = setTimeout(() => { cloud.timer = null; cloudSchreiben().catch(e => cloudStatus('fehler', e.message)); }, 800);
 }
-async function cloudSchreiben(alles) {
-  if (!cloud.user) return;
-  const ref = nutzerRef(), batch = cloud.db.batch(), jetzt = firebase.firestore.FieldValue.serverTimestamp();
-  const da = new Set([...state.projects, ...(state.offerten || [])].map(x => x.id)), offen = wegLesen(), vorher = cloud.synced;
+// Immer nur ein Schreibvorgang aufs Mal, sonst hält die App den eigenen Stand für eine fremde Änderung
+function cloudSchreiben(alles) {
+  if (!cloud.user) return Promise.resolve();
+  if (!cloud.geladen) return cloudNachholen();
+  cloudOffenMerken(); // sofort festhalten, was noch fehlt (die App kann jeden Moment geschlossen werden)
+  if (cloud.laeuft) { cloud.nochmal = true; return cloud.laeuft; }
+  cloud.laeuft = (async () => {
+    try { do { cloud.nochmal = false; await cloudSchreibenJetzt(alles); } while (cloud.nochmal && cloud.user); }
+    finally { cloud.laeuft = null; }
+  })();
+  return cloud.laeuft;
+}
+const cloudRef = id => id === EINST ? nutzerRef().collection('daten').doc('einstellungen') : nutzerRef().collection('projekte').doc(id);
+// Firestore wartet ohne Verbindung unbegrenzt: nach 25 Sekunden als offline behandeln
+const cloudFrist = p => { let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(Object.assign(new Error('Zeitüberschreitung'), { code: 'unavailable' })), 25000); })]).finally(() => clearTimeout(t)); };
+async function cloudSchreibenJetzt(alles) {
+  const da = new Set([...state.projects, ...(state.offerten || [])].map(x => x.id)), offenWeg = wegLesen();
   Object.keys(cloud.synced).forEach(id => { if (id !== EINST && !da.has(id)) wegMerken(state.settings, id); });
-  const neu = { [EINST]: JSON.stringify(state.settings) };
-  state.projects.forEach(p => neu[p.id] = JSON.stringify(p));
-  (state.offerten || []).forEach(o => neu[o.id] = JSON.stringify(Object.assign(o, { _offerte: true })));
-  let n = 0;
-  Object.entries(neu).forEach(([id, json]) => {
-    if (!alles && cloud.synced[id] === json) return;
-    if (json.length > 950000) { toast(id === EINST ? 'Einstellungen zu gross für die Cloud – bitte ein kleineres Logo verwenden.' : 'Ein Projekt ist zu gross für die Cloud (Unterschrift/Bilder verkleinern).'); return; }
-    batch.set(id === EINST ? ref.collection('daten').doc('einstellungen') : ref.collection('projekte').doc(id), { json, geaendert: jetzt });
-    n++;
+  const neu = cloudJson(), gross = {}, vorherGross = Object.keys(cloud.gross).join();
+  const ids = Object.keys(neu).filter(id => {
+    if (cloud.konflikte[id] || (!alles && cloud.synced[id] === neu[id])) return false;
+    if (cloudZuGross(neu[id])) { gross[id] = neu[id].length; return false; }
+    return true;
   });
-  Object.keys(cloud.synced).forEach(id => { if (!(id in neu)) { batch.delete(ref.collection('projekte').doc(id)); n++; } });
-  if (!n) return cloudStatus('ok');
-  cloud.synced = neu; // Firestore puffert die Änderungen auch offline zuverlässig
-  cloudStatus(navigator.onLine ? 'speichert' : 'offline');
-  try { await batch.commit(); }
-  catch (e) { if (cloud.synced === neu) cloud.synced = vorher; throw e; } // beim nächsten Speichern nochmals versuchen
-  if (offen.length) wegSpeichern(wegLesen().filter(id => !offen.includes(id)));
-  cloudStatus('ok');
+  const weg = Object.keys(cloud.synced).filter(id => !(id in neu));
+  cloud.gross = gross;
+  if (Object.keys(gross).join() !== vorherGross && !document.body.classList.contains('gesperrt')) { if ($('dlg').open) cloud.spaeter = true; else render(); }
+  if (!ids.length && !weg.length) return cloudFertig();
+  if (!navigator.onLine) return cloudStatus('offline');
+  cloudStatus('speichert');
+  try {
+    if (ids[0] === EINST) await cloudEins(ids.shift(), neu[EINST]);
+    for (let i = 0; i < ids.length; i += 6) await Promise.all(ids.slice(i, i + 6).map(id => cloudEins(id, neu[id])));
+    await Promise.all(weg.map(id => cloudFrist(cloud.db.runTransaction(async t => { t.delete(cloudRef(id)); })).then(() => {
+      delete cloud.synced[id]; delete cloud.konflikte[id]; const m = cloudMeta(); delete m.stand[id]; delete m.offen[id]; cloudMetaSetzen(m); })));
+  } catch (e) {
+    if (e.code !== 'unavailable' && navigator.onLine) throw e;
+    cloudStatus('offline'); clearTimeout(cloud.nochmalT);
+    cloud.nochmalT = setTimeout(() => cloudSchreiben().catch(x => cloudStatus('fehler', x.message)), 30000);
+    return;
+  }
+  if (offenWeg.length && !cloud.konflikte[EINST] && !gross[EINST]) wegSpeichern(wegLesen().filter(id => !offenWeg.includes(id)));
+  cloudFertig();
+}
+// einen Eintrag schreiben, aber nur wenn in der Cloud noch die Version steht, auf der die Änderung aufbaut
+async function cloudEins(id, json) {
+  cloud.sendet[id] = json;
+  const basis = cloud.synced[id];
+  const fremd = await cloudFrist(cloud.db.runTransaction(async t => {
+    const d = await t.get(cloudRef(id)), dort = d.exists ? d.data().json : null;
+    if (dort === null && basis !== undefined) return { weg: true }; // anderswo gelöscht, das meldet der Abgleich
+    if (dort !== null && dort !== basis && dort !== json) return { json: dort, wann: d.data().geaendert };
+    if (dort !== json) t.set(cloudRef(id), { json, geaendert: firebase.firestore.FieldValue.serverTimestamp() });
+    return null;
+  }));
+  if (!fremd) { cloud.lokal[id] = json; delete cloud.sendet[id]; return cloudAbgeglichen(id, json); }
+  delete cloud.sendet[id];
+  if (fremd.weg) return;
+  if (id !== EINST || !basis) return konfliktMelden(id, fremd.json, fremd.wann);
+  einstMischen(basis, fremd.json); cloud.nochmal = true;
+}
+function einstMischen(basis, dort) {
+  state.settings = einstZusammen(JSON.parse(basis), state.settings, JSON.parse(dort));
+  state = migrate(state); cloudAbgeglichen(EINST, dort); cloud.lokal[EINST] = dort; speichereLokal();
+}
+const cloudFertig = () => cloudStatus(Object.keys(cloud.konflikte).length ? 'konflikt' : Object.keys(cloud.gross).length ? 'gross' : 'ok');
+// hier geändert und noch nicht gespeichert? (blosses Öffnen kann Felder ergänzen, das zählt nicht)
+function cloudHierGeaendert(id, json) {
+  const x = cloudEintrag(id); if (!x) return false;
+  const l = JSON.stringify(x);
+  return l !== json && !!(cloud.timer || cloud.sendet[id] || cloud.konflikte[id] || id in cloudMeta().offen) && l !== (cloud.lokal[id] ?? cloud.synced[id]);
 }
 // Änderungen von anderen Geräten übernehmen
 function cloudAbonnieren() {
   const ref = nutzerRef();
   const anwenden = () => { speichereLokal(); if ($('dlg').open) cloud.spaeter = true; else render(); };
   cloud.unsub.push(ref.collection('projekte').onSnapshot(snap => {
+    if (!cloud.geladen) { if (!snap.metadata || !snap.metadata.fromCache) setTimeout(cloudNachholen); return; }
     let geaendert = false;
+    const neu = [];
     snap.docChanges().forEach(ch => {
       const id = ch.doc.id;
       if (ch.type === 'removed') {
-        if (id in cloud.synced) { delete cloud.synced[id]; state.projects = state.projects.filter(p => p.id !== id); state.offerten = (state.offerten || []).filter(o => o.id !== id); geaendert = true; }
+        if (id in cloud.synced) { delete cloud.synced[id]; delete cloud.konflikte[id]; state.projects = state.projects.filter(p => p.id !== id); state.offerten = (state.offerten || []).filter(o => o.id !== id); geaendert = true; }
         return;
       }
       if (ch.doc.metadata.hasPendingWrites) return; // nur dieses Dokument überspringen, Löschungen anderer Geräte im gleichen Schub nicht verpassen
       const json = ch.doc.data().json;
-      if (cloud.synced[id] === json) return; // eigene Änderung
+      if (cloud.synced[id] === json || cloud.sendet[id] === json) return; // eigene Änderung
+      if (cloudHierGeaendert(id, json)) return konfliktMelden(id, json, ch.doc.data().geaendert);
       const p = JSON.parse(json), L = p._offerte ? (state.offerten || (state.offerten = [])) : state.projects, i = L.findIndex(x => x.id === id);
       if (i >= 0) L[i] = p; else L.push(p);
-      cloud.synced[id] = json; geaendert = true;
+      cloudAbgeglichen(id, json); neu.push(id); geaendert = true;
     });
-    if (geaendert) { state = migrate(state); anwenden(); }
+    if (geaendert) { state = migrate(state); neu.forEach(id => cloud.lokal[id] = JSON.stringify(cloudEintrag(id))); anwenden(); }
+    if (Object.keys(cloud.konflikte).length) cloudFertig();
   }, e => cloudStatus('fehler', e.message)));
   cloud.unsub.push(ref.collection('daten').doc('einstellungen').onSnapshot(doc => {
-    if (doc.metadata.hasPendingWrites || !doc.exists) return;
+    if (doc.metadata.hasPendingWrites || !doc.exists || !cloud.geladen) return;
     const json = doc.data().json;
-    if (cloud.synced[EINST] === json) return;
-    state.settings = JSON.parse(json); cloud.synced[EINST] = json;
-    state = migrate(state); anwenden();
+    if (cloud.synced[EINST] === json || cloud.sendet[EINST] === json) return;
+    if (cloud.konflikte[EINST]) return konfliktMelden(EINST, json, doc.data().geaendert);
+    if (cloudHierGeaendert(EINST, json) && cloud.synced[EINST]) { einstMischen(cloud.synced[EINST], json); cloudPlanen(); return anwenden(); }
+    state.settings = JSON.parse(json); cloudAbgeglichen(EINST, json);
+    state = migrate(state); cloud.lokal[EINST] = JSON.stringify(state.settings); anwenden();
   }, e => cloudStatus('fehler', e.message)));
-  $('dlg').addEventListener('close', () => { if (cloud.spaeter) { cloud.spaeter = false; render(); } });
+  $('dlg').addEventListener('close', () => { if (cloud.spaeter) { cloud.spaeter = false; render(); } setTimeout(konfliktZeigen); });
 }
 function cloudStatus(s, fehler = '') {
   cloud.status = s; cloud.fehler = fehler;
@@ -10660,24 +11257,26 @@ function cloudStatus(s, fehler = '') {
   if ($('sideUser')) renderCloud();
   if ($('einstKonto')) $('einstKonto').innerHTML = kontoHtml();
 }
+const CLOUD_FARBE = { ok: '#58d68d', speichert: '#5dade2', laedt: '#5dade2', offline: '#f5b041', fehler: '#e74c3c', gross: '#e74c3c', konflikt: '#e74c3c', aus: '#9aa5b1' };
 // Einstellungen: Anmeldung und Synchronisierung (auf dem Handy nur hier, die Leiste unten zeigt nur das Menü)
 function kontoHtml() {
   if (!cloud.user) return '';
-  const farbe = { ok: '#58d68d', speichert: '#5dade2', laedt: '#5dade2', offline: '#f5b041', fehler: '#e74c3c', aus: '#9aa5b1' }[cloud.status];
+  const farbe = CLOUD_FARBE[cloud.status];
   return `<div class="einst-konto"><span class="dot" style="background:${farbe}"></span>
     <div style="flex:1;min-width:0"><b>${esc(cloud.user.email)}</b><div class="muted klein">☁ ${cloudText()}</div></div>
     <button class="sec sm" onclick="abmelden()">Abmelden</button></div>`;
 }
-window.addEventListener('online', () => { if (cloud.user) cloudSchreiben().catch(() => {}); }); // nur Abweichungen: alles hochladen würde anderswo Gelöschtes zurückbringen
+window.addEventListener('online', () => { if (cloud.user) cloudSchreiben().catch(e => cloudStatus('fehler', e.message)); }); // nur Abweichungen: alles hochladen würde anderswo Gelöschtes zurückbringen
 // App wird geschlossen oder in den Hintergrund gelegt: wartende Änderungen sofort speichern
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && cloud.user && cloud.timer) { clearTimeout(cloud.timer); cloud.timer = null; cloudSchreiben().catch(() => {}); } });
 window.addEventListener('offline', () => { if (cloud.user) cloudStatus('offline'); });
 function cloudText() {
   return { aus: 'nicht angemeldet', laedt: 'lädt …', speichert: 'speichert …', offline: 'offline – wird später synchronisiert',
+    gross: `${Object.keys(cloud.gross).length} zu gross – nur auf diesem Gerät gespeichert`, konflikt: 'auf zwei Geräten geändert – bitte wählen',
     fehler: 'Fehler beim Speichern', ok: 'synchronisiert' + (cloud.zuletzt ? ' ' + cloud.zuletzt.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' }) : '') }[cloud.status];
 }
 function renderCloud() {
-  const farbe = { ok: '#58d68d', speichert: '#5dade2', laedt: '#5dade2', offline: '#f5b041', fehler: '#e74c3c', aus: '#9aa5b1' }[cloud.status];
+  const farbe = CLOUD_FARBE[cloud.status];
   $('sideUser').innerHTML = cloud.user
     ? `<span class="dot" style="background:${farbe}" title="Cloud: ${cloudText()}"></span><span class="side-txt"><b>${esc(cloud.user.email)}</b>☁ ${cloudText()}<br>
        <button class="sec sm" onclick="abmelden()">Abmelden</button></span>` : '';

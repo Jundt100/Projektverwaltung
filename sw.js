@@ -1,5 +1,7 @@
 // Netz zuerst (damit Änderungen auf GitHub sofort ankommen), bei fehlender Verbindung aus dem Cache
-const CACHE = 'ckw-projekte-v72'; // v72: Stringplan zeigt die Ursache, wenn die Auslegung nicht aufgeht
+const CACHE = 'ckw-projekte-v74'; // v74: Modul-Bibliothek, mehrere Module/WR, Strom- und Spannungsprüfung, Versionskonflikte, DB-Verlauf
+// v73: Verteilung der Strings neu
+// v72: Stringplan zeigt die Ursache, wenn die Auslegung nicht aufgeht
 // v71: Stringplan manuell beginnt leer, Skizze folgt live der Eingabe
 // v70: Stringplan manuell mit Knopf «Auslegung aktualisieren»
 // v69: erwartete Kosten fix einem PC zugeordnet, DB-Übersicht mit Filter, Ø DB PC 71/72/gesamt und PDF
